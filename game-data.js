@@ -1,0 +1,1122 @@
+window.GAME_DATA = String.raw`
+#####################################################################
+#  PACK DELVE - GAME DATA
+#  Edit the values below, save, and reload the game.
+#  - Lines starting with # are comments (ignored).
+#  - Do NOT type the backtick character anywhere in this file.
+#  - If something is wrong, the game shows the line number on the
+#    home screen.
+#####################################################################
+
+
+#====================================================================
+#  SETTINGS
+#====================================================================
+[settings]
+start_bag_width   = 6
+start_bag_height  = 6
+max_bag_width     = 10
+max_bag_height    = 10          # Frame Extension upgrade (embers) adds up to +2 rows
+stash_cells       = 60          # stash limit, counted in item cells
+lives             = 10
+life_loss         = 1:1, 3:2, 6:3    # floor:lives lost per defeat (from that floor on)
+hero_hp           = 40
+heal_after_fight  = 0.30        # heal this fraction of max HP after a win
+start_gold        = 0
+start_items       = potion
+start_weapons     = dagger, venom_dagger, serrated_blade, ember_wand, spear   # you start with ONE random tier-1 weapon from this list
+
+enrage_after      = 25          # seconds before the enemy gets enraged
+enrage_per_second = 0.15        # +15% enemy damage per second after that
+
+# power multiplier for tier 1..5
+# (damage, statuses, armor, heal, regen, max HP, gold)
+tier_mult         = 1, 2.2, 4.5, 9, 18
+# multiplier for percentage passives (sharpen, haste, cleanse) by tier
+passive_tier_mult = 1, 2, 3, 4, 5
+
+monster_hp_growth  = 1.25       # per FLOOR (all monsters on one floor are the same level)
+monster_dmg_growth = 1.18       # per FLOOR (also monster status strength)
+monster_room_growth = 0.04      # +4% HP and damage for each room deeper into a floor
+first_boss_floor   = 5          # boss = last room of this floor
+boss_every         = 3          # then a boss every N floors (5, 8, 11...)
+boss_hp_mult       = 2.6
+boss_dmg_mult      = 1.3
+
+win_gold_base      = 5
+win_gold_per_room  = 1
+boss_gold          = 10
+embers_per_win     = 1
+embers_per_boss    = 5
+sell_fraction      = 0.5        # sell price = cost x 2^(tier-1) x this
+
+# loot / merchant tier odds (tier 1..5). Weights on floor 1, then each tier's
+# weight is multiplied by its growth every floor (and turned into %).
+#   floor 1 ~ 94% t1, 5.8% t2, 0.18% t3, 0.03% t4, 0.002% t5
+#   floor 2  ~ 90% t1, 9.2% t2, 0.40% t3, 0.07% t4, 0.006% t5
+#   floor 6  ~ 52% t1, 39% t2, 6.4% t3, 1.8% t4, 0.32% t5
+#   floor 10 ~ 8% t1, 46% t2, 29% t3, 12% t4, 4.7% t5   (without Fortune upgrades)
+#   Tuned 2026-11-27 by simulating 10-floor runs: about 2-4 T5 items per run
+#   (found + merged, with Fortune level 3), at least 2 in ~89% of runs.
+#   Difficulty tiers add more.
+tier_odds_floor1  = 94, 5.8, 0.18, 0.03, 0.002
+tier_odds_growth  = 1, 1.65, 2.3, 2.55, 3.1
+tier_rate_mult    = 0.9         # final chance of tier 2-5 x this (0.9 = 10% rarer, e.g. 10% becomes 9%)
+
+double_drop_chance     = 0.20   # chance of a 2nd item after a win
+
+# bag growth: first merchant gives 1 free row or column; later buy at merchants,
+# Sacred Shrine (Giant's Pack), and +1 after the first boss.
+bag_price_fights    = 3     # bag upgrade price = this many fights of gold x (bag cells / starting cells)
+
+# --- dungeon map ---
+# 1 floor = 1 path of rooms. After a path ends you pick the next one.
+path_min_length   = 3
+path_max_length   = 7
+fork_options      = 3           # paths offered at each fork
+guaranteed_merchant_floors = 2  # first room of these floors is a merchant
+merchant_from_floor = 2         # no merchants before this floor
+guaranteed_merchant_items  = 10
+merchant_items_min = 5
+merchant_items_max = 15
+campfire_heal     = 0.50        # fraction of max HP
+merchant_price_mult = 1.0       # buy price = cost x tier_price x this
+tier_price          = 1, 2.2, 4.7, 10.3, 24   # buy price multiplier per tier (sell price stays cost x 2^(tier-1) x sell_fraction)
+reroll_cost_per_floor = 2       # merchant reroll price = this x floor (first reroll)
+reroll_cost_growth  = 1.5       # each further reroll at the same merchant costs x this
+merchant_pity_fights = 10       # after this many fights without a merchant, the next room is one
+potion_refill_cost  = 6         # gold per potion charge at a merchant
+boss_potion_charges = 1         # charges added to your potion after a boss
+walk_seconds      = 2           # walking animation between rooms (0 = off)
+
+# --- difficulty tiers (pick on the home screen; beat floor 10 to unlock the next) ---
+difficulty_levels      = 4      # tiers above the normal game (Tier 0)
+difficulty_monster_step = 0.10  # +10% monster / crawler HP and damage per tier (compounding)
+difficulty_rarity_step = 0.10   # +10% chance of tier 2+ items per tier (compounding)
+difficulty_embers_step = 0.20   # +20% embers per tier
+
+# --- end of the dungeon (for now) ---
+final_floor       = 10          # last room of this floor = final boss (a crawler). Win = run complete
+final_embers      = 25          # bonus embers for clearing the dungeon
+
+# --- crawlers (rival adventurers with their own bag) ---
+# share of enemy rooms that are crawlers instead of monsters
+crawler_from_floor   = 3
+crawler_share_start  = 0.20     # on crawler_from_floor
+crawler_share_end    = 0.95     # on final_floor (grows evenly in between)
+crawler_hp           = 40       # floor-1 HP, grows with monster_hp_growth
+crawler_items_base   = 2        # items in its bag = base + per_floor x floor
+crawler_items_per_floor = 1.2
+crawler_power        = 0.85     # its items hit this hard compared to yours
+crawler_drops        = 2        # items you get from its bag
+crawler_bag_snatch   = 0.30     # chance to take its bag if it is bigger than yours
+final_boss_hp_mult   = 2.0
+final_boss_items_mult = 1.5
+
+
+#====================================================================
+#  STATUS EFFECTS
+#====================================================================
+[status.poison]
+icon             = ☠️
+damage_per_stack = 0.5     # damage per second per stack, ignores armor
+decay            = 0.05    # fraction of stacks lost per second
+
+[status.burn]
+icon             = 🔥
+damage_per_stack = 1
+decay            = 0.30
+
+[status.bleed]
+icon             = 🩸
+damage_per_stack = 0.6     # damage each time the bleeding unit acts
+decay            = 0.15    # fraction of stacks lost per action
+
+[status.blind]
+icon             = 🙈
+miss_chance      = 0.35    # stacks = seconds of blindness
+max              = 6
+
+[status.hinder]
+icon             = 🐌
+slow             = 0.35    # recharge 35% slower; stacks = seconds
+max              = 6
+
+[status.regen]
+icon             = 💚
+heal_per_stack   = 1       # HP per second per stack
+decay            = 0.10
+
+
+#====================================================================
+#  ITEMS
+#  Fields (all optional except name, icon, shape):
+#   cost      gold value (sell price uses this)
+#   weight    how often it drops (higher = more common, 0 = never)
+#   cooldown  seconds between activations (no cooldown = passive item)
+#   damage    hit damage to the enemy
+#   poison / burn / bleed   stacks put on the enemy
+#   blind / hinder          seconds put on the enemy
+#   armor     armor gained (also once at battle start)
+#   heal      HP healed
+#   regen     regen stacks put on yourself
+#   cleanse   fraction of your debuffs removed (x passive_tier_mult, max 1)
+#   max_hp    passive: bonus max HP
+#   sharpen   passive: +damage % for touching items that deal damage
+#   haste     passive: +speed % for touching items with a cooldown
+#   gold      passive: extra gold after each win
+#   charges   uses (potion style; refilled at merchants, can't merge)
+#   heal_pct  fraction of max HP healed per charge
+#   auto_below  auto-use in battle when HP drops below this fraction
+#   cures     cure potion: poison / burn / bleed / blind / hinder.
+#             Drinks itself (from the bag) the moment you get that status,
+#             removes it and makes you immune for "immune" seconds
+#             (x passive_tier_mult, so higher tiers last longer).
+#   shape     X = filled, . = empty, one row per line
+#   sprite        picture file (pixel art). Without it the icon emoji is used.
+#   sprite_angle  rotate the picture first (degrees). Diagonal art -> -45
+#                 makes it point straight up so it fits long shapes.
+#   sprite_fit    cover   = fill the item shape, crop the overflow (default)
+#                 stretch = squash/stretch to the item shape exactly
+#                 contain = fit inside the shape without cropping
+#====================================================================
+
+[item.potion]
+name       = Healing Potion
+icon       = ⚗️
+sprite   = assets/sprites/raventale/glass05red.png
+cost       = 6
+weight     = 0              # never drops; you start with one
+charges    = 2
+heal_pct   = 0.30
+auto_below = 0.35
+shape      =
+  X
+  X
+
+[item.antidote]
+name     = Antidote
+icon     = 🟢
+sprite   = assets/sprites/raventale/glass06green.png
+cost     = 5
+weight   = 5
+charges  = 2
+cures    = poison
+immune   = 4
+shape    =
+  X
+  X
+
+[item.fire_ward]
+name     = Fire Ward Tonic
+icon     = 🟠
+sprite   = assets/sprites/raventale/glass01orange.png
+cost     = 5
+weight   = 4
+charges  = 2
+cures    = burn
+immune   = 4
+shape    =
+  X
+  X
+
+[item.clotting_draught]
+name     = Clotting Draught
+icon     = 🟡
+sprite   = assets/sprites/raventale/glass03yellow.png
+cost     = 5
+weight   = 4
+charges  = 2
+cures    = bleed
+immune   = 4
+shape    =
+  X
+  X
+
+[item.eye_drops]
+name     = Clear-Eye Drops
+icon     = 🔵
+sprite   = assets/sprites/raventale/glass02blue.png
+cost     = 5
+weight   = 4
+charges  = 2
+cures    = blind
+immune   = 4
+shape    =
+  X
+  X
+
+[item.swift_tonic]
+name     = Swift Tonic
+icon     = 🟣
+sprite   = assets/sprites/raventale/glass04purple.png
+cost     = 5
+weight   = 4
+charges  = 2
+cures    = hinder
+immune   = 4
+shape    =
+  X
+  X
+
+#--------------------------------------------------------------------
+#  RELICS (from the Curse Altar). relic = yes. Never drop, can't merge.
+#  Blessing AND curse only work while the relic is in your BAG.
+#  Extra fields (any item may use them):
+#   all_damage       +% damage for ALL your items that deal damage
+#   all_speed        +% speed for ALL your items with a cooldown
+#   start_armor_pct  start fights with armor = this x max HP
+#   gold_pct         +% gold from wins
+#   max_hp_pct       +/- % max HP (curse: at most -0.10)
+#   self_bleed / self_poison / self_burn / self_blind / self_hinder
+#                    you start every fight with this status (curse)
+#   enemy_power      enemies are this much stronger (curse)
+#--------------------------------------------------------------------
+
+[item.crown_of_thorns]
+name        = Crown of Thorns
+icon        = 🌹
+sprite   = assets/sprites/raventale/gem05red.png
+relic       = yes
+cost        = 20
+weight      = 0
+all_damage  = 0.40
+self_bleed  = 4
+shape       =
+  XX
+  XX
+
+[item.demon_heart]
+name        = Demon Heart
+icon        = 🫀
+sprite   = assets/sprites/raventale/gem04purple.png
+relic       = yes
+cost        = 20
+weight      = 0
+max_hp      = 40
+enemy_power = 0.10
+shape       =
+  X
+  X
+
+[item.clockwork_core]
+name        = Clockwork Core
+icon        = ⚙️
+relic       = yes
+cost        = 20
+weight      = 0
+all_speed   = 0.25
+max_hp_pct  = -0.10
+shape       =
+  XX
+
+[item.midas_idol]
+name        = Midas Idol
+icon        = 🏺
+sprite   = assets/sprites/raventale/gem03yellow.png
+relic       = yes
+cost        = 20
+weight      = 0
+gold_pct    = 1.00
+self_blind  = 2
+shape       =
+  X
+  X
+
+[item.warlord_banner]
+name        = Warlord's Banner
+icon        = 🚩
+relic       = yes
+cost        = 20
+weight      = 0
+start_armor_pct = 0.25
+self_hinder = 3
+shape       =
+  X
+  X
+  X
+
+[item.dagger]
+name     = Dagger
+icon     = 🗡️
+sprite   = assets/sprites/lootstrike/dagger_2.png
+sprite_angle = -90
+cost     = 3
+weight   = 14
+cooldown = 1.4
+damage   = 4
+shape    =
+  X
+  X
+  X
+
+[item.venom_dagger]
+name     = Venom Dagger
+icon     = 🦂
+sprite   = assets/sprites/lootstrike/dagger_16.png
+sprite_angle = -90
+cost     = 4
+weight   = 9
+cooldown = 1.5
+damage   = 2
+poison   = 2
+shape    =
+  X
+  X
+  X
+
+[item.serrated_blade]
+name     = Serrated Blade
+icon     = 🔪
+sprite   = assets/sprites/lootstrike/sword_20.png
+sprite_angle = -90
+cost     = 5
+weight   = 9
+cooldown = 1.8
+damage   = 4
+bleed    = 2
+shape    =
+  X
+  X
+  X
+  X
+
+[item.war_axe]
+name     = War Axe
+icon     = 🪓
+sprite   = assets/sprites/lootstrike/spear_13.png
+sprite_angle = -90
+cost     = 9
+weight   = 9
+cooldown = 4.5
+damage   = 36
+shape    =
+  XXX
+  .X.
+  .X.
+  .X.
+
+[item.greatsword]
+name     = Greatsword
+icon     = ⚔️
+sprite   = assets/sprites/lootstrike/greatsword_2.png
+sprite_angle = -90
+sprite_fit = stretch
+cost     = 12
+weight   = 5
+cooldown = 3.6
+damage   = 40
+shape    =
+  XX
+  XX
+  XX
+  XX
+
+[item.ember_wand]
+name     = Ember Wand
+icon     = 🪄
+sprite   = assets/sprites/lootstrike/wand_22.png
+sprite_angle = -90
+cost     = 5
+weight   = 9
+cooldown = 2.6
+damage   = 2
+burn     = 3
+shape    =
+  X
+  X
+  X
+
+[item.buckler]
+name     = Buckler
+icon     = 🛡️
+cost     = 4
+weight   = 11
+cooldown = 3.5
+armor    = 6
+shape    =
+  XX
+  XX
+
+[item.herb_bundle]
+name     = Herb Bundle
+icon     = 🌿
+sprite   = assets/sprites/raventale/berry04red.png
+cost     = 4
+weight   = 10
+cooldown = 4
+regen    = 1.5
+shape    =
+  XX
+
+[item.heart_charm]
+name     = Heart Charm
+icon     = 💗
+sprite   = assets/sprites/raventale/magic06necklace.png
+cost     = 4
+weight   = 9
+max_hp   = 8
+shape    =
+  X
+
+[item.whetstone]
+name     = Whetstone
+icon     = 🪨
+cost     = 5
+weight   = 8
+sharpen  = 0.25
+shape    =
+  XX
+
+[item.coin_pouch]
+name     = Coin Pouch
+icon     = 💰
+cost     = 5
+weight   = 6
+gold     = 2
+shape    =
+  X
+
+[item.smoke_bomb]
+name     = Smoke Bomb
+icon     = 💣
+cost     = 4
+weight   = 7
+cooldown = 5
+blind    = 2
+shape    =
+  X
+
+[item.holy_water]
+name     = Holy Water
+icon     = 💧
+cost     = 5
+weight   = 6
+cooldown = 6
+cleanse  = 0.4
+shape    =
+  X
+  X
+
+#--------------------------------------------------------------------
+#  New items from the RavenTale pack (placeholder numbers, balance later)
+#--------------------------------------------------------------------
+
+[item.golden_bow]
+name     = Golden Bow
+icon     = 🏹
+sprite   = assets/sprites/lootstrike/bow_19.png
+sprite_angle = -90
+sprite_fit = contain
+cost     = 7
+weight   = 7
+cooldown = 2.0
+damage   = 9
+shape    =
+  X.
+  XX
+  X.
+
+[item.spear]
+name     = Spear
+icon     = 🔱
+sprite   = assets/sprites/lootstrike/spear_1.png
+sprite_angle = -90
+cost     = 6
+weight   = 8
+cooldown = 2.4
+damage   = 10
+hinder   = 0.5
+shape    =
+  X
+  X
+  X
+  X
+
+[item.mending_scroll]
+name     = Scroll of Mending
+icon     = 📜
+sprite   = assets/sprites/raventale/magic07scroll.png
+cost     = 5
+weight   = 7
+cooldown = 5
+heal     = 5
+cleanse  = 0.2
+shape    =
+  X
+  X
+
+[item.mana_orb]
+name     = Mana Orb
+icon     = 🔮
+sprite   = assets/sprites/raventale/magic03orb.png
+cost     = 6
+weight   = 6
+haste    = 0.10
+shape    =
+  X
+
+[item.plate_mail]
+name     = Plate Mail
+icon     = 🛡️
+sprite   = assets/sprites/raventale/armour05platemail.png
+cost     = 14
+weight   = 4
+cooldown = 4
+armor    = 18
+max_hp   = 15
+shape    =
+  XXX
+  XXX
+  XXX
+
+[item.magician_robe]
+name     = Magician's Robe
+icon     = 🧥
+sprite   = assets/sprites/raventale/armour01magiciansrobe.png
+cost     = 8
+weight   = 5
+cooldown = 5
+cleanse  = 0.5
+max_hp   = 12
+shape    =
+  XX
+  XX
+  XX
+
+[item.monk_robe]
+name     = Monk's Robe
+icon     = 🥻
+sprite   = assets/sprites/raventale/armour05monksrobe.png
+cost     = 8
+weight   = 5
+cooldown = 4
+regen    = 3
+max_hp   = 12
+shape    =
+  XX
+  XX
+  XX
+
+
+#====================================================================
+#  MONSTERS
+#  hp / damage are floor-1 values. They grow every floor
+#  (monster_hp_growth / monster_dmg_growth) and a bit every room inside
+#  a floor (monster_room_growth).
+#  floors = which floors (paths) it can appear on.
+#  Fields: name, icon, hp, damage, cooldown, armor (flat reduction per hit),
+#          regen_pct (fraction of max HP healed per second),
+#          poison / burn / bleed / blind / hinder (put on you each hit),
+#          floors (e.g. 1-6  or  8+), weight, boss (yes/no)
+#          sprite = animated art (enemies/NAME or bosses/NAME), flip = yes
+#          mirrors it so it faces you (default yes)
+#====================================================================
+
+[monster.rat]
+name = Cellar Rat
+icon = 🐀
+sprite = enemies/rat
+hp = 24
+damage = 3
+cooldown = 1.5
+floors = 1-2
+
+[monster.bat]
+name = Cave Bat
+icon = 🦇
+sprite = enemies/bat
+hp = 18
+damage = 2
+cooldown = 1.0
+blind = 0.6
+floors = 1-2
+
+[monster.slime]
+name = Cave Slime
+icon = 🟢
+sprite = enemies/slime
+hp = 30
+damage = 3
+cooldown = 1.8
+regen_pct = 0.02
+floors = 1-3
+
+[monster.spider]
+name = Crawler Spider
+icon = 🕷️
+sprite = enemies/spider
+hp = 22
+damage = 2.5
+cooldown = 1.5
+hinder = 1
+poison = 1
+floors = 1-4
+
+[monster.spore]
+name = Spore Cap
+icon = 🍄
+sprite = enemies/spore
+hp = 22
+damage = 2
+cooldown = 1.6
+poison = 2
+blind = 0.5
+floors = 2-5
+
+[monster.zombie]
+name = Rotting Zombie
+icon = 🧟
+sprite = enemies/zombie
+hp = 38
+damage = 3
+cooldown = 2.0
+poison = 2
+regen_pct = 0.01
+floors = 2-6
+
+[monster.skeleton]
+name = Bonewalker
+icon = 💀
+sprite = enemies/skeleton_warrior
+hp = 28
+damage = 3
+cooldown = 1.6
+armor = 2
+floors = 2+
+
+[monster.scorpion]
+name = Pit Scorpion
+icon = 🦂
+sprite = enemies/scorpion
+hp = 24
+damage = 2
+cooldown = 1.3
+poison = 3
+floors = 2+
+
+[monster.goblin]
+name = Goblin Cutter
+icon = 👺
+sprite = enemies/goblin
+hp = 26
+damage = 3
+cooldown = 1.2
+bleed = 2
+floors = 3+
+
+[monster.skel_archer]
+name = Skeleton Archer
+icon = 🏹
+sprite = enemies/skel_archer
+hp = 22
+damage = 3
+cooldown = 1.0
+floors = 3+
+
+[monster.lizardman]
+name = Lizardman
+icon = 🦎
+sprite = enemies/lizardman
+hp = 30
+damage = 3.5
+cooldown = 1.4
+bleed = 1.5
+floors = 3+
+
+[monster.hellhound]
+name = Hellhound
+icon = 🐕
+sprite = enemies/hellhound
+hp = 24
+damage = 2.5
+cooldown = 1.5
+burn = 3
+floors = 3+
+
+[monster.ghoul]
+name = Ghoul
+icon = 🧟
+sprite = enemies/ghoul
+hp = 34
+damage = 3.5
+cooldown = 1.8
+regen_pct = 0.025
+bleed = 1
+floors = 4+
+
+[monster.gargoyle]
+name = Gargoyle
+icon = 🗿
+sprite = enemies/gargoyle
+hp = 45
+damage = 5
+cooldown = 2.5
+armor = 4
+floors = 4+
+
+[monster.treant]
+name = Old Treant
+icon = 🌳
+sprite = enemies/treant
+hp = 50
+damage = 4
+cooldown = 2.6
+armor = 3
+regen_pct = 0.015
+floors = 4+
+
+[monster.wraith]
+name = Wraith
+icon = 👻
+sprite = enemies/wraith
+hp = 20
+damage = 3
+cooldown = 1.2
+blind = 1
+floors = 5+
+
+[monster.ogre]
+name = Ogre Brute
+icon = 👹
+sprite = enemies/ogre
+hp = 55
+damage = 6
+cooldown = 2.8
+floors = 5+
+
+# ---- bosses (last room of boss floors) ----
+[monster.skeleton_lord]
+name = Skeleton Lord
+icon = 💀
+sprite = bosses/skeleton_lord
+hp = 30
+damage = 4
+cooldown = 1.6
+bleed = 2
+floors = 1-5
+boss = yes
+
+[monster.broodmother]
+name = Plague Broodmother
+icon = 🕷️
+sprite = bosses/plague_broodmother
+hp = 28
+damage = 3.5
+cooldown = 1.4
+poison = 3
+floors = 1-5
+boss = yes
+
+[monster.stone_colossus]
+name = Stone Colossus
+icon = 🗿
+sprite = bosses/stone_golem
+hp = 36
+damage = 5
+cooldown = 2.2
+armor = 2
+floors = 6-8
+boss = yes
+
+[monster.lava_colossus]
+name = Lava Colossus
+icon = 🌋
+sprite = bosses/lava_colossus
+hp = 34
+damage = 4.5
+cooldown = 1.8
+burn = 4
+floors = 6-11
+boss = yes
+
+[monster.frost_dragon]
+name = Frost Dragon
+icon = 🐉
+sprite = bosses/frost_dragon
+hp = 32
+damage = 4
+cooldown = 1.6
+hinder = 1.5
+armor = 3
+floors = 9-13
+boss = yes
+
+[monster.thunder_titan]
+name = Thunder Titan
+icon = ⚡
+sprite = bosses/thunder_titan
+hp = 34
+damage = 5
+cooldown = 1.5
+blind = 1
+floors = 12+
+boss = yes
+
+[monster.seraph]
+name = Fallen Seraph
+icon = 👼
+sprite = bosses/seraph
+hp = 30
+damage = 4
+cooldown = 1.2
+bleed = 2
+floors = 12+
+boss = yes
+
+[monster.void_devourer]
+name = Void Devourer
+icon = 🌑
+sprite = bosses/void_devourer
+hp = 32
+damage = 4
+cooldown = 1.5
+poison = 4
+blind = 1
+floors = 14+
+boss = yes
+
+
+#====================================================================
+#  PATHS (offered at each fork)
+#  Encounter weights (every path can roll every type; the main ones are big):
+#    enemy / merchant / blessing / curse / sacred / cursed
+#    (sacred = Sacred Shrine, cursed = Curse Altar, curse = Trap Room)
+#    campfire = 0: campfires are no longer random, see end_campfire.
+#  Enemy rooms turn into crawlers by floor (see crawler_* settings).
+#  end_campfire = yes  adds a fixed campfire AFTER the path's rooms
+#                      (an extra room, not counted in the path length)
+#  loot_luck = extra chance of higher-tier drops while on this path
+#  next      = changes to weights at the NEXT fork after taking this path
+#              e.g.  next = merchant:-10, blessing:+5
+#====================================================================
+
+[path.tunnel]
+name      = Dark Tunnel
+icon      = 🕳️
+enemy     = 86
+merchant  = 7
+blessing  = 4
+curse     = 4
+sacred    = 0.5
+cursed    = 0.5
+end_campfire = yes
+loot_luck = 0.10
+next      = blessing:+2
+
+[path.big]
+name      = Big Path
+icon      = 🛤️
+enemy     = 66
+merchant  = 30
+blessing  = 4
+curse     = 4
+sacred    = 0.5
+cursed    = 0.5
+loot_luck = 0
+next      = merchant:-10
+
+[path.shimmer]
+name      = Shimmering Path
+icon      = ✨
+enemy     = 62
+merchant  = 8
+blessing  = 15
+curse     = 15
+sacred    = 1.5
+cursed    = 1.5
+loot_luck = 0.05
+next      = curse:-5
+
+
+#====================================================================
+#  BLESSINGS (choose 1 of 3)  ·  CURSES = Trap Room (temporary, choose the lesser of 2)
+#  SACRED SHRINE blessings (choose 1 of 3, permanent for the run)
+#
+#  effect:
+#    heal             heal amount x max HP
+#    max_hp           +amount max HP for this run
+#    upgrade_item     a random bag item gets +1 tier
+#    choose_upgrade   YOU pick an item to get +1 tier
+#    bag_grow         bag grows by 1 (alternating width / height)
+#    bag_grow_both    bag gets +1 width AND +1 height
+#    potion_charge    +amount potion charges (up to the max)
+#    potion_max       potion holds +amount more charges (run)
+#    gold             +amount gold (+ per_floor x floor)
+#    gold_pct         +amount gold from wins (0.5 = +50%) (run)
+#    start_armor_pct  start every fight with armor = amount x max HP (run)
+#    remove_curses    clears all temporary curses
+#    damage           lose amount x max HP (can't kill you)
+#    gold_loss        lose amount (+ per_floor x floor) gold
+#    seal_item        a random bag item can't merge for "rooms" rooms
+#    max_hp_temp      lose amount x max HP for "rooms" rooms (comes back after)
+#    next_fight_status  start the next fight with "status" (amount)
+#    enemy_buff       next "fights" enemies are +amount stronger
+#====================================================================
+
+[blessing.spring]
+name   = Healing Spring
+icon   = ⛲
+effect = heal
+amount = 0.40
+
+[blessing.vigor]
+name   = Vigor
+icon   = 💪
+effect = max_hp
+amount = 10
+
+[blessing.forge]
+name   = Spirit Forge
+icon   = 🔨
+effect = upgrade_item
+amount = 1
+weight = 6
+
+[blessing.flask]
+name   = Refreshing Dew
+icon   = 💧
+effect = potion_charge
+amount = 1
+
+[blessing.coins]
+name      = Lost Purse
+icon      = 💰
+effect    = gold
+amount    = 10
+per_floor = 3
+
+[blessing.purify]
+name   = Purification
+icon   = 🕊️
+effect = remove_curses
+amount = 1
+weight = 5
+
+[curse.tangled]
+name   = Tangled
+icon   = 🐌
+effect = next_fight_status
+status = hinder
+amount = 3
+
+[curse.spikes]
+name   = Hidden Spikes
+icon   = 📌
+effect = max_hp_temp
+amount = 0.20
+rooms  = 5
+
+[curse.pickpocket]
+name      = Pickpocket
+icon      = 🦝
+effect    = gold_loss
+amount    = 5
+per_floor = 3
+
+[curse.sealed]
+name   = Sealed
+icon   = 🔒
+effect = seal_item
+rooms  = 5
+
+[curse.dread]
+name   = Dread
+icon   = 😱
+effect = enemy_buff
+amount = 0.20
+fights = 1
+
+[sacred.forge]
+name   = Blessed Forge
+icon   = ⚒️
+effect = choose_upgrade
+amount = 1
+
+[sacred.giant]
+name   = Giant's Pack
+icon   = 🎒
+effect = bag_grow_both
+amount = 1
+
+[sacred.mountain]
+name   = Heart of the Mountain
+icon   = 🏔️
+effect = max_hp
+amount = 25
+
+[sacred.flask]
+name   = Bottomless Flask
+icon   = 🍶
+effect = potion_max
+amount = 1
+
+[sacred.midas]
+name   = Midas Touch
+icon   = 👑
+effect = gold_pct
+amount = 0.50
+
+[sacred.guardian]
+name   = Guardian Spirit
+icon   = 👼
+effect = start_armor_pct
+amount = 0.15
+
+
+#====================================================================
+#  PERMANENT UPGRADES (bought with embers)
+#  effect: max_hp, start_gold, bag_size, bag_max_height, drop_luck, lives, stash_cells
+#  amount: added per level
+#  cost:   ember cost of each level (number of costs = max level)
+#====================================================================
+
+[upgrade.vitality]
+name   = Vitality
+icon   = ❤️
+effect = max_hp
+amount = 10
+cost   = 4, 8, 12, 16, 20, 24, 28, 32, 36, 40
+
+[upgrade.purse]
+name   = Purse
+icon   = 🪙
+effect = start_gold
+amount = 5
+cost   = 4, 8, 12, 16, 20
+
+[upgrade.bigger_bag]
+name   = Bigger Bag
+icon   = 🎒
+effect = bag_size
+amount = 1
+cost   = 15, 45
+
+[upgrade.frame_extension]
+name   = Frame Extension
+icon   = 🧰
+effect = bag_max_height
+amount = 1
+cost   = 30, 60
+
+[upgrade.fortune]
+name   = Fortune
+icon   = 🍀
+effect = drop_luck
+amount = 0.03
+cost   = 8, 16, 24, 32, 40
+
+[upgrade.extra_life]
+name   = Extra Life
+icon   = 💖
+effect = lives
+amount = 1
+cost   = 20, 40, 60
+
+[upgrade.deep_pockets]
+name   = Deep Pockets
+icon   = 📦
+effect = stash_cells
+amount = 10
+cost   = 10, 20, 30, 40
+`;

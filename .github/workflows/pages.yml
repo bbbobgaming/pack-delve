@@ -1,0 +1,49 @@
+# Publishes the game to GitHub Pages on every push to main,
+# plus version.json (a fingerprint of every game file) that the Android app uses to update itself.
+name: Publish game
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect game files and write version.json
+        run: |
+          mkdir _site
+          cp -r index.html game-data.js lang-th.js assets _site/
+          python3 - <<'PY'
+          import hashlib, json, os, time
+          files = {}
+          for root, _, names in os.walk('_site'):
+              for n in names:
+                  p = os.path.join(root, n)
+                  rel = os.path.relpath(p, '_site').replace(os.sep, '/')
+                  with open(p, 'rb') as f:
+                      files[rel] = {'sha': hashlib.sha256(f.read()).hexdigest()[:16], 'size': os.path.getsize(p)}
+          ver = {'version': os.environ.get('GITHUB_SHA', '')[:7], 'time': int(time.time()), 'files': files}
+          with open('_site/version.json', 'w') as f:
+              json.dump(ver, f, separators=(',', ':'))
+          print(len(files), 'files, version', ver['version'])
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

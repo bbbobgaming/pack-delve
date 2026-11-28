@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#16121f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pack Delve</title>
+<style>
+:root{--bg:#16121f;--panel:#221b30;--panel2:#2d2440;--line:#3d3255;--text:#ece6f5;--dim:#9a8fb0;--gold:#f2c14e;--hp:#e05a5a;--armor:#7fb4e6;--good:#6ccf8a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#app{max-width:440px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
+.screen{display:none;flex-direction:column;gap:6px;flex:1;min-height:0}
+.screen.on{display:flex}
+.bar{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border-radius:12px;padding:7px 10px;font-weight:600;font-size:14px;gap:6px}
+.bar span{white-space:nowrap}
+.gold{color:var(--gold)}
+.panel{background:var(--panel);border-radius:14px;padding:10px}
+.btn{background:var(--panel2);border-radius:10px;padding:11px 14px;font-weight:700;border:1px solid var(--line)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:#6b4fd8;border-color:#8a72ea}
+.btn.danger{background:#5a2433;border-color:#7a3446}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px}
+.row>.btn{flex:1}
+/* arena */
+#arena{display:flex;align-items:flex-start;gap:8px;position:relative;padding:8px 10px}
+.fighter{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;min-width:0}
+.big{font-size:34px;line-height:1;transition:transform .08s}
+.big.hit{transform:scale(.85) rotate(-6deg)}
+.big.dead{filter:grayscale(1);opacity:.4}
+.big.hasAnim{font-size:0;height:80px;display:flex;align-items:flex-end;justify-content:center}
+.anim{image-rendering:pixelated;background-repeat:no-repeat}
+.sigil{mix-blend-mode:screen;image-rendering:pixelated;display:block;margin:0 auto}
+.stTitle .anim{display:inline-block}
+.clist{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;max-height:46vh;overflow:auto;touch-action:pan-y}
+.citem{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--tc);border-radius:8px;padding:5px 10px;font-size:13px}
+.citem span{flex:1}
+#enemyF{cursor:pointer}
+#merchAnim.hasAnim{height:44px;display:inline-flex;vertical-align:middle;margin:-8px 0}
+.stTitle .sigil{display:inline-block;margin:-6px 0;vertical-align:middle}
+.cfire{display:block;margin:0 auto;image-rendering:pixelated;background-size:calc(var(--w)*4) var(--w);background-repeat:no-repeat;animation:cfire .5s steps(4) infinite}
+.stTitle .cfire{display:inline-block;margin:-6px 4px -6px 0;vertical-align:middle}
+@keyframes cfire{from{background-position:0 0}to{background-position:calc(var(--w)*-4) 0}}
+.fname{font-size:12px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hpbar{width:100%;height:12px;background:#0e0b15;border-radius:6px;overflow:hidden;position:relative}
+.hpbar>i{display:block;height:100%;background:var(--hp);transition:width .1s}
+.hpbar>b{position:absolute;inset:0;font-size:10px;line-height:12px;text-align:center;font-weight:700}
+.armorbar{height:5px}.armorbar>i{background:var(--armor)}
+.sts{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;min-height:17px}
+.chip{font-size:10px;padding:1px 5px;border-radius:6px;background:var(--panel2);color:var(--dim);white-space:nowrap}
+.chip.warn{background:#5a3a1a;color:#ffc27a}
+.chip.st{background:#0e0b15;color:var(--text)}
+.vs{color:var(--dim);font-weight:800;align-self:center;font-size:12px}
+.float{position:absolute;top:8px;font-weight:800;font-size:15px;pointer-events:none;animation:fl .8s ease-out forwards;text-shadow:0 1px 2px #000;white-space:nowrap}
+@keyframes fl{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-32px)}}
+/* stage (fork / merchant) */
+#stage{padding:8px}
+.stTitle{font-weight:800;font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.stTitle small{color:var(--dim);font-weight:600;margin-left:auto}
+.forks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fork{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 6px;text-align:center;cursor:pointer}
+.fork:active{transform:scale(.97)}
+.fork.blocked{opacity:.35;pointer-events:none}
+.fork .fi{font-size:26px;line-height:1.1}
+.fork .fn{font-size:12px;font-weight:800;margin:2px 0}
+.fork .fl{font-size:10px;color:var(--dim)}
+.rbar{display:flex;height:9px;border-radius:5px;overflow:hidden;margin:5px 0 3px;background:#0e0b15}
+.rbar i{display:block;height:100%}
+.rleg{display:flex;flex-wrap:wrap;gap:2px 5px;justify-content:center;font-size:9px;color:var(--dim)}
+.rleg b{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:2px}
+.shop{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.shop .stt{flex:none;width:100%;height:auto;aspect-ratio:1/1.15}
+.price{font-size:11px;font-weight:800;color:var(--gold);margin-top:2px}
+.poor .price{color:var(--hp)}
+.sold{opacity:.25;pointer-events:none}
+/* bag */
+#bagWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#bag{background:#3a2a1c;border:2px solid #5a4128;border-radius:10px;padding:5px}
+#bagIn{position:relative}
+.bc{position:absolute;background:#2a1f15;border-radius:4px}
+.it{position:absolute;touch-action:none}
+.it.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.ic{position:absolute;overflow:hidden;box-sizing:border-box;border:0 solid var(--tc);background-origin:border-box}
+.ic.icon{display:flex;align-items:center;justify-content:center;line-height:1}
+.ic.fire{animation:fire .2s}
+@keyframes fire{50%{filter:brightness(1.9)}}
+.pips{position:absolute;top:1px;left:0;right:0;text-align:center;font-size:7px;letter-spacing:1px;line-height:8px}
+.cdf{position:absolute;left:0;bottom:0;width:0;height:3px;border-radius:2px;background:#fff;box-shadow:0 0 3px #fff;pointer-events:none}
+.boost{position:absolute;bottom:0;right:2px;font-size:9px;color:var(--good);font-weight:800}
+.chg{position:absolute;top:0;right:2px;font-size:10px;font-weight:800;color:#fff;text-shadow:0 0 3px #000}
+.pv{position:absolute;border-radius:4px;pointer-events:none;z-index:5}
+.pv.ok{background:rgba(108,207,138,.45)}
+.pv.bad{background:rgba(224,90,90,.45)}
+.pv.merge{background:rgba(242,193,78,.55)}
+.pv.swap{background:rgba(79,151,230,.5)}
+/* stash */
+#stashHead{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);font-weight:700;padding:0 2px}
+#trash{margin-left:auto;padding:3px 12px;border:2px dashed var(--line);border-radius:8px}
+#trash.over{border-color:var(--hp);color:var(--hp)}
+#trash.sell{border-color:var(--gold);color:var(--gold)}
+#stash{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;min-height:72px;padding:5px;background:var(--panel);border-radius:10px;border:2px solid transparent;scrollbar-width:thin}
+#stash.over{border-color:var(--gold)}
+#stash .empty{color:var(--dim);font-size:12px;align-self:center;padding-left:6px}
+.stt{flex:0 0 58px;height:58px;border-radius:9px;background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border:2px solid var(--tc);font-size:24px;line-height:1;touch-action:pan-x}
+.stt small{font-size:9px;color:var(--dim);margin-top:3px}
+.stt .pips{color:var(--tc)}
+.stt.pending{border-style:dashed;animation:glow .8s infinite alternate}
+.stt.pending::after{content:'NEW';position:absolute;bottom:-1px;font-size:8px;font-weight:800;color:var(--gold);background:var(--bg);padding:0 3px;border-radius:3px}
+@keyframes glow{to{box-shadow:0 0 10px var(--gold)}}
+.stt.over{outline:2px solid var(--gold)}
+.ghost{position:fixed;pointer-events:none;z-index:50;opacity:.9}
+/* sheet & modal */
+#sheet{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;z-index:30;transform:translateY(130%);transition:transform .2s;box-shadow:0 -6px 30px #0008}
+#sheet.on{transform:none}
+#sheet .row{flex-wrap:wrap}
+.ihead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.pix,.spr{image-rendering:pixelated;image-rendering:crisp-edges}
+.peekBtn{display:block;margin:-6px 0 6px auto;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--dim)}
+#modal.peek{display:none!important}
+#peekBack{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:44;box-shadow:0 4px 18px #000a}
+#peekBack.on{display:block}
+.spr{display:block;object-fit:contain;pointer-events:none}
+.credit{background:var(--panel);border-radius:12px;padding:10px;text-align:left;font-size:13px;line-height:1.5}
+.credit b{display:block;font-size:14px}
+.credit a{color:#a99cff}
+.ihead h3{margin:0;font-size:17px}
+.ihead .tier{font-size:12px;font-weight:700}
+.idesc{margin:4px 0 12px;color:var(--dim);font-size:14px;line-height:1.45}
+.idesc b{color:var(--text)}
+.mini{position:relative;flex:0 0 auto}
+#modal{position:absolute;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+#modal.on{display:flex}
+#modal .panel{width:100%;padding:18px;max-height:92%;overflow:auto;touch-action:pan-y}
+#modal h2{margin:0 0 8px;text-align:center}
+#modal p.c{color:var(--dim);margin:6px 0 14px;text-align:center;line-height:1.5}
+.mbtns{display:flex;flex-direction:column;gap:8px}
+.choice{display:flex;align-items:center;gap:10px;text-align:left;padding:12px}
+.choice .ci{font-size:28px}
+.choice small{display:block;color:var(--dim);font-weight:500;font-size:12px;margin-top:2px}
+#toast{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#000d;padding:8px 14px;border-radius:10px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+/* home */
+#home{justify-content:center;text-align:center}
+.logo{font-size:60px}
+h1{margin:0;font-size:32px;letter-spacing:1px}
+.sub{color:var(--dim);margin:0 0 16px}
+.scroll{overflow-y:auto;touch-action:pan-y;flex:1;display:flex;flex-direction:column;gap:8px}
+.upg{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:12px;padding:10px}
+.upg .ic2{font-size:28px}
+.upg .tx{flex:1;text-align:left}
+.upg .tx b{display:block}
+.upg .tx small{color:var(--dim)}
+.howto{color:var(--dim);font-size:13px;line-height:1.5;text-align:left}
+.howto b{color:var(--text)}
+/* walk overlay */
+#walk{position:absolute;inset:0;z-index:45;background:rgba(10,8,16,.86);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#walk.on{display:flex}
+.corr{position:relative;width:86%;height:90px;border-radius:14px;background:linear-gradient(#2a2038,#1a1424);border:2px solid #3d3255;overflow:hidden}
+.corr::before{content:'';position:absolute;left:0;right:0;bottom:16px;height:2px;background:repeating-linear-gradient(90deg,#4a3d60 0 18px,transparent 18px 34px);animation:floor .5s linear infinite}
+@keyframes floor{to{background-position:-34px 0}}
+.torch{position:absolute;top:10px;font-size:16px;animation:flick .4s infinite alternate}
+@keyframes flick{to{opacity:.6}}
+.walker{position:absolute;bottom:18px;font-size:40px;line-height:1;transform:scaleX(-1);animation:bob .35s infinite alternate}
+.walker.hasAnim{transform:none;font-size:0;bottom:12px}
+@keyframes bob{to{margin-bottom:5px}}
+#walkTxt{font-weight:800;font-size:16px;text-align:center;min-height:44px;padding:0 20px}
+#walkTxt small{display:block;color:var(--dim);font-weight:600;font-size:12px;margin-top:4px}
+#walkSkip{color:var(--dim);font-size:11px}
+.reveal{animation:rv .35s ease-out}
+@keyframes rv{from{transform:scale(.6);opacity:0}}
+/* misc */
+.shop .stt{height:48px;aspect-ratio:auto;font-size:20px;touch-action:none}
+.shop .price{font-size:10px;margin-top:1px}
+.bigbar{height:22px;border-radius:8px;margin:10px 0 8px}
+.bigleg{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:13px;margin-bottom:12px}
+.bigleg b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.seal{position:absolute;bottom:0;left:2px;font-size:10px}
+.stt .frz{position:absolute;top:1px;right:2px;font-size:11px}
+.stt.owned{outline:2px solid var(--gold);outline-offset:1px}
+.stt .own{position:absolute;bottom:0;left:3px;font-size:10px;line-height:12px;color:var(--gold);text-shadow:0 0 3px #000,0 0 2px #000}
+.stt.frozen{box-shadow:0 0 0 2px #7fc4ff inset,0 0 8px #4f97e688}
+.stTitle .rr{margin-left:auto;padding:4px 8px;font-size:12px}
+.relic-b{color:var(--good)}.relic-c{color:#ff7a8a}
+/* ================= DARK FANTASY THEME ================= */
+:root{--bg:#0b090c;--panel:#16121a;--panel2:#221a20;--line:#4a3826;--text:#e9dcc2;--dim:#a08f78;--gold:#d6aa50;--hp:#b8242e;--armor:#8fb3d6;--good:#8fcf7a;--blood:#7e1a20;--serif:"Palatino Linotype","Book Antiqua",Palatino,"Cambria",Georgia,serif}
+html,body{background:#060507}
+#app{background:radial-gradient(ellipse at 50% 0%,#2a1316 0%,#120c10 38%,#070608 78%);box-shadow:0 0 60px #000 inset}
+body{color:var(--text)}
+h1,h2,h3,.stTitle,.bar,.btn,.fname,.fork .fn,.upg .tx b,.credit b,#walkTxt{font-family:var(--serif)}
+h1{font-size:36px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);text-shadow:0 0 14px #7e1a20,0 2px 0 #000}
+h2{color:var(--gold);letter-spacing:1px;text-shadow:0 2px 0 #000}
+.sub{font-style:italic;color:var(--dim)}
+.panel,.bar,.fork,.upg,.credit,#stash{background:linear-gradient(180deg,#1c161d,#110d12);border:1px solid #3a2b20;box-shadow:inset 0 0 0 1px #000,inset 0 1px 0 #3a2c22,0 3px 10px #0009}
+.bar{border-bottom:1px solid #6b5030}
+.btn{background:linear-gradient(180deg,#2c2226,#181215);border:1px solid #5a4430;color:var(--text);text-shadow:0 1px 0 #000;box-shadow:inset 0 1px 0 #4a3a2e,0 2px 6px #0008;letter-spacing:.5px}
+.btn.primary{background:linear-gradient(180deg,#8a1f26,#4f0e13);border-color:#b8904c;color:#f6e6c4;box-shadow:inset 0 1px 0 #c0525a,0 0 12px #5a0d1288}
+.btn.danger{background:linear-gradient(180deg,#3d1014,#220709);border-color:#7a2a2e}
+.btn:disabled{filter:grayscale(.6)}
+.chip{background:#251c20;border:1px solid #3a2b22}
+.chip.warn{background:#3d1a12;color:#f2b27a;border-color:#6b3020}
+.hpbar{border:1px solid #000;box-shadow:0 0 0 1px #3a2b20}
+.hpbar>i{background:linear-gradient(180deg,#d8404a,#8a141c)}
+.armorbar>i{background:linear-gradient(180deg,#a8c8e8,#4a6e90)}
+#bag{background:linear-gradient(180deg,#2b1a10,#1d110a);border:2px solid #6b4a28;box-shadow:inset 0 0 18px #000,0 4px 14px #000a}
+.bc{background:#140c08;box-shadow:inset 0 0 4px #000}
+.stt{background:#1d161a}
+#modal{background:#000c}
+#modal .panel{border:1px solid #8a6a38;box-shadow:0 0 0 1px #000,0 0 40px #5a0d1266,inset 0 1px 0 #4a3a2c}
+#sheet{background:linear-gradient(180deg,#1e171c,#120e12);border:1px solid #6b5030}
+#toast{background:#0d0a0cee;border:1px solid #8a6a38;color:var(--text);font-family:var(--serif)}
+.fork{border-color:#4a3826}
+.fork:active{border-color:var(--gold)}
+#trash{border-color:#4a3826}
+#homeHero.hasAnim{height:96px;margin-bottom:4px}
+#walk{background:radial-gradient(ellipse at center,#1a0e10ee,#050405f5)}
+.corr{background:linear-gradient(#1d1418,#0e0a0c);border-color:#4a3826}
+.vs{color:var(--blood);font-family:var(--serif);font-size:14px}
+/* Thai: the fantasy serif has no Thai letters, use Thai-friendly fonts */
+body.th{--serif:"Leelawadee UI","Noto Sans Thai","Sarabun","Tahoma",sans-serif}
+body.th,body.th button{font-family:"Leelawadee UI","Noto Sans Thai","Sarabun","Tahoma",system-ui,sans-serif}
+body.th h1{font-family:var(--serif)}
+#errBox{display:none;background:#3a1620;border:1px solid #7a3446;border-radius:12px;padding:10px;text-align:left;font-size:12px;color:#ffb3c0;max-height:160px;overflow:auto;touch-action:pan-y;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="screen on" id="home">
+    <div id="errBox"></div>
+    <div class="logo big" id="homeHero">🎒</div>
+    <h1>Pack Delve</h1>
+    <p class="sub" data-i="sub">Your backpack fights for you.</p>
+    <div class="panel" style="margin-bottom:12px"><span data-i="best">Best floor:</span> <b id="hBest">0</b> &nbsp;·&nbsp; <span data-i="embers">Embers:</span> <b id="hEmbers" style="color:#ff8a4c">0</b> 🔥</div>
+    <div class="panel" id="diffBox" style="margin-bottom:12px;display:flex;align-items:center;gap:8px;justify-content:center">
+      <button class="btn" id="dPrev" style="padding:4px 12px">◀</button>
+      <div style="flex:1;text-align:center"><b id="dName">Tier 0</b><small id="dInfo" style="display:block;color:var(--dim);font-size:11px"></small></div>
+      <button class="btn" id="dNext" style="padding:4px 12px">▶</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn primary" id="bContinue" data-i="continue">Continue run</button>
+      <button class="btn primary" id="bNew" data-i="new">New run</button>
+      <button class="btn" id="bUpg" data-i="upg">Upgrades 🔥</button>
+      <button class="btn" id="bHow" data-i="how">How to play</button>
+      <button class="btn" id="bCredits" data-i="credits">Credits</button>
+      <button class="btn" id="bLang">🌐 ภาษาไทย</button>
+    </div>
+  </div>
+
+  <div class="screen" id="upgrades">
+    <div class="bar"><span data-i="upgT">Upgrades</span><span style="color:#ff8a4c">🔥 <b id="uEmbers">0</b></span></div>
+    <div class="scroll" id="upgList"></div>
+    <button class="btn" id="bUpgBack" data-i="back">Back</button>
+  </div>
+
+  <div class="screen" id="credits">
+    <div class="bar"><span data-i="creditsT">Credits</span></div>
+    <div class="scroll">
+      <div class="credit"><b>Pixel art: Daily Doodles – Pixel Art Asset Pack #1</b>by RavenTale (Liz Molnar) · CC0 (public domain)<br>
+        Weapons, magic items, armour, potions, gems and berries.<br>
+        <a href="https://raventale.itch.io/daily-doodles-pixelart-asset-pack" target="_blank" rel="noopener">raventale.itch.io/daily-doodles-pixelart-asset-pack</a></div>
+      <div class="credit"><b>Weapon art: Dark Fantasy Pixel Pack (LootStrike Assets)</b>by willYEE · CC0 (public domain)<br>
+        Weapons, heroes, monsters, bosses and magic circles.<br>
+        <a href="https://willyee.itch.io/dark-fantasy-pixel-pack-54-characters-25-monsters-455-weapons" target="_blank" rel="noopener">willyee.itch.io/dark-fantasy-pixel-pack</a></div>
+      <div class="credit" data-i="credPh"><b>Placeholder icons</b>Items without pixel art use your device's emoji font for now.</div>
+      <div class="credit" data-i="credTy"><b>Thank you</b>to every artist who shares free assets. ❤️</div>
+    </div>
+    <button class="btn" id="bCreditsBack" data-i="back">Back</button>
+  </div>
+
+  <div class="screen" id="how">
+    <div class="bar"><span data-i="howT">How to play</span></div>
+    <div class="scroll panel howto" data-i="howBody">
+      <p><b>🎒 Your gear fights for you.</b> Items in your bag act on their own in battle. Your job is packing the bag well.</p>
+      <p><b>🗺️ The dungeon.</b> Each floor is one path of 3–7 rooms. At each fork, pick a path: the colored bar shows the odds of each room type (tap a path to see what the colors mean). What you pick changes the odds at the next fork. The same special room never comes twice in a row.</p>
+      <p><b>✨ Shrines.</b> Blessings help; curses hurt for a short while. Rarely you find a ⛪ <b>Sacred Shrine</b> (a strong permanent gift) or a 🩸 <b>Curse Altar</b> (a pact: a <b>relic</b> with a strong blessing and a curse; both only work while the relic is in your bag).</p>
+      <p><b>🧩 Shapes.</b> Every item has a shape. Bigger items are stronger. <b>Drag</b> to move. <b>Rotate:</b> tap an item → Rotate, or while dragging tap with a second finger (R key / right-click on PC). Drop an item onto other items to push them to free space or the inventory.</p>
+      <p><b>✨ Merge.</b> Drop an item onto an identical item of the same tier → one item, one tier higher. Max tier 5. Or tap an item → ⇪ Merge.</p>
+      <p><b>📐 Touching matters.</b> 🪨 Whetstones boost damage of items they touch. 🔮 Mana Orbs make touching items act faster.</p>
+      <p><b>📦 Inventory.</b> Spare items wait in the inventory (limited by cells) and don't fight. Drag between bag and inventory, or onto 🗑 to throw away.</p>
+      <p><b>🎁 Loot.</b> After a win you get an item (sometimes two): keep it or sell it on the spot. Later you can only sell at a merchant.</p>
+      <p><b>⚗️ Potion.</b> 2 charges, each heals 30% max HP. It drinks itself in battle when your HP is low, or tap it to drink between fights. Refill at merchants; beating a boss adds a charge.</p>
+      <p><b>🧙 Merchants.</b> Tap an item to 🔒 <b>freeze</b> it: rerolls skip it, and it waits for you at the next merchant. 🎲 <b>Reroll</b> costs gold (more each time at the same merchant). After 10 fights without a merchant, one is sure to appear. A gold ▲ means you already own that item. Bags grow up to 10×10; the Frame Extension upgrade adds rows.</p>
+      <p><b>☠️ Difficulty.</b> Beat floor 10 to unlock the next tier (up to Tier 4). Each tier: monsters +10%, better loot +10%, embers +20%.</p>
+      <p><b>❤️ HP & lives.</b> After a win you heal 30% of max HP; the rest carries over. 🔥 The Dark Tunnel always ends at a campfire that heals 50%. A defeat costs lives (more deeper down): you go back to the last fork, heal fully, and that path is blocked.</p>
+      <p><b>Statuses:</b> ☠️ Poison (long, weak DoT) · 🔥 Burn (short, strong DoT) · 🩸 Bleed (hurts each time the target acts) · 🙈 Blind (attacks may miss) · 🐌 Hinder (slower recharge) · 💚 Regen (heal over time). 💧 Holy Water cleanses debuffs.</p>
+      <p><b>🗡️ Crawlers.</b> From floor 3, rival adventurers start to appear instead of monsters (almost all enemies by floor 10). They carry a real bag of items that fight like yours. Tap one before the fight to inspect its bag. Beat it to take 2 of its items, and sometimes its bag if it is bigger than yours.</p>
+      <p><b>👑 Bosses.</b> A boss monster waits at the end of floors 5 and 8. The <b>final boss</b>, the strongest crawler of all, waits at the end of floor 10. Beat it to conquer the dungeon. Fights longer than 25s make the enemy <b>enraged</b>.</p>
+    </div>
+    <button class="btn" id="bHowBack" data-i="back">Back</button>
+  </div>
+
+  <div class="screen" id="game">
+    <div class="bar">
+      <span>🏰 <b id="gFloor">1</b><small id="gPath" style="color:var(--dim)"></small></span>
+      <span>❤️ <b id="gLives"></b></span>
+      <span>💗 <b id="gHp"></b></span>
+      <span class="gold">🪙 <b id="gGold">0</b></span>
+    </div>
+    <div class="panel" id="arena">
+      <div class="fighter" id="heroF">
+        <div class="big" id="heroIcon">🎒</div>
+        <div class="fname" data-i="you">You</div>
+        <div class="hpbar"><i id="hHp"></i><b id="hHpT"></b></div>
+        <div class="hpbar armorbar"><i id="hArmor" style="width:0"></i></div>
+        <div class="sts" id="hSt"></div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="fighter" id="enemyF">
+        <div class="big" id="eIcon"></div>
+        <div class="fname" id="eName"></div>
+        <div class="hpbar"><i id="eHp"></i><b id="eHpT"></b></div>
+        <div class="sts" id="eSt"></div>
+      </div>
+    </div>
+    <div class="panel" id="stage" style="display:none"></div>
+    <div id="bagWrap"><div id="bag"><div id="bagIn"></div></div></div>
+    <div id="stashHead"><span id="stashLbl">📦 Inventory</span><span id="bagLbl"></span><div id="trash">🗑 Trash</div></div>
+    <div id="stash"></div>
+    <div class="row" id="prepBtns">
+      <button class="btn" id="bMenu" style="flex:0 0 auto">☰</button>
+      <button class="btn primary" id="bMain">⚔️ Fight</button>
+    </div>
+    <div class="row" id="battleBtns" style="display:none">
+      <button class="btn" id="bSpeed" style="flex:0 0 auto">⏩ 1x</button>
+      <div class="btn" style="text-align:center" id="bTime">0.0s</div>
+    </div>
+  </div>
+
+  <div id="walk"><div class="corr"><span class="torch" style="left:10%">🔥</span><span class="torch" style="left:30%">🔥</span><span class="torch" style="left:66%">🔥</span><span class="torch" style="left:86%">🔥</span><span class="walker" id="walker">🚶</span></div><div id="walkTxt"></div><div id="walkSkip" data-i="skip">tap to skip</div></div>
+  <div id="sheet"></div>
+  <div id="modal"><div class="panel" id="modalBox"></div></div>
+  <button class="btn primary" id="peekBack" data-i="peekBack">↩ Back to choice</button>
+  <div id="toast"></div>
+</div>
+
+<script src="game-data.js"></script>
+<script src="lang-th.js"></script>
+<script src="assets/sprites/lootstrike/anims.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const G=2;
+const DEBUFFS=['poison','burn','bleed','blind','hinder'];
+const ALL_ST=['poison','burn','bleed','blind','hinder','regen'];
+const ENC=['enemy','merchant','campfire','blessing','curse','sacred','cursed'];
+const ENC_COL={enemy:'#e05a5a',merchant:'#f2c14e',campfire:'#f08a3c',blessing:'#4f97e6',curse:'#b06ee6',sacred:'#fff1a8',cursed:'#8a1030'};
+const ENC_NAME={enemy:'Enemy',merchant:'Merchant',campfire:'Campfire',blessing:'Blessing',curse:'Trap Room',sacred:'Sacred Shrine',cursed:'Curse Altar'};
+const MODAL_NODES=['campfire','blessing','curse','sacred','cursed'];
+const TIERCOL=['#9a96a8','#5fbf6f','#4f97e6','#b06ee6','#f0a040'];
+const TIERBG=['#3b3846','#24432c','#1f3a5c','#3f2a57','#5a3d1c'];
+const RELIC_COL='#e0507a',RELIC_BG='#4a1a2c';
+const fmt=n=>Math.abs(n)>=100?Math.round(n):Math.round(n*10)/10;
+const pct=n=>Math.round(n*100)+'%';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+/* ---- language: English text is the key; Thai comes from lang-th.js. Names of items etc. stay English ---- */
+const isTH=()=>typeof meta!=='undefined'&&meta.lang==='th';
+const L=(s,...a)=>{const t=(isTH()&&window.LANG_TH&&LANG_TH[s])||s;return a.length?t.replace(/\{(\d+)\}/g,(m,i)=>a[+i]):t};
+const SN=k=>L(k); // status name (poison, burn, ...)
+
+/* =================== DATA LOADING =================== */
+const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:6,max_bag_width:10,max_bag_height:10,stash_cells:60,lives:10,
+  life_loss:[[1,1],[3,2],[6,3]],hero_hp:40,heal_after_fight:.3,start_gold:0,start_items:['potion'],start_weapons:['dagger','venom_dagger','serrated_blade','ember_wand','spear'],enrage_after:25,enrage_per_second:.15,
+  tier_mult:[1,2.2,4.5,9,18],passive_tier_mult:[1,2,3,4,5],monster_hp_growth:1.25,monster_dmg_growth:1.18,first_boss_floor:5,boss_every:3,boss_hp_mult:2.6,boss_dmg_mult:1.3,
+  win_gold_base:5,win_gold_per_room:1,boss_gold:10,embers_per_win:1,embers_per_boss:5,sell_fraction:.5,
+  tier_odds_floor1:[94,5.8,.18,.03,.002],tier_odds_growth:[1,1.65,2.3,2.55,3.1],monster_room_growth:.04,
+  double_drop_chance:.2,bag_price_fights:3,merchant_from_floor:2,
+  path_min_length:3,path_max_length:7,fork_options:3,guaranteed_merchant_floors:[2],guaranteed_merchant_items:10,merchant_items_min:5,merchant_items_max:15,
+  campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:6,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:25,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
+  reroll_cost_per_floor:2,reroll_cost_growth:1.5,merchant_pity_fights:10,difficulty_levels:4,difficulty_monster_step:.1,difficulty_rarity_step:.1,difficulty_embers_step:.2,tier_rate_mult:1,tier_price:[1,2.2,4.7,10.3,24]};
+const LIST_SETTINGS=['guaranteed_merchant_floors'];
+const DEFAULT_STATUS={poison:{icon:'☠️',damage_per_stack:.5,decay:.05},burn:{icon:'🔥',damage_per_stack:1,decay:.3},
+  bleed:{icon:'🩸',damage_per_stack:.6,decay:.15},blind:{icon:'🙈',miss_chance:.35,max:6},hinder:{icon:'🐌',slow:.35,max:6},regen:{icon:'💚',heal_per_stack:1,decay:.1}};
+const RELIC_FIELDS=['all_damage','all_speed','start_armor_pct','gold_pct','max_hp_pct','self_bleed','self_poison','self_burn','self_blind','self_hinder','enemy_power'];
+const ITEM_NUM=['cost','weight','cooldown','damage','poison','burn','bleed','blind','hinder','armor','heal','regen','cleanse','max_hp','sharpen','haste','gold','charges','heal_pct','auto_below','immune','sprite_angle',...RELIC_FIELDS];
+const MON_NUM=['hp','damage','cooldown','armor','regen_pct','poison','burn','bleed','blind','hinder','weight'];
+const UPG_EFFECTS=['max_hp','start_gold','bag_size','bag_max_height','drop_luck','lives','stash_cells'];
+const BC_EFFECTS=['heal','max_hp','upgrade_item','choose_upgrade','bag_grow','bag_grow_both','potion_charge','potion_max','gold','gold_pct','start_armor_pct','remove_curses','damage','gold_loss','seal_item','next_fight_status','enemy_buff','max_hp_temp'];
+
+function loadData(){
+  const errors=[],D={S:JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),ST:JSON.parse(JSON.stringify(DEFAULT_STATUS)),ITEMS:{},MONSTERS:[],UPG:[],PATHS:[],BLESS:[],CURSE:[],SACRED:[],errors};
+  if(typeof window.GAME_DATA!=='string'){errors.push('game-data.js was not found. Keep it in the same folder as index.html.');return D}
+  const lines=window.GAME_DATA.split(/\r?\n/);
+  const sec={settings:{},status:{},item:{},monster:{},upgrade:{},path:{},blessing:{},curse:{},sacred:{}};
+  let cur=null;
+  for(let n=0;n<lines.length;n++){
+    const line=lines[n].replace(/(^|\s)#.*$/,'').trim();
+    if(!line)continue;
+    const m=line.match(/^\[(\w+)(?:\.([\w-]+))?\]$/);
+    if(m){
+      if(m[1]==='settings'&&!m[2])cur=sec.settings;
+      else if(sec[m[1]]&&m[1]!=='settings'&&m[2])cur=sec[m[1]][m[2]]={_id:m[2],_line:n+1};
+      else{errors.push(`Line ${n+1}: unknown section ${line}`);cur=null}
+      continue;
+    }
+    const kv=line.match(/^(\w+)\s*=\s*(.*)$/);
+    if(!kv){errors.push(`Line ${n+1}: can't understand "${line}"`);continue}
+    if(!cur){errors.push(`Line ${n+1}: "${kv[1]}" is outside any [section]`);continue}
+    if(kv[1]==='shape'){
+      const rows=kv[2]?[kv[2]]:[];
+      while(n+1<lines.length&&/^\s*[Xx.]+\s*$/.test(lines[n+1]))rows.push(lines[++n].trim());
+      cur.shape=rows;continue;
+    }
+    cur[kv[1]]=kv[2];
+  }
+  const num=(v,where)=>{const x=Number(v);if(v===undefined||v===''||isNaN(x)){errors.push(`${where}: "${v}" is not a number`);return 0}return x};
+  for(const k in sec.settings){
+    const v=sec.settings[k],def=DEFAULT_SETTINGS[k],w='settings → '+k;
+    if(def===undefined){errors.push(`${w}: unknown setting (typo?)`);continue}
+    if(k==='life_loss')D.S[k]=v.split(',').map(p=>p.split(':').map(x=>num(x.trim(),w))).sort((a,b)=>a[0]-b[0]);
+    else if(k==='start_items'||k==='start_weapons')D.S[k]=v.split(',').map(s=>s.trim()).filter(Boolean);
+    else if(LIST_SETTINGS.includes(k))D.S[k]=v.split(',').map(s=>s.trim()).filter(Boolean).map(x=>num(x,w));
+    else if(Array.isArray(def)){const a=v.split(',').map(x=>num(x.trim(),w));if(a.length!==5)errors.push(`${w}: needs 5 values (tier 1-5)`);else D.S[k]=a}
+    else D.S[k]=num(v,w);
+  }
+  for(const id in sec.status){
+    const s=sec.status[id];if(!D.ST[id]){errors.push(`Line ${s._line}: unknown status "${id}"`);continue}
+    for(const k in s){if(k[0]==='_')continue;D.ST[id][k]=k==='icon'?s[k]:num(s[k],`status.${id} → ${k}`)}
+  }
+  for(const id in sec.item){
+    const s=sec.item[id],w=`item.${id} (line ${s._line})`,it={id,name:s.name||id,icon:s.icon||'❓',cost:3,weight:10,relic:false};
+    for(const k in s){
+      if(k[0]==='_'||k==='name'||k==='icon'||k==='shape')continue;
+      if(k==='relic'){it.relic=/^(yes|true|1)$/i.test(s[k]);continue}
+      if(k==='sprite'){it.sprite=s[k];continue}
+      if(k==='cures'){if(!DEBUFFS.includes(s[k]))errors.push(`${w}: cures must be one of ${DEBUFFS.join(', ')}`);else it.cures=s[k];continue}
+      if(k==='sprite_fit'){if(!['cover','stretch','contain'].includes(s[k]))errors.push(`${w}: sprite_fit must be cover, stretch or contain`);else it.sprite_fit=s[k];continue}
+      if(!ITEM_NUM.includes(k)){errors.push(`${w}: unknown field "${k}"`);continue}
+      it[k]=num(s[k],w+' → '+k);
+    }
+    if(it.max_hp_pct<-0.1){errors.push(`${w}: max_hp_pct can't go below -0.10 (set to -0.10)`);it.max_hp_pct=-0.1}
+    const cells=[];(s.shape||[]).forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='X'||c==='x')cells.push([x,y])}));
+    if(!cells.length){errors.push(`${w}: missing or empty shape`);continue}
+    it.cells=cells;it.n=cells.length;
+    D.ITEMS[id]=it;
+  }
+  for(const id in sec.monster){
+    const s=sec.monster[id],w=`monster.${id} (line ${s._line})`,mo={id,name:s.name||id,icon:s.icon||'👾',hp:20,damage:3,cooldown:1.5,weight:10,min:1,max:999,boss:false,sprite:'',flip:true};
+    for(const k in s){
+      if(k[0]==='_'||k==='name'||k==='icon')continue;
+      if(k==='boss'){mo.boss=/^(yes|true|1)$/i.test(s[k]);continue}
+      if(k==='sprite'){mo.sprite=s[k];continue}
+      if(k==='flip'){mo.flip=/^(yes|true|1)$/i.test(s[k]);continue}
+      if(k==='floors'){const f=s[k].replace(/\s/g,'');let mm;
+        if(mm=f.match(/^(\d+)-(\d+)$/)){mo.min=+mm[1];mo.max=+mm[2]}else if(mm=f.match(/^(\d+)\+$/)){mo.min=+mm[1]}else if(/^\d+$/.test(f)){mo.min=mo.max=+f}else errors.push(`${w}: floors "${s[k]}" should look like 1-6 or 8+`);continue}
+      if(!MON_NUM.includes(k)){errors.push(`${w}: unknown field "${k}"`);continue}
+      mo[k]=num(s[k],w+' → '+k);
+    }
+    D.MONSTERS.push(mo);
+  }
+  for(const id in sec.upgrade){
+    const s=sec.upgrade[id],w=`upgrade.${id} (line ${s._line})`;
+    if(!UPG_EFFECTS.includes(s.effect)){errors.push(`${w}: effect must be one of ${UPG_EFFECTS.join(', ')}`);continue}
+    D.UPG.push({id,name:s.name||id,icon:s.icon||'⭐',effect:s.effect,amount:num(s.amount||'0',w+' → amount'),cost:(s.cost||'').split(',').map(x=>num(x.trim(),w+' → cost'))});
+  }
+  for(const id in sec.path){
+    const s=sec.path[id],w=`path.${id} (line ${s._line})`,p={id,name:s.name||id,icon:s.icon||'🚪',loot_luck:0,next:{}};
+    for(const k in s){
+      if(k[0]==='_'||k==='name'||k==='icon')continue;
+      if(ENC.includes(k)||k==='loot_luck'){p[k]=num(s[k],w+' → '+k);continue}
+      if(k==='end_campfire'){p.end_campfire=/^(yes|true|1)$/i.test(s[k]);continue}
+      if(k==='next'){for(const part of s[k].split(',')){if(!part.trim())continue;const mm=part.trim().match(/^(\w+)\s*:\s*([+-]?[\d.]+)$/);
+        if(!mm||!ENC.includes(mm[1]))errors.push(`${w}: next "${part.trim()}" should look like merchant:-10`);else p.next[mm[1]]=+mm[2]}continue}
+      errors.push(`${w}: unknown field "${k}"`);
+    }
+    for(const e of ENC)p[e]=p[e]||0;
+    D.PATHS.push(p);
+  }
+  for(const kind of ['blessing','curse','sacred'])for(const id in sec[kind]){
+    const s=sec[kind][id],w=`${kind}.${id} (line ${s._line})`;
+    if(!BC_EFFECTS.includes(s.effect)){errors.push(`${w}: effect must be one of ${BC_EFFECTS.join(', ')}`);continue}
+    if(s.effect==='next_fight_status'&&!DEFAULT_STATUS[s.status]){errors.push(`${w}: status must be one of ${ALL_ST.join(', ')}`);continue}
+    const o={id,kind,name:s.name||id,icon:s.icon||'✨',effect:s.effect,amount:s.amount!==undefined?num(s.amount,w+' → amount'):0,weight:s.weight?num(s.weight,w):10,
+      per_floor:s.per_floor?num(s.per_floor,w):0,fights:s.fights?num(s.fights,w):1,rooms:s.rooms?num(s.rooms,w):5,status:s.status};
+    ({blessing:D.BLESS,curse:D.CURSE,sacred:D.SACRED})[kind].push(o);
+  }
+  for(const t of D.S.start_items)if(!D.ITEMS[t])errors.push(`settings → start_items: no item called "${t}"`);
+  for(const t of D.S.start_weapons)if(!D.ITEMS[t])errors.push(`settings → start_weapons: no item called "${t}"`);
+  if(!Object.keys(D.ITEMS).length)errors.push('No valid items found.');
+  if(!D.MONSTERS.some(m=>!m.boss))errors.push('No normal monsters found.');
+  if(!D.PATHS.length)errors.push('No paths found.');
+  return D;
+}
+const D=loadData(),S=D.S,ST=D.ST,ITEMS=D.ITEMS;
+const POTION=Object.values(ITEMS).find(i=>i.charges&&i.heal_pct);
+const RELICS=Object.values(ITEMS).filter(i=>i.relic);
+
+/* =================== STATE =================== */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let meta=Object.assign({embers:0,best:0,speed:1,up:{}},store.get('pd2_meta',{}));
+const saveMeta=()=>store.set('pd2_meta',meta);
+const ulvl=id=>meta.up[id]||0;
+const upAmt=eff=>D.UPG.filter(u=>u.effect===eff).reduce((a,u)=>a+Math.min(ulvl(u.id),u.cost.length)*u.amount,0);
+const maxBW=()=>S.max_bag_width,maxBH=()=>S.max_bag_height+upAmt('bag_max_height');
+// difficulty tiers: 0 = normal; each tier compounds monster strength and rarity, adds embers
+const diffLv=()=>(run&&run.diff)||0,diffMon=()=>Math.pow(1+S.difficulty_monster_step,diffLv()),
+  diffRare=()=>Math.pow(1+S.difficulty_rarity_step,diffLv()),diffEmb=em=>{const x=em*(1+S.difficulty_embers_step*diffLv());return Math.floor(x)+(Math.random()<x%1?1:0)};
+let run=store.get('pd4_run',null);
+const saveRun=()=>{if(run)store.set('pd4_run',run)};
+let phase='home';
+const nid=()=>run.nextUid++;
+const node=()=>run&&run.node;
+
+/* =================== SHAPES & BAG =================== */
+const shapeCache={};
+function shapeCells(t,rot){
+  const key=t+'|'+rot;if(shapeCache[key])return shapeCache[key];
+  let c=ITEMS[t].cells;
+  for(let r=0;r<rot;r++)c=c.map(([x,y])=>[-y,x]);
+  const mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));
+  return shapeCache[key]=c.map(([x,y])=>[x-mx,y-my]);
+}
+function iconCell(cells){
+  const cx=cells.reduce((a,c)=>a+c[0],0)/cells.length,cy=cells.reduce((a,c)=>a+c[1],0)/cells.length;
+  let best=0,bd=1e9;cells.forEach((c,i)=>{const d=(c[0]-cx)**2+(c[1]-cy)**2;if(d<bd-1e-6){bd=d;best=i}});return best;
+}
+const cellsOf=t=>ITEMS[t].n;
+const tcol=it=>ITEMS[it.t].relic?RELIC_COL:TIERCOL[it.tier-1];
+const tbg=it=>ITEMS[it.t].relic?RELIC_BG:TIERBG[it.tier-1];
+// tier outline: grows with tier; T4+ and relics glow
+// outline hugs the item art (no boxes): thicker by tier, T4/T5/relics glow
+const OUTLINE_W=[1,1.5,1.5,2,2.5];
+const outW=it=>ITEMS[it.t].relic?2:OUTLINE_W[it.tier-1];
+const outlineF=it=>{const w=outW(it),c=tcol(it),R=ITEMS[it.t].relic;let s=`drop-shadow(${w}px 0 0 ${c}) drop-shadow(-${w}px 0 0 ${c}) drop-shadow(0 ${w}px 0 ${c}) drop-shadow(0 -${w}px 0 ${c})`;
+  if(R||it.tier>=4)s+=` drop-shadow(0 0 3px ${c})`;if(it.tier>=5&&!R)s+=` drop-shadow(0 0 6px ${c})`;return s};
+const glowCls=()=>'';
+const pips=it=>ITEMS[it.t].heal_pct&&ITEMS[it.t].charges||ITEMS[it.t].relic?'':'◆'.repeat(it.tier);
+const strip=it=>{const o={uid:it.uid,t:it.t,tier:it.tier};if(it.charges!=null)o.charges=it.charges;if(it.sealed)o.sealed=it.sealed;return o};
+function newItem(t,tier){const o={uid:nid(),t,tier};if(ITEMS[t].charges)o.charges=maxCharges(o);return o}
+function occMap(exclude){
+  const {w,h,items}=run.bag,m=new Array(w*h).fill(null);
+  for(const it of items){if(it===exclude)continue;for(const [x,y] of shapeCells(it.t,it.rot))m[(it.y+y)*w+it.x+x]=it}
+  return m;
+}
+function canPlace(t,rot,ox,oy,exclude){
+  const {w,h}=run.bag,m=occMap(exclude);
+  return shapeCells(t,rot).every(([x,y])=>{const X=ox+x,Y=oy+y;return X>=0&&Y>=0&&X<w&&Y<h&&!m[Y*w+X]});
+}
+function findSpot(t){
+  for(let rot=0;rot<4;rot++)for(let y=0;y<run.bag.h;y++)for(let x=0;x<run.bag.w;x++)if(canPlace(t,rot,x,y))return {x,y,rot};
+  return null;
+}
+const canMerge=(a,b)=>a&&b&&a!==b&&a.t===b.t&&a.tier===b.tier&&a.tier<5&&!ITEMS[a.t].charges&&!ITEMS[a.t].relic&&!a.sealed&&!b.sealed;
+const stashUsed=()=>run.stash.reduce((a,it)=>a+cellsOf(it.t),0);
+const stashCap=()=>S.stash_cells+upAmt('stash_cells');
+const value=it=>ITEMS[it.t].cost*Math.pow(2,it.tier-1);
+const sellValue=it=>Math.max(1,Math.floor(value(it)*S.sell_fraction));
+const buyPrice=it=>Math.max(1,Math.round(ITEMS[it.t].cost*S.tier_price[it.tier-1]*S.merchant_price_mult));
+const allItems=()=>[...run.bag.items,...run.stash];
+const potionItem=()=>allItems().find(i=>ITEMS[i.t].heal_pct&&ITEMS[i.t].charges);
+const maxCharges=it=>{const d=ITEMS[it.t];return (d.charges||0)+(d.heal_pct&&run?run.mods.potion_max:0)};
+const potionMax=()=>(POTION?POTION.charges:2)+(run?run.mods.potion_max:0);
+
+let ADJ=new Map(),GLOB={};
+function computeAdj(){
+  ADJ=new Map();GLOB={};const {w,h}=run.bag,m=occMap();
+  for(const it of run.bag.items){
+    const set=new Set(),d=ITEMS[it.t];
+    for(const k of RELIC_FIELDS)if(d[k])GLOB[k]=(GLOB[k]||0)+d[k];
+    for(const [x,y] of shapeCells(it.t,it.rot)){const X=it.x+x,Y=it.y+y;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=X+dx,ny=Y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const o=m[ny*w+nx];if(o&&o!==it)set.add(o)}}
+    ADJ.set(it,[...set]);
+  }
+}
+const glob=k=>GLOB[k]||0;
+function stats(it,inBag){
+  const d=ITEMS[it.t],m=S.tier_mult[it.tier-1],pm=S.passive_tier_mult[it.tier-1];
+  let dmul=1,spd=1;
+  const dealsDmg=d.damage||d.poison||d.burn||d.bleed;
+  if(inBag){
+    for(const o of ADJ.get(it)||[]){const od=ITEMS[o.t],opm=S.passive_tier_mult[o.tier-1];
+      if(od.sharpen&&dealsDmg)dmul+=od.sharpen*opm;
+      if(od.haste&&d.cooldown)spd+=od.haste*opm;}
+    if(dealsDmg)dmul+=glob('all_damage');
+    if(d.cooldown)spd+=glob('all_speed');
+  }
+  const s={dmul,spd};
+  if(d.cooldown)s.cd=d.cooldown/spd;
+  for(const k of ['damage','poison','burn','bleed'])if(d[k])s[k]=d[k]*m*dmul;
+  for(const k of ['blind','hinder','armor','heal','regen','max_hp'])if(d[k])s[k]=d[k]*m;
+  if(d.gold)s.gold=Math.round(d.gold*m);
+  if(d.sharpen)s.sharpen=d.sharpen*pm;
+  if(d.haste)s.haste=d.haste*pm;
+  if(d.cleanse)s.cleanse=Math.min(1,d.cleanse*pm);
+  return s;
+}
+function relicText(d){
+  const b=[],c=[];
+  if(d.all_damage)b.push(L('all damage items <b>+{0}</b>',pct(d.all_damage)));
+  if(d.all_speed)b.push(L('all items act <b>+{0}</b> faster',pct(d.all_speed)));
+  if(d.start_armor_pct)b.push(L('start fights with armor = <b>{0}</b> max HP',pct(d.start_armor_pct)));
+  if(d.gold_pct)b.push(L('<b>+{0}</b> gold from wins',pct(d.gold_pct)));
+  if(d.max_hp)b.push(L('<b>+{0}</b> max HP',d.max_hp));
+  if(d.max_hp_pct>0)b.push(L('<b>+{0}</b> max HP',pct(d.max_hp_pct)));
+  if(d.max_hp_pct<0)c.push(L('<b>{0}</b> max HP',pct(d.max_hp_pct)));
+  for(const k of DEBUFFS)if(d['self_'+k])c.push(L('start fights with {0} {1} <b>{2}</b>',ST[k].icon,SN(k),d['self_'+k]));
+  if(d.enemy_power)c.push(L('enemies <b>+{0}</b> stronger',pct(d.enemy_power)));
+  return {b,c};
+}
+const immuneSecs=it=>(ITEMS[it.t].immune||0)*S.passive_tier_mult[it.tier-1];
+function describe(it,inBag){
+  const d=ITEMS[it.t];
+  if(d.cures)return L('Cures {0} <b>{1}</b> and makes you immune to it for <b>{2}s</b>. Charges <b>{3}/{4}</b>.',ST[d.cures].icon,SN(d.cures),fmt(immuneSecs(it)),it.charges??d.charges,maxCharges(it))+'<br>'+L('Drinks itself the moment you get {0} in battle (only from the bag). Refill at merchants. Higher tier = longer immunity.',SN(d.cures))+`<br><small>${L("{0} cells · tier {1} · can't merge",d.n,it.tier)}</small>`;
+  if(d.charges)return L('Drink: heal <b>{0}</b> of max HP. Charges <b>{1}/{2}</b>.',pct(d.heal_pct),it.charges??d.charges,maxCharges(it))+'<br>'+L('Drinks itself in battle when HP is below <b>{0}</b> (only from the bag). Refill at merchants.',pct(d.auto_below))+`<br><small>${L("{0} cells · can't merge",d.n)}</small>`;
+  if(d.relic){const r=relicText(d);return `<span class="relic-b">✨ ${r.b.join(', ')}</span><br><span class="relic-c">💀 ${r.c.join(', ')}</span><br>${L("Both only work while it's in your <b>bag</b>.")}<br><small>${L("{0} cells · relic · can't merge",d.n)}</small>`}
+  const s=stats(it,inBag),parts=[],on=[];
+  if(s.damage)on.push(L('hit for <b>{0}</b>',fmt(s.damage)));
+  if(s.poison)on.push(`☠️ ${SN('poison')} <b>${fmt(s.poison)}</b>`);
+  if(s.burn)on.push(`🔥 ${SN('burn')} <b>${fmt(s.burn)}</b>`);
+  if(s.bleed)on.push(`🩸 ${SN('bleed')} <b>${fmt(s.bleed)}</b>`);
+  if(s.blind)on.push(`🙈 ${SN('blind')} <b>${fmt(s.blind)}s</b>`);
+  if(s.hinder)on.push(`🐌 ${SN('hinder')} <b>${fmt(s.hinder)}s</b>`);
+  if(s.armor)on.push(L('gain <b>{0}</b> 🛡 armor',fmt(s.armor)));
+  if(s.heal)on.push(L('heal <b>{0}</b> HP',fmt(s.heal)));
+  if(s.regen)on.push(L('gain 💚 regen <b>{0}</b>',fmt(s.regen)));
+  if(s.cleanse)on.push(L('cleanse <b>{0}</b> of your debuffs',pct(s.cleanse)));
+  if(s.cd)parts.push(L('Every <b>{0}s</b>: {1}.',fmt(s.cd),on.join(', '))+(s.armor?L(' Also at battle start.'):''));
+  if(s.max_hp)parts.push(L('Passive: <b>+{0}</b> max HP.',fmt(s.max_hp)));
+  if(s.sharpen)parts.push(L('Passive: items it touches deal <b>+{0}</b> damage.',pct(s.sharpen)));
+  if(s.haste)parts.push(L('Passive: items it touches act <b>+{0}</b> faster.',pct(s.haste)));
+  if(s.gold)parts.push(L('Passive: <b>+{0}</b> gold after each win.',s.gold));
+  if(inBag&&(s.dmul>1||s.spd>1))parts.push(`<span style="color:var(--good)">${L('Boosted:')}${s.dmul>1?' '+L('damage')+' ×'+fmt(s.dmul):''}${s.spd>1?' '+L('speed')+' ×'+fmt(s.spd):''}</span>`);
+  if(it.sealed)parts.push(`<span class="relic-c">${L(it.sealed>1?"🔒 Sealed: can't merge for {0} more rooms.":"🔒 Sealed: can't merge for {0} more room.",it.sealed)}</span>`);
+  parts.push(`<small>${L('{0} cells · value 🪙{1}',d.n,value(it))}${it.tier<5?L(' · merge two tier {0} to upgrade',it.tier):L(' · max tier')}</small>`);
+  return parts.join('<br>');
+}
+const maxHp=()=>{computeAdj();const base=S.hero_hp+upAmt('max_hp')+run.hpMod+run.bag.items.reduce((a,it)=>a+(stats(it,true).max_hp||0)+(ITEMS[it.t].relic?0:0),0);
+  return Math.max(1,Math.round(base*(1+glob('max_hp_pct'))*(run.hpCurse?1-run.hpCurse.amount:1)))};
+
+/* ---- sprites: rotate diagonal art upright, trim, pre-rotate in 90° steps ---- */
+const SPR={},SPRITE_SCALE=.84;
+function buildSprite(img,d,K=4){
+  const w=img.naturalWidth*K,h=img.naturalHeight*K,dg=Math.ceil(Math.hypot(w,h))+4;
+  const c=document.createElement('canvas');c.width=c.height=dg;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  x.translate(dg/2,dg/2);x.rotate((d.sprite_angle||0)*Math.PI/180);x.drawImage(img,-w/2,-h/2,w,h);
+  const px=x.getImageData(0,0,dg,dg).data;let x0=dg,y0=dg,x1=-1,y1=-1;
+  for(let yy=0;yy<dg;yy++)for(let xx=0;xx<dg;xx++)if(px[(yy*dg+xx)*4+3]>40){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}
+  if(x1<0)return null;
+  const tw=x1-x0+1,th=y1-y0+1,rots=[];
+  for(let r=0;r<4;r++){
+    const cw=r%2?th:tw,ch=r%2?tw:th,o=document.createElement('canvas');o.width=cw;o.height=ch;const ox=o.getContext('2d');ox.imageSmoothingEnabled=false;
+    ox.translate(cw/2,ch/2);ox.rotate(r*Math.PI/2);ox.drawImage(c,x0,y0,tw,th,-tw/2,-th/2,tw,th);
+    rots.push({url:o.toDataURL(),w:cw,h:ch});
+  }
+  return rots;
+}
+function loadSprites(){
+  const list=Object.values(ITEMS).filter(i=>i.sprite);let css='';
+  // items without pixel art: draw their emoji once into an image and treat it like a sprite
+  const emo=Object.values(ITEMS).filter(i=>!i.sprite).map(d=>new Promise(res=>{
+    const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');
+    x.font='120px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(d.icon,80,88);
+    const img=new Image();
+    img.onload=()=>{let rots=null;try{rots=buildSprite(img,d,1)}catch(e){}
+      if(rots){d._emoji=true;SPR[d.id]={raw:img.src,rots,emoji:true};rots.forEach((r,i)=>css+=`.sp-${d.id}-${i}{background-image:url(${r.url})}\n`)}res()};
+    img.onerror=()=>res();img.src=c.toDataURL();
+  }));
+  return Promise.all([...emo,...list.map(d=>new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{let rots=null;try{rots=buildSprite(img,d)}catch(e){}
+      SPR[d.id]={raw:d.sprite,rots};if(rots)rots.forEach((r,i)=>css+=`.sp-${d.id}-${i}{background-image:url(${r.url})}\n`);res()};
+    img.onerror=()=>{D.errors.push(`item.${d.id}: sprite file not found: ${d.sprite}`);res()};
+    img.src=d.sprite;
+  }))]).then(()=>{const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)});
+}
+const iconHTML=(d,px)=>SPR[d.id]?`<img class="${SPR[d.id].emoji?'':'spr'}" src="${esc(SPR[d.id].raw)}" style="width:${px}px;height:${px}px">`:d.icon;
+function shapeHTML(it,rot,sz,opt={}){
+  const t=it.t,d=ITEMS[t],cells=shapeCells(t,rot),set=new Set(cells.map(c=>c+'')),ic=iconCell(cells),sp=SPR[t];let h='';
+  let bg=null;
+  if(sp&&sp.rots){
+    const bw=Math.max(...cells.map(c=>c[0]))+1,bh=Math.max(...cells.map(c=>c[1]))+1,W=bw*(sz+G)-G,H=bh*(sz+G)-G,im=sp.rots[rot];
+    let iw=W,ih=H;
+    if(d.sprite_fit!=='stretch'){const s=(d.sprite_fit==='contain'||d._emoji)?Math.min(W/im.w,H/im.h):Math.max(W/im.w,H/im.h);iw=im.w*s;ih=im.h*s}
+    iw*=SPRITE_SCALE;ih*=SPRITE_SCALE;
+    bg={cls:`sp-${t}-${rot}`,iw,ih,ox:(W-iw)/2,oy:(H-ih)/2};
+  }
+  cells.forEach(([x,y],i)=>{
+    const r=set.has([x+1,y]+''),dn=set.has([x,y+1]+''),l=set.has([x-1,y]+''),u=set.has([x,y-1]+''),isI=i===ic,ow=outW(it),rad=4;
+    const bord='';
+    const bgs=bg?`;background-size:${bg.iw}px ${bg.ih}px;background-position:${bg.ox-x*(sz+G)}px ${bg.oy-y*(sz+G)}px;background-repeat:no-repeat`:'';
+    const face=sp?(sp.rots?'':`<img class="spr" src="${esc(sp.raw)}" style="width:${Math.round(sz*.85)}px;height:${Math.round(sz*.85)}px">`):d.icon;
+    h+=`<div class="ic${isI?' icon':''}${bg?' '+bg.cls+(sp.emoji?'':' pix'):''}" data-ci="${i}" style="left:${x*(sz+G)}px;top:${y*(sz+G)}px;width:${sz+(r?G:0)}px;height:${sz+(dn?G:0)}px;background-color:transparent${bord}${bgs}${isI?`;font-size:${Math.round(sz*.6)}px`:''}">`+
+      (isI?`<span class="pips" style="color:${tcol(it)}">${pips(it)}</span>${face}<div class="cdf"></div>${opt.boost?'<div class="boost">▲</div>':''}${it.charges!=null?`<div class="chg">${it.charges}</div>`:''}${it.sealed?'<div class="seal">🔒</div>':''}`:'')+`</div>`;
+  });
+  return h;
+}
+function miniHTML(it,maxPx=64){
+  const cells=shapeCells(it.t,0),w=Math.max(...cells.map(c=>c[0]))+1,h=Math.max(...cells.map(c=>c[1]))+1;
+  const sz=Math.min(22,Math.floor((maxPx-G*(Math.max(w,h)-1))/Math.max(w,h)));
+  return `<div class="mini it" style="--tc:${tcol(it)};filter:${outlineF(it)};position:relative;width:${w*(sz+G)-G}px;height:${h*(sz+G)-G}px">${shapeHTML(it,0,sz)}</div>`;
+}
+const tileInner=it=>`<span class="pips">${pips(it)}</span>${iconHTML(ITEMS[it.t],30)}<small>${it.charges!=null?'⚗️'+it.charges:(it.sealed?'🔒':'')+cellsOf(it.t)+'▦'}</small>`;
+
+/* =================== RUN FLOW =================== */
+function newRun(){
+  const bs=upAmt('bag_size');
+  run={floor:1,room:1,gold:S.start_gold+upAmt('start_gold'),lives:S.lives+upAmt('lives'),embers:0,nextUid:1,hpMod:0,
+    mods:{gold_pct:0,start_armor_pct:0,potion_max:0},dread:null,nextFight:{},lastType:null,recent:[],freeBag:true,bossKills:0,
+    bag:{w:Math.min(maxBW(),S.start_bag_width+bs),h:Math.min(maxBH(),S.start_bag_height+bs),items:[]},stash:[],loot:[],
+    hp:0,fork:null,path:null,node:null,nextMod:{},diff:Math.min(meta.diff||0,meta.diffUnlocked||0),noMerch:0,frozen:[]};
+  run.hero=randomChar();
+  // one random tier-1 weapon from start_weapons, then the fixed start_items
+  const sw=S.start_weapons.filter(t=>ITEMS[t]),first=sw.length?[sw[Math.floor(Math.random()*sw.length)]]:[];
+  for(const t of [...first,...S.start_items]){if(!ITEMS[t])continue;const sp=findSpot(t);const it=newItem(t,1);if(sp)run.bag.items.push({...it,...sp});else run.stash.push(it)}
+  run.hp=maxHp();
+  makeFork();saveRun();
+}
+function validateRun(){
+  if(!run)return;
+  try{
+    // removed items: turn into their replacement so old saves keep something
+    const REPLACED={healing_salve:'mending_scroll',hunting_net:'smoke_bomb'};
+    const fix=list=>(list||[]).forEach(it=>{if(it&&REPLACED[it.t]&&ITEMS[REPLACED[it.t]])it.t=REPLACED[it.t]});
+    fix(run.stash);fix(run.loot);fix(run.bag.items);fix(run.frozen);
+    if(run.node){fix(run.node.shop);if(run.node.enemy&&run.node.enemy.items)fix(run.node.enemy.items)}
+    if(run.node&&run.node.shop)run.node.shop=run.node.shop.map(it=>it&&ITEMS[it.t]?it:null);
+    if(run.node&&run.node.enemy&&run.node.enemy.items)run.node.enemy.items=run.node.enemy.items.filter(it=>ITEMS[it.t]);
+    run.frozen=(run.frozen||[]).filter(it=>ITEMS[it.t]);if(run.noMerch==null)run.noMerch=0;
+    run.stash=run.stash.filter(it=>ITEMS[it.t]);
+    run.loot=(run.loot||[]).filter(it=>ITEMS[it.t]);
+    const items=run.bag.items.filter(it=>ITEMS[it.t]);run.bag.items=[];
+    for(const it of items){if(canPlace(it.t,it.rot,it.x,it.y))run.bag.items.push(it);else run.stash.push(strip(it))}
+    if(run.fork)run.fork.options=run.fork.options.filter(o=>D.PATHS.find(p=>p.id===o.theme));
+    if(!run.node&&(!run.fork||!run.fork.options.length))makeFork();
+    if(!run.hero)run.hero=randomChar();
+  }catch(e){run=null;store.del('pd4_run')}
+}
+function weighted(list,wf){const tot=list.reduce((a,x)=>a+Math.max(0,wf(x)),0);if(tot<=0)return list[0];let r=Math.random()*tot;for(const x of list){r-=Math.max(0,wf(x));if(r<=0)return x}return list[list.length-1]}
+const isBossFloor=f=>f===S.final_floor||(f>=S.first_boss_floor&&(f-S.first_boss_floor)%S.boss_every===0);
+function pathRates(p){const r={};let tot=0;for(const e of ENC){r[e]=Math.max(0,p[e]+(run.nextMod[e]||0));if(e==='merchant'&&run.floor<S.merchant_from_floor)r[e]=0;tot+=r[e]}for(const e of ENC)r[e]=tot?r[e]/tot:0;return r}
+function makeFork(){
+  const pool=[...D.PATHS],opts=[];
+  while(opts.length<S.fork_options&&pool.length){const p=pool.splice(Math.floor(Math.random()*pool.length),1)[0];opts.push({theme:p.id,len:rnd(S.path_min_length,S.path_max_length),rates:pathRates(p)})}
+  run.fork={floor:run.floor,room:run.room,options:opts,blocked:[],lastType:run.lastType,recent:[...(run.recent||[])]};run.path=null;run.node=null;
+}
+function choosePath(i){
+  const o=run.fork.options[i],p=D.PATHS.find(x=>x.id===o.theme),types=[],extra=[];
+  // fixed extra rooms (not counted in the path length): first merchant before, campfire after
+  const recent=[...(run.recent||[])];
+  if(S.guaranteed_merchant_floors.includes(run.floor)){types.push('merchant');extra.push(true);recent.push('merchant')}
+  // special rooms: never the same as the room before, and half as likely if seen 2 rooms ago
+  for(let k=0;k<o.len;k++){
+    const p1=recent[recent.length-1],p2=recent[recent.length-2];
+    const t=weighted(ENC,e=>{if(e==='enemy')return o.rates[e];if(e===p1)return 0;return o.rates[e]*(e===p2?.5:1)});
+    types.push(t);extra.push(false);recent.push(t);
+  }
+  if(p.end_campfire){types.push('campfire');extra.push(true)}
+  run.path={theme:o.theme,types,extra,len:o.len,idx:0,opt:i,luck:p.loot_luck};
+  run.nextMod=p.next;
+  startNode(true);
+}
+const pathExtra=(i=run.path.idx)=>!!(run.path.extra&&run.path.extra[i]);
+function cidx(){const P=run.path;if(!P)return 0;let c=0;for(let i=0;i<P.idx;i++)if(!(P.extra&&P.extra[i]))c++;return c}
+const pathLen=()=>run.path.len||run.path.types.length;
+function lastCounted(){const P=run.path;for(let i=P.types.length-1;i>=0;i--)if(!(P.extra&&P.extra[i]))return i;return P.types.length-1}
+function roomLabel(){if(pathExtra()){const t=run.path.types[run.path.idx];return t==='merchant'?L("Merchant's camp"):L('Resting spot')}return L('Room {0} of {1}',cidx()+1,pathLen())}
+function roomShort(){return pathExtra()?'★':`${cidx()+1}/${pathLen()}`}
+function startNode(walk){
+  const f=run.floor,last=run.path.idx===lastCounted()&&!pathExtra();let type=run.path.types[run.path.idx],items=0;
+  if(pathExtra()&&type==='merchant')items=S.guaranteed_merchant_items;
+  if(last&&f===S.final_floor)type='final';
+  else if(last&&isBossFloor(f))type='boss';
+  else if(type==='enemy'&&Math.random()<crawlerShare(f))type='crawler';
+  // merchant pity: too many fights without a merchant -> this room becomes one
+  let pity=false;
+  if(!last&&type!=='merchant'&&f>=S.merchant_from_floor&&S.merchant_pity_fights>0&&(run.noMerch||0)>=S.merchant_pity_fights){type='merchant';run.path.types[run.path.idx]='merchant';pity=true}
+  const n={type};if(pity)n.pity=true;
+  if(type==='enemy'||type==='boss'){n.type='enemy';n.enemy=makeEnemy(type==='boss')}
+  if(type==='crawler'||type==='final'){n.type='enemy';n.enemy=makeCrawler(type==='final')}
+  if(type==='merchant'){
+    // frozen items from the last merchant come first
+    const fr=(run.frozen||[]).slice(0,S.merchant_items_max),cnt=Math.max(fr.length,items||rnd(S.merchant_items_min,S.merchant_items_max));
+    n.shop=[...fr,...rollShop(cnt-fr.length)];n.rerolls=0;run.frozen=[];run.noMerch=0;n.merchant=randomChar(run.hero)}
+  if(type==='blessing')n.choices=pickDistinct(D.BLESS,3).map(b=>b.id);
+  if(type==='curse')n.choices=pickDistinct(D.CURSE,2).map(b=>b.id);
+  if(type==='sacred')n.choices=pickDistinct(D.SACRED,3).map(b=>b.id);
+  if(type==='cursed')n.choices=pickDistinct(RELICS,2).map(r=>r.id);
+  run.node=n;run.lastType=n.type;run.recent=[...(run.recent||[]),n.type].slice(-2);saveRun();
+  if(phase==='home')return;
+  const go=()=>{renderGame();openNodeModal()};
+  if(walk&&S.walk_seconds>0)walkAnim(n,go);else go();
+}
+function openNodeModal(){
+  const n=node();if(!n||run.loot.length||n.done)return;
+  if(n.type==='campfire')campfireModal();
+  else if(n.type==='blessing'||n.type==='curse'||n.type==='sacred')bcModal();
+  else if(n.type==='cursed')relicModal();
+  else if(n.type==='merchant'&&run.freeBag&&!run.giftShown){run.giftShown=true;saveRun();
+    modal(`<h2>${L('🎁 First Delve Gift')}</h2><p class="c">${L('Since this is your first delve, the merchant offers you <b>one free bag upgrade</b>.<br>Pick <b>+1 column</b> or <b>+1 row</b> below. Later upgrades cost gold.')}</p>`,[{t:L('Thanks!'),cls:'primary',f:()=>{}}])}
+}
+function advance(){
+  if(run.loot.length){openDrop();return}
+  {const n=node();if(n&&n.type==='merchant')run.frozen=n.shop.filter(it=>it&&it.frozen)}
+  if(!pathExtra())run.room++;
+  for(const it of allItems())if(it.sealed){it.sealed--;if(it.sealed<=0)delete it.sealed}
+  if(run.hpCurse){run.hpCurse.rooms--;if(run.hpCurse.rooms<=0){run.hpCurse=null;toast(L('🪤 Your wounds close: max HP restored'))}}
+  run.path.idx++;
+  if(run.path.idx>=run.path.types.length){run.floor++;makeFork();saveRun();renderGame();toast(L('🏰 Floor {0}: choose a path',run.floor))}
+  else startNode(true);
+}
+function pickDistinct(list,n){const pool=[...list],out=[];while(out.length<n&&pool.length){const x=weighted(pool,o=>o.weight||10);pool.splice(pool.indexOf(x),1);out.push(x)}return out}
+function makeEnemy(boss){
+  const f=run.floor;
+  let pool=D.MONSTERS.filter(m=>m.boss===boss&&f>=m.min&&f<=m.max);
+  if(!pool.length)pool=D.MONSTERS.filter(m=>m.boss===boss);
+  if(!pool.length)pool=D.MONSTERS;
+  const m=weighted(pool,x=>x.weight),g=run.floor-1;
+  const rg=(1+S.monster_room_growth*(run.path?cidx():0))*diffMon(),hg=Math.pow(S.monster_hp_growth,g)*rg,dg=Math.pow(S.monster_dmg_growth,g)*rg;
+  const e={id:m.id,icon:m.icon,sprite:m.sprite,flip:m.flip,name:m.name+(boss?' (Boss)':''),boss,cd:m.cooldown,
+    hp:Math.round(m.hp*hg*(boss?S.boss_hp_mult:1)),dmg:+(m.damage*dg*(boss?S.boss_dmg_mult:1)).toFixed(1),
+    armor:Math.round((m.armor||0)*dg),regen_pct:m.regen_pct||0};
+  for(const k of DEBUFFS)if(m[k])e[k]=+(m[k]*(k==='blind'||k==='hinder'?1:dg)).toFixed(1);
+  return e;
+}
+/* ---- crawlers: rival adventurers with a random bag of real items ---- */
+function crawlerShare(f){
+  if(f<S.crawler_from_floor)return 0;
+  const span=Math.max(1,S.final_floor-S.crawler_from_floor);
+  return Math.min(S.crawler_share_end,S.crawler_share_start+(S.crawler_share_end-S.crawler_share_start)*(f-S.crawler_from_floor)/span);
+}
+const CRAWLER_NAMES=['Varn the Grim','Sister Hollow','Old Mordecai','Ash-Eyed Kael','Brannoch','Ysolde Thorn','Grisk Halfhand','The Pale Knight','Morwen Ashe','Dregan Coldhand','Hesk the Lost','Ilsa Rookwood','Corvin Blight','Maelis Dusk'];
+function makeCrawler(final){
+  const f=run.floor,g=f-1,rg=(1+S.monster_room_growth*cidx())*diffMon();
+  const count=Math.max(1,Math.round((S.crawler_items_base+S.crawler_items_per_floor*f)*(final?S.final_boss_items_mult:1)));
+  const pool=Object.values(ITEMS).filter(i=>i.weight>0&&!i.relic&&!i.charges);
+  const items=[];for(let k=0;k<count;k++)items.push({t:weighted(pool,i=>i.weight).id,tier:rollTier(f,final?.15:0)});
+  const power=S.crawler_power*rg;
+  const bonusHp=items.reduce((a,it)=>a+(ITEMS[it.t].max_hp||0)*S.tier_mult[it.tier-1],0)*power;
+  const hp=Math.round(S.crawler_hp*Math.pow(S.monster_hp_growth,g)*rg*(final?S.final_boss_hp_mult:1)+bonusHp);
+  const bag={w:Math.min(maxBW(),S.start_bag_width+Math.floor(f/2)+(final?1:0)),h:Math.min(maxBH(),S.start_bag_height+Math.floor((f-1)/2)+(final?1:0))};
+  const name=CRAWLER_NAMES[Math.floor(Math.random()*CRAWLER_NAMES.length)];
+  return {crawler:true,final,boss:final,icon:'🗡️',sprite:randomChar(run.hero),flip:true,name:final?name+' (Final Boss)':name,
+    hp,dmg:0,cd:1,armor:0,regen_pct:0,items,bag,power};
+}
+function crawlerStats(e,it){
+  // like the player's items, but no placement bonuses: whetstones / mana orbs count at half, for every item
+  const d=ITEMS[it.t],m=S.tier_mult[it.tier-1],sh=e.items.reduce((a,o)=>a+(ITEMS[o.t].sharpen||0)*S.passive_tier_mult[o.tier-1],0)*.5,
+    ha=e.items.reduce((a,o)=>a+(ITEMS[o.t].haste||0)*S.passive_tier_mult[o.tier-1],0)*.5,p=e.power||1;
+  const dealsDmg=d.damage||d.poison||d.burn||d.bleed,dmul=1+(dealsDmg?sh:0),spd=1+(d.cooldown?ha:0),s={};
+  if(d.cooldown)s.cd=d.cooldown/spd;
+  for(const k of ['damage','poison','burn','bleed'])if(d[k])s[k]=d[k]*m*dmul*p;
+  for(const k of ['blind','hinder'])if(d[k])s[k]=d[k]*m;
+  for(const k of ['armor','heal','regen'])if(d[k])s[k]=d[k]*m*p;
+  if(d.cleanse)s.cleanse=Math.min(1,d.cleanse*S.passive_tier_mult[it.tier-1]);
+  return s;
+}
+function enemyPower(){computeAdj();return (run.dread?1+run.dread.amount:1)*(1+glob('enemy_power'))}
+function effEnemy(){const e=node().enemy,p=enemyPower();if(p===1)return {...e,threat:1};
+  const o={...e,threat:p,hp:Math.round(e.hp*p),dmg:+(e.dmg*p).toFixed(1)};if(e.crawler)o.power=(e.power||1)*p;
+  for(const k of ['poison','burn','bleed'])if(e[k])o[k]=+(e[k]*p).toFixed(1);return o}
+// tier odds: floor-1 weights x growth^(floor-1); luck (Fortune upgrade, lucky paths) favours higher tiers
+function tierOdds(f,extra=0){
+  const luck=upAmt('drop_luck')+extra;
+  const dr=diffRare(),w=S.tier_odds_floor1.map((b,i)=>b*Math.pow(S.tier_odds_growth[i],f-1)*Math.pow(1+3*luck,i)*Math.pow(dr,i/2));
+  const tot=w.reduce((a,b)=>a+b,0),p=w.map((x,i)=>i?x/tot*S.tier_rate_mult:0);p[0]=1-p.reduce((a,b)=>a+b,0);return p;
+}
+function rollTier(f,extra=0){
+  const p=tierOdds(f,extra);let x=Math.random();
+  for(let i=0;i<5;i++){x-=p[i];if(x<0)return i+1}return 1;
+}
+function rollItem(extra){const pool=Object.values(ITEMS).filter(i=>i.weight>0&&!i.relic);return newItem(weighted(pool,i=>i.weight).id,rollTier(run.floor,extra))}
+function rollShop(n){return Array.from({length:n},()=>rollItem(0))}
+function lifeLoss(f){let l=1;for(const [fl,n] of S.life_loss)if(f>=fl)l=n;return l}
+function growBag(){
+  const b=run.bag;
+  if(b.w<maxBW()&&(b.w<=b.h||b.h>=maxBH()))b.w++;
+  else if(b.h<maxBH())b.h++;
+  else return '';
+  return L('Your bag grew to {0}×{1}!',b.w,b.h);
+}
+function addCharges(n){const p=potionItem();if(!p)return 0;const before=p.charges;p.charges=Math.min(maxCharges(p),p.charges+n);return p.charges-before}
+const bagPrice=()=>Math.round(S.bag_price_fights*(S.win_gold_base+S.win_gold_per_room*run.room)*(run.bag.w*run.bag.h)/(S.start_bag_width*S.start_bag_height));
+const rerollCost=n=>Math.round(S.reroll_cost_per_floor*run.floor*Math.pow(S.reroll_cost_growth,(n&&n.rerolls)||0));
+
+/* =================== ANIMATED FIGHTERS (LootStrike strips) =================== */
+const ANIMS=window.ANIMS||{},ANIM_BASE='assets/sprites/lootstrike/',FIGHTER_H=80,FIGHTERS={};
+const SIGIL={sacred:'fx/ground_19.png',cursed:'fx/ground_14.png',blessing:'fx/ground_04.png',curse:'fx/ground_17.png',campfire:'fx/dome_02.png'};
+/* campfire: original 16x16 pixel art drawn in code, 4 flicker frames in one strip */
+const CAMPFIRE=(()=>{
+  const F=4,N=16,c=document.createElement('canvas');c.width=N*F;c.height=N;const x=c.getContext('2d');
+  const put=(f,px,py,col)=>{x.fillStyle=col;x.fillRect(f*N+px,py,1,1)};
+  const LOGS=['...dB......Bd...','....dbB..Bbd....','.....dbBBbd.....','....dbBbbBbd....','..ss.ssssss.ss..'];
+  const PAL={d:'#3a1d0c',b:'#6e3c1c',B:'#a0622e',s:'#57525e'};
+  const rnd=s=>{s=Math.sin(s*127.1)*43758.5;return s-Math.floor(s)};
+  for(let f=0;f<F;f++){
+    // glow on the ground
+    x.fillStyle='rgba(255,140,40,.18)';x.fillRect(f*N+2,13,12,3);
+    LOGS.forEach((r,j)=>[...r].forEach((ch,i)=>{if(PAL[ch])put(f,i,11+j,PAL[ch])}));
+    // flame: narrows upward, sways a little each frame
+    for(let y=2;y<=12;y++){
+      const t=(12-y)/10,w=3.4*Math.pow(1-t,.75)+.4,sway=Math.sin(y*1.25+f*1.6)*.9*t+(rnd(f*31+y)-.5)*.5*t,cx=8+sway;
+      for(let i=0;i<N;i++){const d=Math.abs(i+.5-cx)/w;if(d>=1)continue;
+        const col=d<.35&&t<.55?'#fff4c8':d<.6&&t<.8?'#ffd23a':d<.85?'#f27a1c':'#c22a1c';put(f,i,y,col)}
+    }
+    // sparks
+    for(let k=0;k<2;k++){const sx=5+Math.floor(rnd(f*7+k*3)*6),sy=Math.floor(rnd(f*13+k*5)*3);put(f,sx,sy,k?'#ffd23a':'#f27a1c')}
+  }
+  return c.toDataURL();
+})();
+const sigilImg=(type,px)=>type==='campfire'?`<span class="cfire" style="--w:${px}px;width:${px}px;height:${px}px;background-image:url(${CAMPFIRE})"></span>`:
+  SIGIL[type]?`<img class="sigil" src="${ANIM_BASE+SIGIL[type]}" style="width:${px}px;height:${px}px">`:'';
+function randomChar(exclude){const k=Object.keys(ANIMS).filter(x=>x.startsWith('characters/')&&x!==exclude);return k.length?k[Math.floor(Math.random()*k.length)]:''}
+function setFighter(sel,key,flip,fallback,h=FIGHTER_H){
+  const host=$(sel);if(!host)return;
+  if(!key||!ANIMS[key]){delete FIGHTERS[sel];host.classList.remove('hasAnim');host.textContent=fallback;return}
+  let f=FIGHTERS[sel];
+  if(!f||f.key!==key||f.host!==host||!host.querySelector('.anim')){
+    host.innerHTML='<div class="anim"></div>';host.classList.add('hasAnim');
+    f=FIGHTERS[sel]={key,host,el:host.firstChild,flip,h,cur:null,frame:0,t:0};
+    for(const a in ANIMS[key]){const i=new Image();i.src=`${ANIM_BASE}${key}/${a}.png`}
+  }
+  if(f.hold){f.hold=false;f.once=false;f.cur=null}
+  f.flip=flip;f.h=h;playAnim(sel,'idle');
+}
+function playAnim(sel,name,once=false,hold=false,instant=false){
+  const f=FIGHTERS[sel];if(!f)return;const A=ANIMS[f.key];
+  if(!A[name]){if(name!=='idle'&&name!=='death')return;name='idle';once=false}
+  if(f.hold)return;                                   // dead stays dead
+  if(once&&name!=='death'&&f.once&&f.cur!=='idle')return; // don't interrupt an action
+  if(!once&&f.cur===name)return;
+  const [n,w,h]=A[name],sc=f.h/h;
+  f.cur=name;f.once=once;f.hold=false;f.holdAfter=hold;f.frame=instant?n-1:0;f.t=0;f.n=n;f.fw=w*sc;f.fps=A[name][3];
+  if(instant&&hold)f.hold=true;
+  const s=f.el.style;s.width=f.fw+'px';s.height=f.h+'px';s.backgroundImage=`url(${ANIM_BASE}${f.key}/${name}.png)`;
+  s.backgroundSize=`${n*f.fw}px ${f.h}px`;s.transform=f.flip?'scaleX(-1)':'';s.backgroundPositionX=(-f.frame*f.fw)+'px';
+}
+let animLast=performance.now();
+setInterval(()=>{
+  const now=performance.now(),dt=Math.min(.2,(now-animLast)/1000);animLast=now;
+  for(const sel in FIGHTERS){const f=FIGHTERS[sel];if(!f.cur||f.hold||!f.el.isConnected)continue;
+    f.t+=dt*(phase==='battle'?Math.min(2,meta.speed):1);const step=1/f.fps;
+    while(f.t>=step){f.t-=step;f.frame++;
+      if(f.frame>=f.n){if(f.once){if(f.holdAfter){f.frame=f.n-1;f.hold=true;break}f.once=false;playAnim(sel,'idle');break}f.frame=0}}
+    if(f.cur)f.el.style.backgroundPositionX=(-f.frame*f.fw)+'px';}
+},40);
+function resetFighters(){for(const k in FIGHTERS){FIGHTERS[k].hold=false;FIGHTERS[k].once=false;FIGHTERS[k].cur=null}}
+
+/* =================== WALK ANIMATION =================== */
+let walkTimer=null,walkDone=null;
+function revealText(n){
+  switch(n.type){
+    case 'enemy':return n.enemy.final?L('👑 FINAL BOSS: rival crawler {0}!',esc(n.enemy.name.replace(' (Final Boss)',''))):n.enemy.crawler?L('🗡️ Rival crawler {0} blocks the way!',esc(n.enemy.name)):n.enemy.boss?L('👑 BOSS: {0} {1}!',n.enemy.icon,esc(n.enemy.name.replace(' (Boss)',''))):L('{0} {1} blocks the way!',n.enemy.icon,esc(n.enemy.name));
+    case 'merchant':return n.pity?L('🧙 A merchant, at last!'):L('🧙 A wandering merchant!');
+    case 'campfire':return L('🔥 A warm campfire…');
+    case 'blessing':return L('✨ A glowing altar');
+    case 'curse':return L('🪤 A trap room!');
+    case 'sacred':return L('⛪ A Sacred Shrine!');
+    case 'cursed':return L('🩸 A Curse Altar…');
+  }
+}
+function walkAnim(n,cb){
+  const w=$('#walk'),tx=$('#walkTxt'),wk=$('#walker'),T=S.walk_seconds*1000;
+  tx.innerHTML=`${L('Floor {0}',run.floor)} · ${roomLabel()}<small>${L('walking…')}</small>`;
+  setFighter('#walker',run.hero,false,'🚶',64);
+  // hero stays in the middle, walking in place while the floor scrolls
+  wk.style.transition='none';wk.style.left=`calc(50% - ${Math.round(((FIGHTERS['#walker']&&FIGHTERS['#walker'].fw)||44)/2)}px)`;
+  w.classList.add('on');
+  walkDone=()=>{clearTimeout(walkTimer);walkTimer=null;walkDone=null;w.classList.remove('on');cb()};
+  walkTimer=setTimeout(()=>{tx.innerHTML=`<div class="reveal">${sigilImg(n.type,72)}${revealText(n)}</div>`;walkTimer=setTimeout(()=>walkDone&&walkDone(),T*.35)},T*.65);
+}
+$('#walk').addEventListener('pointerdown',e=>{e.stopPropagation();if(walkDone)walkDone()});
+
+/* =================== RENDER =================== */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+let CS=40,popUid=-1;
+function renderGame(){
+  const n=node(),mh=maxHp();run.hp=Math.min(run.hp,mh);
+  $('#gFloor').textContent=run.floor;$('#gGold').textContent=run.gold;$('#gLives').textContent=run.lives;
+  $('#gHp').textContent=Math.ceil(run.hp)+'/'+Math.round(mh);
+  $('#gPath').textContent=run.path?' · '+roomShort():'';
+  const isEnemy=n&&n.type==='enemy';
+  $('#arena').style.display=isEnemy?'flex':'none';
+  $('#stage').style.display=isEnemy?'none':'block';
+  $('#prepBtns').style.display=phase==='battle'?'none':'flex';
+  $('#battleBtns').style.display=phase==='battle'?'flex':'none';
+  const tr=$('#trash'),selling=n&&n.type==='merchant';
+  tr.textContent=selling?L('🪙 Sell'):L('🗑 Trash');tr.classList.toggle('sell',selling);
+  if(isEnemy){if(phase!=='battle')renderArenaPrep()}else renderStage();
+  const bm=$('#bMain');bm.disabled=false;
+  if(run.loot.length)bm.textContent=L('🎁 Decide on new item');
+  else if(!n){bm.textContent=L('↑ Choose a path');bm.disabled=true}
+  else if(isEnemy)bm.textContent=n.cleared?L('➡️ Continue'):L('⚔️ Fight');
+  else if(n.type==='merchant')bm.textContent=L('🚪 Leave shop');
+  else bm.textContent=n.done?L('➡️ Continue'):L('✨ Open');
+  computeAdj();renderBag();renderStash();
+}
+const curseChips=()=>{const c=[];if(run.hpCurse)c.push(L(run.hpCurse.rooms>1?'🪤 -{0} max HP · {1} rooms':'🪤 -{0} max HP · {1} room',pct(run.hpCurse.amount),run.hpCurse.rooms));if(run.dread)c.push(L(run.dread.fights>1?'😱 next {0} fights +{1}':'😱 next {0} fight +{1}',run.dread.fights,pct(run.dread.amount)));
+  for(const k in run.nextFight)c.push(L('{0} next fight {1} {2}',ST[k].icon,SN(k),run.nextFight[k]));return c.map(x=>`<span class="chip warn">${x}</span>`).join(' ')};
+function renderStage(){
+  const n=node(),st=$('#stage');
+  if(!n){
+    const f=run.fork,cc=curseChips();
+    st.innerHTML=`<div class="stTitle">${L('🗺️ Floor {0}: choose a path',run.floor)} <small>${f.blocked.length?L('⛔ = you fell there'):L('tap to look')}</small></div><div class="forks">`+
+      f.options.map((o,i)=>{const p=D.PATHS.find(x=>x.id===o.theme),bl=f.blocked.includes(i);
+        return `<div class="fork${bl?' blocked':''}" data-fork="${i}"><div class="fi">${bl?'⛔':p.icon}</div><div class="fn">${esc(p.name)}</div><div class="fl">${L('{0} rooms',o.len)}${p.loot_luck?" · 🍀":""}${p.end_campfire?" · 🔥":""}${isBossFloor(run.floor)?" · 👑":""}</div>
+        <div class="rbar">${ENC.map(e=>`<i style="width:${o.rates[e]*100}%;background:${ENC_COL[e]}"></i>`).join('')}</div></div>`}).join('')+`</div>`+
+      (cc?`<div style="margin-top:6px">${cc}</div>`:'');
+    st.querySelectorAll('[data-fork]').forEach(el=>el.onclick=()=>forkModal(+el.dataset.fork));
+  }else if(n.type==='merchant'){
+    const missing=allItems().filter(i=>ITEMS[i.t].charges).reduce((a,i)=>a+Math.max(0,maxCharges(i)-i.charges),0),rc=missing*S.potion_refill_cost;
+    let pbtn='';
+    if(missing)pbtn=`<button class="btn" id="bRefill" style="flex:1;padding:7px 4px;font-size:12px">${L('⚗️ Refill all ({0}) · 🪙{1}',missing,rc)}</button>`;
+    else if(potionItem())pbtn=`<button class="btn" disabled style="flex:1;padding:7px 4px;font-size:12px">${L('⚗️ Potions full')}</button>`;
+    else if(POTION)pbtn=`<button class="btn" id="bBuyPot" style="flex:1;padding:7px 4px;font-size:12px">${L('⚗️ Buy potion · 🪙{0}',buyPrice({t:POTION.id,tier:1}))}</button>`;
+    const b=run.bag,free=run.freeBag,bp=free?0:bagPrice(),cw=b.w<maxBW(),chh=b.h<maxBH();
+    const bagBtn=(id,lbl,ok)=>`<button class="btn${free?' primary':''}" id="${id}" ${ok?'':'disabled'} style="flex:1;padding:7px 4px;font-size:12px">${lbl} · ${free?L('FREE'):'🪙'+bp}</button>`;
+    const owned=new Set([...run.bag.items,...run.stash].filter(i=>!ITEMS[i.t].charges&&!ITEMS[i.t].relic).map(i=>i.t));
+    st.innerHTML=`<div class="stTitle"><span class="big" id="merchAnim" style="font-size:22px">🧙</span> ${L('Merchant')} <small style="margin-left:6px">${L('tap to 🔒 freeze')}</small><button class="btn rr" id="bReroll" ${run.gold<rerollCost(n)?'disabled':''}>${L('🎲 Reroll')} · 🪙${rerollCost(n)}</button></div><div class="shop">`+
+      n.shop.map((it,i)=>it?`<div class="stt${run.gold<buyPrice(it)?' poor':''}${it.frozen?' frozen':''}${owned.has(it.t)?' owned':''}" data-shop="${i}" style="--tc:${tcol(it)}"><span class="pips">${pips(it)}</span>${iconHTML(ITEMS[it.t],26)}<div class="price">🪙${buyPrice(it)}</div>${it.frozen?'<div class="frz">🔒</div>':''}${owned.has(it.t)?'<div class="own">▲</div>':''}</div>`:`<div class="stt sold" style="--tc:#444">✓</div>`).join('')+
+      `</div><div class="row" style="margin-top:6px;gap:5px">${bagBtn('bCol',L('🎒 +1 column'),cw)}${bagBtn('bRow',L('🎒 +1 row'),chh)}${pbtn}</div>`;
+    const buyBag=dim=>{const c=run.freeBag?0:bagPrice();if(run.gold<c){toast(L('Not enough gold'));return}run.gold-=c;run.freeBag=false;
+      if(dim==='w')run.bag.w++;else run.bag.h++;toast(L('🎒 Bag is now {0}×{1}',run.bag.w,run.bag.h));saveRun();renderGame()};
+    $('#bCol').onclick=()=>buyBag('w');$('#bRow').onclick=()=>buyBag('h');
+    $('#bReroll').onclick=()=>{const c=rerollCost(n);if(run.gold<c){toast(L('Not enough gold'));return}run.gold-=c;n.rerolls=(n.rerolls||0)+1;
+      n.shop=n.shop.map(it=>it&&it.frozen?it:rollItem(0));closeSheet();saveRun();renderGame();toast(L('🎲 New wares!'))};
+    const r=$('#bRefill');if(r)r.onclick=()=>{if(run.gold<rc){toast(L('Not enough gold'));return}run.gold-=rc;for(const i of allItems())if(ITEMS[i.t].charges)i.charges=maxCharges(i);saveRun();renderGame()};
+    const bb=$('#bBuyPot');if(bb)bb.onclick=()=>{const c=buyPrice({t:POTION.id,tier:1});if(run.gold<c){toast(L('Not enough gold'));return}run.gold-=c;run.loot.unshift(newItem(POTION.id,1));saveRun();renderGame();openDrop(0,true)};
+    setFighter('#merchAnim',n.merchant,false,'🧙',44);
+  }else{
+    const t=L({campfire:'🔥 Campfire',blessing:'✨ Blessing',curse:'🪤 Trap Room',sacred:'⛪ Sacred Shrine',cursed:'🩸 Curse Altar'}[n.type]);
+    st.innerHTML=`<div class="stTitle">${sigilImg(n.type,40)}${t}</div><div class="howto">${n.done?L('Done here. Rearrange your bag, then continue.'):L('Tap ✨ Open below.')}</div>`;
+  }
+}
+function renderBag(){
+  const {w,h,items}=run.bag,wrap=$('#bagWrap');
+  const aw=wrap.clientWidth-14,ah=wrap.clientHeight-14;
+  CS=Math.max(16,Math.floor(Math.min((aw-G*(w-1))/w,(ah-G*(h-1))/h,58)));
+  const bi=$('#bagIn');bi.style.width=(w*(CS+G)-G)+'px';bi.style.height=(h*(CS+G)-G)+'px';
+  let html='';
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)html+=`<div class="bc" style="left:${x*(CS+G)}px;top:${y*(CS+G)}px;width:${CS}px;height:${CS}px"></div>`;
+  for(const it of items){
+    const s=stats(it,true);
+    html+=`<div class="it${glowCls(it)}${it.uid===popUid?' pop':''}" data-uid="${it.uid}" style="left:${it.x*(CS+G)}px;top:${it.y*(CS+G)}px;--tc:${tcol(it)};filter:${outlineF(it)}">${shapeHTML(it,it.rot,CS,{boost:s.dmul>1||s.spd>1})}</div>`;
+  }
+  html+='<div id="pvLayer"></div>';
+  bi.innerHTML=html;popUid=-1;
+  $('#bagLbl').textContent=`🎒 ${w}×${h}`;
+}
+function renderStash(){
+  const used=stashUsed(),cap=stashCap();
+  $('#stashLbl').innerHTML=`${L('📦 Inventory')} <span style="color:${used>=cap?'var(--hp)':'var(--text)'}">${used}/${cap}</span>`;
+  let h='';
+  run.loot.forEach((it,i)=>{h+=`<div class="stt pending" data-loot="${i}" style="--tc:${tcol(it)}">${tileInner(it)}</div>`});
+  run.stash.forEach((it,i)=>{h+=`<div class="stt" data-stash="${i}" style="--tc:${tcol(it)}">${tileInner(it)}</div>`});
+  if(!h)h=`<div class="empty">${L('Empty — drag spare items here')}</div>`;
+  $('#stash').innerHTML=h;
+}
+function enemyTags(e){
+  if(e.crawler){const t3=e.items.filter(i=>i.tier>=3).length;
+    return `<span class="chip">${L('🎒 {0} items · {1}×{2}',e.items.length,e.bag.w,e.bag.h)}</span>${t3?`<span class="chip warn">◆◆◆ ×${t3}</span>`:''}${e.threat>1?`<span class="chip warn">😱 +${pct(e.threat-1)}</span>`:''}<span class="chip">${L('👁 tap to inspect')}</span>`}
+  const t=[`<span class="chip">⚔ ${fmt(e.dmg)} / ${e.cd}s</span>`];
+  if(e.threat>1)t.push(`<span class="chip warn">😱 +${pct(e.threat-1)}</span>`);
+  if(e.armor)t.push(`<span class="chip warn">${L('🛡 Armor {0}',e.armor)}</span>`);
+  if(e.regen_pct)t.push(`<span class="chip warn">${L('♻ Regen {0}/s',pct(e.regen_pct))}</span>`);
+  for(const k of DEBUFFS)if(e[k])t.push(`<span class="chip warn">${ST[k].icon} ${fmt(e[k])}</span>`);
+  return t.join('');
+}
+function heroStartStatus(){computeAdj();const st={};for(const k of DEBUFFS){const v=(run.nextFight[k]||0)+glob('self_'+k);if(v)st[k]=v}return st}
+function renderArenaPrep(){
+  const n=node(),e=effEnemy(),mh=maxHp();
+  setFighter('#eIcon',e.sprite,e.flip,e.icon);if(n.cleared)playAnim('#eIcon','death',true,true,true);$('#eIcon').classList.toggle('dead',!!n.cleared&&!FIGHTERS['#eIcon']);$('#eName').textContent=e.name;
+  setFighter('#heroIcon',run.hero,false,'🎒');
+  $('#eHp').style.width=n.cleared?'0':'100%';$('#eHpT').textContent=n.cleared?L('Defeated'):e.hp+' HP';
+  $('#eSt').innerHTML=enemyTags(e);
+  $('#hHp').style.width=(run.hp/mh*100)+'%';$('#hHpT').textContent=Math.ceil(run.hp)+' / '+Math.round(mh);
+  $('#hArmor').style.width='0';
+  const hs=heroStartStatus();
+  $('#hSt').innerHTML=n.cleared?'':Object.entries(hs).map(([k,v])=>`<span class="chip warn">${ST[k].icon}${fmt(v)}</span>`).join('');
+}
+function inspectCrawler(){
+  const n=node();if(!n||!n.enemy||!n.enemy.crawler)return;const e=effEnemy();
+  const list=[...e.items].sort((a,b)=>b.tier-a.tier).map(it=>`<div class="citem" style="--tc:${tcol(it)}">${iconHTML(ITEMS[it.t],28)}<span>${esc(ITEMS[it.t].name)}</span><b style="color:${tcol(it)}">${'◆'.repeat(it.tier)}</b></div>`).join('');
+  modal(`<h2>🗡️ ${esc(e.name)}</h2><p class="c">${L('A rival crawler · {0} HP · bag {1}×{2}',e.hp,e.bag.w,e.bag.h)}<br><small>${e.final?L('Win to conquer the dungeon.'):L('Win to take {0} items from this bag (and maybe the bag itself).',S.crawler_drops)}</small></p><div class="clist">${list}</div>`,[{t:L('Close'),f:()=>{}}]);
+}
+$('#enemyF').addEventListener('click',()=>{if(phase==='prep')inspectCrawler()});
+
+/* =================== UI HELPERS =================== */
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1700)}
+function closeSheet(){$('#sheet').classList.remove('on')}
+/* 👁 peek: hide the popup to look at bag / HP / curses, then come back */
+let PEEK=false;
+function addPeek(){
+  if(phase==='home'||!run)return;
+  const b=document.createElement('button');b.className='peekBtn';b.textContent=L('👁 Look at bag');
+  b.onclick=()=>{PEEK=true;$('#modal').classList.add('peek');$('#peekBack').classList.add('on');renderGame()};
+  $('#modalBox').prepend(b);
+}
+$('#peekBack').onclick=()=>{PEEK=false;closeSheet();$('#modal').classList.remove('peek');$('#peekBack').classList.remove('on')};
+function modal(html,buttons){
+  $('#modalBox').innerHTML=html+'<div class="mbtns">'+buttons.map((b,k)=>`<button class="btn ${b.cls||''}" data-k="${k}" ${b.disabled?'disabled':''}>${b.t}</button>`).join('')+'</div>';
+  $('#modal').classList.add('on');addPeek();
+  $('#modalBox').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{$('#modal').classList.remove('on');buttons[+b.dataset.k].f()});
+}
+const itemHead=it=>`<div class="ihead">${miniHTML(it)}<div><h3>${esc(ITEMS[it.t].name)}</h3><span class="tier" style="color:${tcol(it)}">${ITEMS[it.t].cures?L('Cure · Tier {0}',it.tier):ITEMS[it.t].charges?L('Consumable'):ITEMS[it.t].relic?L('Relic'):L('Tier {0}',it.tier)}</span></div></div>`;
+function openSheet(src){
+  const it=src.ref,inBag=src.kind==='bag',n=node(),merchant=n&&n.type==='merchant',prep=phase==='prep'&&!PEEK;
+  if(src.kind==='loot'){openDrop(src.idx);return}
+  computeAdj();
+  let btns='';
+  if(prep){
+    if(src.kind==='shop')btns=`<button class="btn primary" id="sBuy" ${run.gold<buyPrice(it)?'disabled':''}>${L('Buy 🪙{0}',buyPrice(it))}</button><button class="btn" id="sFreeze">${it.frozen?L('🔓 Unfreeze'):L('🔒 Freeze')}</button>`;
+    else{
+      if((inBag||src.kind==='stash')&&mergeTwin(it))btns+=`<button class="btn primary" id="sMerge">${L('⇪ Merge')}</button>`;
+      if(it.charges>0)btns+=`<button class="btn primary" id="sDrink">${L('⚗️ Drink')}</button>`;
+      if(inBag)btns+=`<button class="btn" id="sRot">${L('⟳ Rotate')}</button><button class="btn" id="sToStash">${L('📦 To inventory')}</button>`;
+      else btns+=`<button class="btn" id="sToBag">${L('🎒 To bag')}</button>`;
+      btns+=merchant?`<button class="btn" id="sSell">${L('🪙 Sell {0}',sellValue(it))}</button>`:`<button class="btn danger" id="sTrash">🗑</button>`;
+    }
+  }
+  $('#sheet').innerHTML=itemHead(it)+`<div class="idesc">${describe(it,inBag)}</div><div class="row">${btns}<button class="btn" id="sClose">${L('Close')}</button></div>`;
+  $('#sheet').classList.add('on');
+  const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+  on('#sClose',closeSheet);
+  on('#sRot',()=>{if(rotateInPlace(it))openSheet(src);else closeSheet()});
+  on('#sToStash',()=>{closeSheet();moveToStash(src)});
+  on('#sToBag',()=>{closeSheet();moveToBag(src)});
+  on('#sTrash',()=>{closeSheet();askTrash(src)});
+  on('#sSell',()=>{closeSheet();sellSrc(src)});
+  on('#sDrink',()=>{drinkOutside(it);openSheet(src)});
+  on('#sMerge',()=>{closeSheet();mergeWithTwin(it)});
+  on('#sFreeze',()=>{if(it.frozen)delete it.frozen;else it.frozen=true;saveRun();renderGame();openSheet(src)});
+  on('#sBuy',()=>{closeSheet();if(!payShop(src))return;const o=strip(it);n.shop[src.idx]=null;run.loot.unshift(o);saveRun();renderGame();openDrop(0,true)});
+}
+// another owned copy (same item + tier) this item can merge with; prefer one in the bag
+function mergeTwin(it){const c=allItems().filter(o=>canMerge(o,it));return c.find(o=>run.bag.items.includes(o))||c[0]||null}
+function mergeWithTwin(it){
+  const tw=mergeTwin(it);if(!tw)return;
+  // keep the copy that sits in the bag, remove the other
+  const keep=run.bag.items.includes(it)?it:tw,gone=keep===it?tw:it;
+  if(run.bag.items.includes(gone))run.bag.items=run.bag.items.filter(i=>i!==gone);else run.stash.splice(run.stash.indexOf(gone),1);
+  keep.tier++;popUid=keep.uid;toast(L('Merged! {0} tier {1}',ITEMS[keep.t].name,keep.tier));saveRun();renderGame();
+}
+function drinkOutside(it){
+  const mh=maxHp();if(run.hp>=mh){toast(L('HP is already full'));return}
+  const h=Math.min(mh-run.hp,mh*ITEMS[it.t].heal_pct);run.hp+=h;it.charges--;toast(`+${Math.round(h)} HP`);saveRun();renderGame();
+}
+
+/* =================== ITEM ACTIONS =================== */
+function removeSrc(src){
+  if(src.kind==='bag')run.bag.items=run.bag.items.filter(i=>i!==src.ref);
+  else if(src.kind==='stash')run.stash.splice(run.stash.indexOf(src.ref),1);
+  else if(src.kind==='loot')run.loot.splice(run.loot.indexOf(src.ref),1);
+  else if(src.kind==='shop')node().shop[src.idx]=null;
+}
+function payShop(src){
+  if(src.kind!=='shop')return true;
+  const c=buyPrice(src.ref);if(run.gold<c){toast(L('Not enough gold'));return false}
+  run.gold-=c;return true;
+}
+function moveToStash(src){
+  if(stashUsed()+cellsOf(src.ref.t)>stashCap()){toast(L('Inventory is full'));return false}
+  if(!payShop(src))return false;
+  removeSrc(src);run.stash.push(strip(src.ref));saveRun();renderGame();return true;
+}
+function moveToBag(src){
+  const it=src.ref,m=run.bag.items.find(o=>canMerge(o,it));
+  if(m){if(!payShop(src))return false;removeSrc(src);m.tier++;popUid=m.uid;toast(L('Merged! {0} tier {1}',ITEMS[m.t].name,m.tier));saveRun();renderGame();return true}
+  const sp=findSpot(it.t);
+  if(!sp){toast(L('No room in bag'));return false}
+  if(!payShop(src))return false;
+  removeSrc(src);run.bag.items.push({...strip(it),...sp});saveRun();renderGame();return true;
+}
+function sellSrc(src){const v=sellValue(src.ref);removeSrc(src);run.gold+=v;toast(L('Sold for {0} gold',v));saveRun();renderGame()}
+function rotateInPlace(it){
+  if(!run.bag.items.includes(it))return false;   // already moved (e.g. into your hands)
+  const nr=(it.rot+1)%4;
+  for(const [dx,dy] of [[0,0],[-1,0],[0,-1],[-1,-1],[1,0],[0,1],[-2,0],[0,-2],[-2,-1],[-1,-2]])
+    if(canPlace(it.t,nr,it.x+dx,it.y+dy,it)){it.rot=nr;it.x+=dx;it.y+=dy;saveRun();renderGame();return true}
+  // no room nearby: try anywhere else in the bag with the new rotation
+  for(let y=0;y<run.bag.h;y++)for(let x=0;x<run.bag.w;x++)if(canPlace(it.t,nr,x,y,it)){it.rot=nr;it.x=x;it.y=y;popUid=it.uid;saveRun();renderGame();toast(L('Rotated and moved to a free spot'));return true}
+  // still no room: take it into your hands (rotated) so you can make space
+  run.bag.items=run.bag.items.filter(i=>i!==it);
+  run.loot.unshift({...strip(it),rot:nr,held:true});closeSheet();saveRun();renderGame();
+  toast(L('✋ No room: now in your hands. Make space, then drag it back'));return false;
+}
+function askTrash(src){
+  modal(`<h2>${L('Throw away?')}</h2>${itemHead(src.ref)}<p class="c">${L('It will be gone for good.')}</p>`,
+    [{t:L('🗑 Throw away'),cls:'danger',f:()=>{removeSrc(src);saveRun();renderGame();toast(L('Thrown away'))}},{t:L('Cancel'),f:()=>{}}]);
+}
+function openDrop(i=0,bought=false){
+  const it=run.loot[i];if(!it)return;
+  const src={kind:'loot',ref:it,idx:i};
+  const room=stashUsed()+cellsOf(it.t)<=stashCap(),bagOk=run.bag.items.some(o=>canMerge(o,it))||!!findSpot(it.t);
+  const sellTxt=bought?L('🪙 Sell back for {0}',sellValue(it)):L('🪙 Sell now for {0}',sellValue(it));
+  const title=L(it.held?'✋ In your hands':ITEMS[it.t].relic?'🩸 Pact sealed':bought?'🛒 Bought!':'🎁 Loot!');
+  const nn=node(),canSell=!it.held||(nn&&nn.type==='merchant');
+  modal(`<h2>${title}${run.loot.length>1?` <small style="color:var(--dim)">(${run.loot.length})</small>`:''}</h2>${itemHead(it)}<div class="idesc">${describe(it,false)}</div>`,[
+    {t:L('🎒 Put in bag'),cls:'primary',disabled:!bagOk,f:()=>{moveToBag(src);nextLoot()}},
+    {t:room?L('📦 Keep (to inventory)'):L('📦 Inventory full'),disabled:!room,f:()=>{moveToStash(src);nextLoot()}},
+    ...(canSell?[{t:sellTxt,f:()=>{sellSrc(src);nextLoot()}}]:[]),
+    {t:L('Decide later (make room first)'),f:()=>{renderGame();toast(L('Drag the NEW item, or tap it to decide'))}}
+  ]);
+}
+function nextLoot(){if(run.loot.length)setTimeout(()=>openDrop(0),150);else setTimeout(openNodeModal,150)}
+
+/* =================== ENCOUNTER MODALS =================== */
+function forkModal(i){
+  if(run.loot.length){openDrop();return}
+  const o=run.fork.options[i],p=D.PATHS.find(x=>x.id===o.theme);
+  modal(`<h2>${p.icon} ${esc(p.name)}</h2><p class="c" style="margin-bottom:0">${L('Floor {0}',run.floor)} · ${L('{0} rooms',o.len)}${run.floor===S.final_floor?L(" · 👑 FINAL BOSS at the end"):isBossFloor(run.floor)?L(" · 👑 boss at the end"):""}${p.end_campfire?"<br>"+L("🔥 A campfire waits at the end of this path"):""}${p.loot_luck?L(' · 🍀 better loot'):''}</p>`+
+    `<div class="rbar bigbar">${ENC.map(e=>`<i style="width:${o.rates[e]*100}%;background:${ENC_COL[e]}"></i>`).join('')}</div>`+
+    `<div class="bigleg">${ENC.filter(e=>o.rates[e]>0).map(e=>`<span><b style="background:${ENC_COL[e]}"></b>${L(ENC_NAME[e])}</span>`).join('')}</div>`,
+    [{t:L('Take this path'),cls:'primary',f:()=>choosePath(i)},{t:L('Back'),f:()=>{}}]);
+}
+function finishNode(){const n=node();n.done=true;saveRun();advance()}
+function campfireModal(){
+  const mh=maxHp(),h=Math.min(mh-run.hp,mh*S.campfire_heal);
+  modal(`${sigilImg('campfire',96)}<h2>${L('🔥 Campfire')}</h2><p class="c">${L('You rest by the fire.<br>Heal <b>{0}</b> HP ({1} of max).',Math.round(h),pct(S.campfire_heal))}</p>`,
+    [{t:L('Rest'),cls:'primary',f:()=>{run.hp+=h;toast(`+${Math.round(h)} HP`);finishNode()}}]);
+}
+function bcText(o){
+  const a=o.amount,mh=maxHp();
+  switch(o.effect){
+    case 'heal':return L('Heal {0} max HP ({1} HP)',pct(a),Math.round(Math.min(mh-run.hp,a*mh)));
+    case 'max_hp':return L('+{0} max HP for this run',a);
+    case 'upgrade_item':return L('A random bag item gets +1 tier');
+    case 'choose_upgrade':return L('Choose any item: it gets +1 tier');
+    case 'bag_grow':return L('Your bag grows by 1');
+    case 'bag_grow_both':return L('Bag gets +1 width and +1 height');
+    case 'potion_charge':return L('+{0} potion charge',a);
+    case 'potion_max':return L('Potion holds +{0} charge for this run (and fills it)',a);
+    case 'gold':return L('+{0} gold',Math.round(a+o.per_floor*run.floor));
+    case 'gold_pct':return L('+{0} gold from wins for this run',pct(a));
+    case 'start_armor_pct':return L('Start every fight with armor = {0} max HP (this run)',pct(a));
+    case 'remove_curses':return L('Remove all active curses');
+    case 'damage':return L('Lose {0} max HP ({1} HP)',pct(a),Math.round(a*mh));
+    case 'gold_loss':return L('Lose {0} gold',Math.min(run.gold,Math.round(a+o.per_floor*run.floor)));
+    case 'seal_item':return L("A random item can't merge for {0} rooms",o.rooms);
+    case 'max_hp_temp':return L('-{0} max HP for {1} rooms',pct(a),o.rooms);
+    case 'next_fight_status':return L('Start the next fight with {0} {1} {2}',ST[o.status].icon,SN(o.status),a);
+    case 'enemy_buff':return o.fights>1?L('Next {0} enemies are +{1} stronger',o.fights,pct(a)):L('Next enemy is +{0} stronger',pct(a));
+  }
+}
+function applyBC(o){
+  const a=o.amount;let msg='';
+  switch(o.effect){
+    case 'heal':{const mh=maxHp(),h=Math.min(mh-run.hp,a*mh);run.hp+=h;msg=`+${Math.round(h)} HP`;break}
+    case 'max_hp':run.hpMod+=a;run.hp+=a;msg=`+${a} max HP`;break;
+    case 'upgrade_item':{const c=run.bag.items.filter(i=>i.tier<5&&!ITEMS[i.t].charges&&!ITEMS[i.t].relic);if(!c.length){run.gold+=10;msg=L('Nothing to upgrade: +10 gold');break}const it=c[Math.floor(Math.random()*c.length)];it.tier++;popUid=it.uid;msg=L('{0} → tier {1}',ITEMS[it.t].name,it.tier);break}
+    case 'choose_upgrade':chooseUpgradeModal();return;
+    case 'bag_grow':msg=growBag()||L('Bag is already max size');break;
+    case 'bag_grow_both':{const b=run.bag;b.w=Math.min(maxBW(),b.w+1);b.h=Math.min(maxBH(),b.h+1);msg=L('Bag is now {0}×{1}',b.w,b.h);break}
+    case 'potion_charge':{const g=addCharges(a);msg=g?L('+{0} potion charge',g):L('Potion already full');break}
+    case 'potion_max':run.mods.potion_max+=a;addCharges(99);msg=L('Potion holds {0} charges',potionMax());break;
+    case 'gold':{const g=Math.round(a+o.per_floor*run.floor);run.gold+=g;msg=L('+{0} gold',g);break}
+    case 'gold_pct':run.mods.gold_pct+=a;msg=L('+{0} gold from wins',pct(a));break;
+    case 'start_armor_pct':run.mods.start_armor_pct+=a;msg=L('Armor at fight start +{0} max HP',pct(a));break;
+    case 'max_hp_temp':run.hpCurse={amount:a,rooms:o.rooms+1};run.hp=Math.min(run.hp,maxHp());msg=L('-{0} max HP for {1} rooms',pct(a),o.rooms);break;
+    case 'remove_curses':run.dread=null;run.nextFight={};run.hpCurse=null;for(const it of allItems())delete it.sealed;msg=L('Curses removed');break;
+    case 'damage':{const mh=maxHp(),d=Math.min(run.hp-1,a*mh);run.hp-=d;msg=`-${Math.round(d)} HP`;break}
+    case 'gold_loss':{const l=Math.min(run.gold,Math.round(a+o.per_floor*run.floor));run.gold-=l;msg=L('-{0} gold',l);break}
+    case 'seal_item':{const c=allItems().filter(i=>!ITEMS[i.t].charges&&!ITEMS[i.t].relic);if(!c.length){msg=L('Nothing to seal');break}const it=c[Math.floor(Math.random()*c.length)];it.sealed=o.rooms+1;msg=L('{0} sealed for {1} rooms',ITEMS[it.t].name,o.rooms);break}
+    case 'next_fight_status':run.nextFight[o.status]=(run.nextFight[o.status]||0)+a;msg=L('Next fight: {0} {1}',ST[o.status].icon,SN(o.status));break;
+    case 'enemy_buff':run.dread={amount:a,fights:o.fights};msg=L('Next enemy +{0}',pct(a));break;
+  }
+  toast(o.icon+' '+msg);finishNode();
+}
+function choiceModal(title,sub,opts,onPick){
+  $('#modalBox').innerHTML=`<h2>${title}</h2><p class="c">${sub}</p><div class="mbtns">`+
+    opts.map((o,k)=>`<button class="btn choice" data-c="${k}"><span class="ci">${o.icon}</span><span>${o.name}<small>${o.desc}</small></span></button>`).join('')+'</div>';
+  $('#modal').classList.add('on');addPeek();
+  $('#modalBox').querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>{$('#modal').classList.remove('on');onPick(+b.dataset.c)});
+}
+function bcModal(){
+  const n=node(),list={blessing:D.BLESS,curse:D.CURSE,sacred:D.SACRED}[n.type];
+  const opts=n.choices.map(id=>list.find(x=>x.id===id)).filter(Boolean);
+  if(!opts.length){finishNode();return}
+  const T={blessing:['✨ Blessing','Choose one gift.'],curse:['🪤 Trap Room','A trap springs! Choose the lesser evil. It will pass.'],sacred:['⛪ Sacred Shrine','A holy light. Choose a gift that lasts the whole run.']}[n.type];
+  choiceModal(sigilImg(n.type,96)+L(T[0]),L(T[1]),opts.map(o=>({icon:o.icon,name:esc(o.name),desc:bcText(o)})),k=>applyBC(opts[k]));
+}
+function chooseUpgradeModal(){
+  const c=allItems().filter(i=>i.tier<5&&!ITEMS[i.t].charges&&!ITEMS[i.t].relic);
+  if(!c.length){run.gold+=25;toast(L('Nothing to upgrade: +25 gold'));finishNode();return}
+  choiceModal(sigilImg('sacred',80)+L('⚒️ Blessed Forge'),L('Choose an item to raise by one tier.'),c.map(it=>({icon:iconHTML(ITEMS[it.t],32),name:esc(ITEMS[it.t].name),desc:L('Tier {0} → {1}',it.tier,it.tier+1)})),
+    k=>{const it=c[k];it.tier++;popUid=it.uid;toast(L('{0} → tier {1}',ITEMS[it.t].name,it.tier));finishNode()});
+}
+function relicModal(){
+  const n=node(),opts=n.choices.map(id=>ITEMS[id]).filter(Boolean);
+  if(!opts.length){finishNode();return}
+  choiceModal(sigilImg('cursed',96)+L('🩸 Curse Altar'),L('A voice offers a pact. Take one relic: great power, with a price.')+'<br><small>'+L("Both only work while it's in your bag.")+'</small>',
+    opts.map(d=>{const r=relicText(d);return {icon:iconHTML(d,32),name:esc(d.name),desc:`<span class="relic-b">✨ ${r.b.join(', ')}</span><br><span class="relic-c">💀 ${r.c.join(', ')}</span>`}}),
+    k=>{n.done=true;run.loot.unshift({uid:nid(),t:opts[k].id,tier:1});saveRun();renderGame();openDrop(0)});
+}
+
+/* =================== DRAG & DROP =================== */
+let drag=null,overEls=[];
+function clearOver(){overEls.forEach(e=>e.classList.remove('over'));overEls=[];const pv=$('#pvLayer');if(pv)pv.innerHTML=''}
+document.addEventListener('pointerdown',e=>{
+  if(drag&&drag.started){if(e.pointerId!==drag.pid||e.button===2){rotateDrag();e.preventDefault()}return}
+  if(drag||($('#modal').classList.contains('on')&&!PEEK)||$('#walk').classList.contains('on')||phase==='home')return;
+  const el=e.target.closest('[data-uid],[data-stash],[data-loot],[data-shop]');
+  if(!el){if(!e.target.closest('#sheet'))closeSheet();return}
+  let src;
+  if(el.dataset.uid){const it=run.bag.items.find(i=>i.uid==el.dataset.uid);if(!it)return;const ci=e.target.closest('[data-ci]');src={kind:'bag',ref:it,rot:it.rot,k:ci?+ci.dataset.ci:0}}
+  else{
+    const kind=el.dataset.stash!=null?'stash':el.dataset.loot!=null?'loot':'shop',idx=+el.dataset[kind];
+    const it=kind==='stash'?run.stash[idx]:kind==='loot'?run.loot[idx]:node().shop[idx];if(!it)return;
+    const r0=it.rot||0;src={kind,ref:it,idx,rot:r0,k:iconCell(shapeCells(it.t,r0))};
+  }
+  drag={...src,t:src.ref.t,tier:src.ref.tier,el,pid:e.pointerId,x0:e.clientX,y0:e.clientY,started:false,lift:e.pointerType==='touch'?60:0};
+});
+function ghostHTML(){return `<div class="it${glowCls(drag.ref)}" style="position:relative;--tc:${tcol(drag.ref)};filter:${outlineF(drag.ref)}">${shapeHTML(drag.ref,drag.rot,CS)}</div>`}
+function startGhost(){
+  closeSheet();drag.started=true;
+  drag.ghost=document.createElement('div');drag.ghost.className='ghost';drag.ghost.innerHTML=ghostHTML();
+  document.body.appendChild(drag.ghost);drag.el.style.opacity=.3;
+}
+function rotateDrag(){drag.rot=(drag.rot+1)%4;drag.ghost.innerHTML=ghostHTML();updateDrag()}
+// plan for forcing an item onto occupied cells: each pushed item goes to the first free bag spot
+// (any rotation, the moved item's old cells count as free), otherwise to the inventory
+function planPush(t,rot,ox,oy,self,kind){
+  const {w,h}=run.bag,cells=shapeCells(t,rot);
+  if(!cells.every(([x,y])=>ox+x>=0&&oy+y>=0&&ox+x<w&&oy+y<h))return null;
+  const m=occMap(),hit=[...new Set(cells.map(([x,y])=>m[(oy+y)*w+ox+x]).filter(i=>i&&i!==self))];
+  if(!hit.length)return null;
+  const grid=new Array(w*h).fill(0),mark=(c,x0,y0)=>c.forEach(([x,y])=>grid[(y0+y)*w+x0+x]=1);
+  for(const it of run.bag.items)if(it!==self&&!hit.includes(it))mark(shapeCells(it.t,it.rot),it.x,it.y);
+  mark(cells,ox,oy);
+  const moves=[],toInv=[];
+  for(const it of hit.sort((a,b)=>cellsOf(b.t)-cellsOf(a.t))){
+    let spot=null;
+    for(let r=0;r<4&&!spot;r++){const rr=(it.rot+r)%4,c=shapeCells(it.t,rr);
+      for(let y=0;y<h&&!spot;y++)for(let x=0;x<w&&!spot;x++)if(c.every(([a,b])=>x+a<w&&y+b<h&&!grid[(y+b)*w+x+a]))spot={x,y,rot:rr,c}}
+    if(spot){mark(spot.c,spot.x,spot.y);moves.push({it,x:spot.x,y:spot.y,rot:spot.rot})}else toInv.push(it);
+  }
+  const inv=stashUsed()-(kind==='stash'?cellsOf(t):0)+toInv.reduce((a,i)=>a+cellsOf(i.t),0);
+  if(toInv.length&&inv>stashCap())return {bad:true};
+  return {moves,toInv};
+}
+function pvCell(x,y,cls){return `<div class="pv ${cls}" style="left:${x*(CS+G)}px;top:${y*(CS+G)}px;width:${CS}px;height:${CS}px"></div>`}
+function updateDrag(){
+  const cells=shapeCells(drag.t,drag.rot),[kx,ky]=cells[drag.k],gx=drag.px,gy=drag.py-drag.lift;
+  drag.ghost.style.left=(gx-kx*(CS+G)-CS/2)+'px';drag.ghost.style.top=(gy-ky*(CS+G)-CS/2)+'px';
+  clearOver();drag.target=null;
+  const br=$('#bagIn').getBoundingClientRect(),{w,h}=run.bag;
+  if(gx>=br.left-CS/2&&gx<br.right+CS/2&&gy>=br.top-CS/2&&gy<br.bottom+CS/2){
+    const bx=Math.floor((gx-br.left)/(CS+G)),by=Math.floor((gy-br.top)/(CS+G));
+    const owner=bx>=0&&by>=0&&bx<w&&by<h?occMap()[by*w+bx]:null;
+    let pv='';
+    if(owner&&owner!==drag.ref&&canMerge(owner,drag.ref)){
+      drag.target={type:'merge',it:owner};
+      for(const [x,y] of shapeCells(owner.t,owner.rot))pv+=pvCell(owner.x+x,owner.y+y,'merge');
+    }else{
+      const ox=bx-kx,oy=by-ky,self=drag.kind==='bag'?drag.ref:null;let ok=canPlace(drag.t,drag.rot,ox,oy,self),plan=null;
+      // dropped onto other items: force it in, push them to free bag space (or the inventory)
+      if(!ok){plan=planPush(drag.t,drag.rot,ox,oy,self,drag.kind);if(plan&&plan.bad)plan=null}
+      if(ok)drag.target={type:'place',x:ox,y:oy};
+      else if(plan){drag.target={type:'push',x:ox,y:oy,plan};for(const it of [...plan.moves.map(m=>m.it),...plan.toInv])for(const [x,y] of shapeCells(it.t,it.rot))pv+=pvCell(it.x+x,it.y+y,'swap')}
+      for(const [x,y] of cells){const X=ox+x,Y=oy+y;if(X>=0&&Y>=0&&X<w&&Y<h)pv+=pvCell(X,Y,ok||plan?'ok':'bad')}
+    }
+    $('#pvLayer').innerHTML=pv;return;
+  }
+  // inventory tiles: check under the finger too (the lifted point is often above the short inventory row)
+  const el=document.elementFromPoint(gx,gy),fe=document.elementFromPoint(drag.px,drag.py);if(!el&&!fe)return;
+  const near=sel=>(fe&&fe.closest(sel))||(el&&el.closest(sel));
+  const tile=near('[data-stash]');
+  if(tile){const st=run.stash[+tile.dataset.stash];if(canMerge(st,drag.ref)){drag.target={type:'smerge',it:st};tile.classList.add('over');overEls.push(tile);return}}
+  if(!el)return;
+  if(near('#stash')&&drag.kind!=='stash'){drag.target={type:'stash'};$('#stash').classList.add('over');overEls.push($('#stash'));return}
+  if(el.closest('#trash')&&drag.kind!=='shop'){drag.target={type:'trash'};$('#trash').classList.add('over');overEls.push($('#trash'))}
+}
+document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  if(!drag.started){if(phase!=='prep'||PEEK||Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;startGhost()}
+  drag.px=e.clientX;drag.py=e.clientY;updateDrag();
+});
+function endDrag(e,cancel){
+  if(!drag||e.pointerId!==drag.pid)return;
+  const d=drag;drag=null;clearOver();
+  if(!d.started){if(!cancel)openSheet(d);return}
+  d.ghost.remove();d.el.style.opacity='';
+  if(cancel||!d.target)return;
+  const t=d.target,src={kind:d.kind,ref:d.ref,idx:d.idx};
+  if(t.type==='stash'){moveToStash(src);if(d.kind==='loot'&&!run.loot.length)setTimeout(openNodeModal,150);return}
+  if(t.type==='trash'){const n=node();if(n&&n.type==='merchant')sellSrc(src);else askTrash(src);return}
+  if(t.type==='push'){
+    if(!payShop(src))return;
+    const {moves,toInv}=t.plan;
+    for(const m of moves){m.it.x=m.x;m.it.y=m.y;m.it.rot=m.rot}
+    if(toInv.length){run.bag.items=run.bag.items.filter(i=>!toInv.includes(i));for(const i of toInv)run.stash.push(strip(i))}
+    if(d.kind==='bag'){d.ref.x=t.x;d.ref.y=t.y;d.ref.rot=d.rot}
+    else{removeSrc(src);run.bag.items.push({...strip(d.ref),rot:d.rot,x:t.x,y:t.y})}
+    if(toInv.length)toast(L('📦 {0} → inventory',toInv.map(i=>ITEMS[i.t].name).join(', ')));
+    saveRun();renderGame();
+    if(d.kind==='loot'&&!run.loot.length)setTimeout(openNodeModal,150);return;
+  }
+  if(!payShop(src))return;
+  if(t.type==='merge'||t.type==='smerge'){removeSrc(src);t.it.tier++;if(t.type==='merge')popUid=t.it.uid;toast(L('Merged! {0} tier {1}',ITEMS[t.it.t].name,t.it.tier))}
+  else if(t.type==='place'){
+    if(d.kind==='bag'){d.ref.x=t.x;d.ref.y=t.y;d.ref.rot=d.rot}
+    else{removeSrc(src);run.bag.items.push({...strip(d.ref),rot:d.rot,x:t.x,y:t.y})}
+  }
+  saveRun();renderGame();
+  if(d.kind==='loot'&&!run.loot.length)setTimeout(openNodeModal,150);
+}
+document.addEventListener('pointerup',e=>endDrag(e,false));
+document.addEventListener('pointercancel',e=>endDrag(e,true));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&drag&&drag.started)rotateDrag()});
+window.addEventListener('resize',()=>{if(phase==='prep')renderGame()});
+
+/* =================== BATTLE =================== */
+const mkSt=()=>({poison:0,burn:0,bleed:0,blind:0,hinder:0,regen:0});
+let B=null,last=0;
+function startBattle(){
+  if(run.loot.length){openDrop();return}
+  if(!run.bag.items.length){toast(L('Your bag is empty!'));return}
+  closeSheet();phase='battle';renderGame();
+  const e=effEnemy(),mh=maxHp();
+  B={t:0,e,H:{hp:Math.min(run.hp,mh),max:mh,armor:0,st:mkSt(),imm:{}},E:{hp:e.hp,max:e.hp,st:mkSt(),armor:0},et:0,acts:[],cacts:[],dot:{h:0,e:0},heal:{h:0,e:0},dotT:0,potT:0};
+  for(const [k,v] of Object.entries(heroStartStatus()))addSt(B.H,k,v);
+  run.nextFight={};
+  B.H.armor+=mh*(run.mods.start_armor_pct+glob('start_armor_pct'));
+  for(const it of run.bag.items){
+    const s=stats(it,true);
+    if(s.armor)B.H.armor+=s.armor;
+    if(s.cd)B.acts.push({it,s,timer:0,el:$(`[data-uid="${it.uid}"] .ic.icon`)});
+  }
+  B.potion=run.bag.items.find(i=>ITEMS[i.t].heal_pct&&ITEMS[i.t].charges);
+  B.cures=run.bag.items.filter(i=>ITEMS[i.t].cures);checkCures();
+  if(e.crawler)for(const it of e.items){const s=crawlerStats(e,it);if(s.armor)B.E.armor+=s.armor;if(s.cd)B.cacts.push({it,s,timer:Math.random()*s.cd*.3})}
+  updateBars();last=performance.now();requestAnimationFrame(tick);
+}
+function floatTxt(side,txt,color){
+  const f=document.createElement('div');f.className='float';f.textContent=txt;f.style.color=color;f.style.left=(20+Math.random()*45)+'%';
+  $(side==='e'?'#enemyF':'#heroF').appendChild(f);setTimeout(()=>f.remove(),800);
+}
+function bump(id){const el=$(id);el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),90)}
+function addSt(U,k,v){if(U.imm&&U.imm[k]>0)return;U.st[k]+=v;if(ST[k].max)U.st[k]=Math.min(ST[k].max,U.st[k])}
+function dotTick(U,dt,side){
+  const st=U.st,d=st.poison*ST.poison.damage_per_stack*dt+st.burn*ST.burn.damage_per_stack*dt,hl=st.regen*ST.regen.heal_per_stack*dt;
+  st.poison*=Math.max(0,1-ST.poison.decay*dt);st.burn*=Math.max(0,1-ST.burn.decay*dt);st.regen*=Math.max(0,1-ST.regen.decay*dt);
+  st.blind=Math.max(0,st.blind-dt);st.hinder=Math.max(0,st.hinder-dt);
+  if(U.imm)for(const k in U.imm)U.imm[k]=Math.max(0,U.imm[k]-dt);
+  for(const k of ['poison','burn','regen','bleed'])if(st[k]<.1)st[k]=0;
+  U.hp-=d;const real=Math.min(hl,U.max-U.hp);if(real>0)U.hp+=real;
+  B.dot[side]+=d;B.heal[side]+=Math.max(0,real);
+}
+function bleedOnAct(U,side){
+  if(U.st.bleed<=0)return;
+  const d=U.st.bleed*ST.bleed.damage_per_stack;U.hp-=d;U.st.bleed*=1-ST.bleed.decay;
+  floatTxt(side,'🩸-'+fmt(d),'#ff6b6b');
+}
+function heroAct(a){
+  const s=a.s,H=B.H,E=B.E,e=B.e;
+  if(a.el){a.el.classList.remove('fire');void a.el.offsetWidth;a.el.classList.add('fire')}
+  bleedOnAct(H,'h');
+  if(s.damage||s.poison||s.burn||s.bleed||s.blind||s.hinder){
+    if(H.st.blind>0&&Math.random()<ST.blind.miss_chance)floatTxt('e',L('miss'),'#aaa');
+    else{
+      if(s.damage){let d=Math.max(1,s.damage-e.armor);if(E.armor>0){const ab=Math.min(E.armor,d);E.armor-=ab;d-=ab}E.hp-=d;floatTxt('e','-'+fmt(d),'#fff');bump('#eIcon');playAnim('#heroIcon','attack',true);playAnim('#eIcon','hurt',true)}
+      for(const k of DEBUFFS)if(s[k]){addSt(E,k,s[k]);if(!s.damage)floatTxt('e',ST[k].icon,'#fff')}
+    }
+  }
+  if(s.armor){H.armor+=s.armor;floatTxt('h','+'+fmt(s.armor)+'🛡','#7fb4e6')}
+  if(s.heal){const h=Math.min(s.heal,H.max-H.hp);if(h>0){H.hp+=h;floatTxt('h','+'+fmt(h),'#6ccf8a')}}
+  if(s.regen){addSt(H,'regen',s.regen);floatTxt('h','💚','#6ccf8a')}
+  if(s.cleanse){let any=false;for(const k of DEBUFFS)if(H.st[k]>0){any=true;H.st[k]*=1-s.cleanse;if(H.st[k]<.1)H.st[k]=0}if(any)floatTxt('h','✨','#fff')}
+}
+function enemyAct(){
+  const e=B.e,H=B.H,E=B.E;
+  bleedOnAct(E,'e');if(E.hp<=0)return;
+  if(E.st.blind>0&&Math.random()<ST.blind.miss_chance){floatTxt('h',L('miss'),'#aaa');return}
+  const enr=B.t>S.enrage_after?1+(B.t-S.enrage_after)*S.enrage_per_second:1;
+  let d=e.dmg*enr;const ab=Math.min(H.armor,d);H.armor-=ab;d-=ab;H.hp-=d;playAnim('#eIcon','attack',true);if(d>0)playAnim('#heroIcon','hurt',true);
+  floatTxt('h',d>0?'-'+fmt(d):L('blocked'),d>0?'#e05a5a':'#7fb4e6');bump('#heroIcon');
+  for(const k of DEBUFFS)if(e[k])addSt(H,k,e[k]);
+}
+function crawlerAct(a){
+  const s=a.s,H=B.H,E=B.E;
+  bleedOnAct(E,"e");if(E.hp<=0)return;
+  if(s.damage||s.poison||s.burn||s.bleed||s.blind||s.hinder){
+    if(E.st.blind>0&&Math.random()<ST.blind.miss_chance)floatTxt("h",L("miss"),"#aaa");
+    else{
+      const enr=B.t>S.enrage_after?1+(B.t-S.enrage_after)*S.enrage_per_second:1;
+      if(s.damage){let d=s.damage*enr;const ab=Math.min(H.armor,d);H.armor-=ab;d-=ab;H.hp-=d;floatTxt("h",d>0?"-"+fmt(d):L("blocked"),d>0?"#e05a5a":"#7fb4e6");bump("#heroIcon");playAnim("#eIcon","attack",true);if(d>0)playAnim("#heroIcon","hurt",true)}
+      for(const k of DEBUFFS)if(s[k])addSt(H,k,s[k]*(k==="blind"||k==="hinder"?1:enr));
+    }
+  }
+  if(s.armor){E.armor+=s.armor}
+  if(s.heal){const h=Math.min(s.heal,E.max-E.hp);if(h>0){E.hp+=h;floatTxt("e","+"+fmt(h),"#6ccf8a")}}
+  if(s.regen)addSt(E,"regen",s.regen);
+  if(s.cleanse)for(const k of DEBUFFS)if(E.st[k]>0){E.st[k]*=1-s.cleanse;if(E.st[k]<.1)E.st[k]=0}
+}
+function checkPotion(dt){
+  const p=B.potion,H=B.H;B.potT-=dt;
+  if(!p||p.charges<=0||B.potT>0||H.hp<=0)return;
+  const d=ITEMS[p.t];
+  if(H.hp<H.max*d.auto_below){const h=Math.min(H.max-H.hp,H.max*d.heal_pct);H.hp+=h;p.charges--;B.potT=1;floatTxt('h','⚗️+'+fmt(h),'#6ccf8a');
+    const c=$(`[data-uid="${p.uid}"] .chg`);if(c)c.textContent=p.charges}
+}
+function checkCures(){
+  if(!B||!B.cures)return;const H=B.H;
+  for(const p of B.cures){
+    const k=ITEMS[p.t].cures;
+    if(p.charges>0&&H.st[k]>0&&!(H.imm[k]>0)){
+      H.st[k]=0;H.imm[k]=immuneSecs(p);p.charges--;floatTxt('h',`${ST[k].icon}✖ ${L('immune')}`,'#6ccf8a');
+      const c=$(`[data-uid="${p.uid}"] .chg`);if(c)c.textContent=p.charges;
+    }
+  }
+}
+function step(dt){
+  B.t+=dt;const H=B.H,E=B.E,e=B.e;
+  dotTick(H,dt,'h');dotTick(E,dt,'e');
+  if(e.regen_pct&&E.hp>0)E.hp=Math.min(E.max,E.hp+e.regen_pct*E.max*dt);
+  B.dotT+=dt;
+  if(B.dotT>.6){B.dotT=0;
+    if(B.dot.e>=.5)floatTxt('e','-'+fmt(B.dot.e),'#ff9a4c');if(B.dot.h>=.5)floatTxt('h','-'+fmt(B.dot.h),'#ff9a4c');
+    if(B.heal.h>=.5)floatTxt('h','+'+fmt(B.heal.h),'#6ccf8a');B.dot={h:0,e:0};B.heal={h:0,e:0}}
+  checkPotion(dt);checkCures();
+  if(E.hp<=0)return endBattle(true);if(H.hp<=0)return endBattle(false);
+  const hr=H.st.hinder>0?1-ST.hinder.slow:1;
+  for(const a of B.acts){a.timer+=dt*hr;if(a.timer>=a.s.cd){a.timer-=a.s.cd;heroAct(a);checkPotion(0);if(E.hp<=0)return endBattle(true);if(H.hp<=0)return endBattle(false)}}
+  const er=E.st.hinder>0?1-ST.hinder.slow:1;
+  if(e.crawler){for(const a of B.cacts){a.timer+=dt*er;if(a.timer>=a.s.cd){a.timer-=a.s.cd;crawlerAct(a);checkPotion(0);checkCures();if(E.hp<=0)return endBattle(true);if(H.hp<=0)return endBattle(false)}}}
+  else{B.et+=dt*er;
+  if(B.et>=e.cd){B.et-=e.cd;enemyAct();checkPotion(0);checkCures();if(E.hp<=0)return endBattle(true);if(H.hp<=0)return endBattle(false)}}
+}
+function stChips(U){return ALL_ST.filter(k=>U.st[k]>0).map(k=>`<span class="chip st">${ST[k].icon}${k==='blind'||k==='hinder'?fmt(U.st[k])+'s':Math.ceil(U.st[k])}</span>`).join('')+(U.imm?Object.entries(U.imm).filter(([k,v])=>v>0).map(([k,v])=>`<span class="chip st" style="color:var(--good)">🛡${ST[k].icon}${fmt(v)}s</span>`).join(''):'')}
+function updateBars(){
+  const H=B.H,E=B.E;
+  $('#eHp').style.width=Math.max(0,E.hp/E.max*100)+'%';$('#eHpT').textContent=Math.max(0,Math.ceil(E.hp))+' / '+E.max;
+  $('#hHp').style.width=Math.max(0,H.hp/H.max*100)+'%';$('#hHpT').textContent=Math.max(0,Math.ceil(H.hp))+' / '+Math.round(H.max);
+  $('#gHp').textContent=Math.max(0,Math.ceil(H.hp))+'/'+Math.round(H.max);
+  $('#hArmor').style.width=Math.min(100,H.armor/H.max*100)+'%';
+  const hs=stChips(H),es=stChips(E)+(E.armor>=1?`<span class="chip st" style="color:var(--armor)">🛡${Math.round(E.armor)}</span>`:"");
+  if(hs!==B.hs){$('#hSt').innerHTML=hs;B.hs=hs}
+  if(es!==B.es){$('#eSt').innerHTML=es;B.es=es}
+  for(const a of B.acts)if(a.el)a.el.querySelector('.cdf').style.width=Math.min(100,a.timer/a.s.cd*100)+'%';
+  $('#bTime').textContent=fmt(B.t)+'s'+(B.t>S.enrage_after?' · '+L('😡 Enraged'):'');
+}
+function tick(now){
+  if(phase!=='battle'||!B)return;
+  let dt=Math.min(.1,(now-last)/1000)*meta.speed;last=now;
+  while(dt>0&&phase==='battle'){const s=Math.min(dt,.05);step(s);dt-=s}
+  if(phase==='battle'){updateBars();requestAnimationFrame(tick)}
+}
+function endBattle(win){
+  phase='result';updateBars();playAnim(win?'#eIcon':'#heroIcon','death',true,true);
+  const n=node(),e=B.e;
+  if(run.dread){run.dread.fights--;if(run.dread.fights<=0)run.dread=null}
+  if(win&&e.final){
+    const fe=diffEmb(S.final_embers+S.embers_per_boss),em=fe+run.embers,dl=diffLv();meta.embers+=fe;meta.best=Math.max(meta.best,run.floor);meta.wins=(meta.wins||0)+1;
+    let unl="";if(dl>=(meta.diffUnlocked||0)&&dl<S.difficulty_levels){meta.diffUnlocked=dl+1;meta.diff=dl+1;unl='<br>'+L('☠️ <b>Difficulty Tier {0} unlocked!</b> (pick it on the home screen)',dl+1)}saveMeta();
+    const lives=run.lives;run=null;store.del("pd4_run");
+    setTimeout(()=>modal(`<h2>${L('🏆 Dungeon Conquered!')}</h2><p class="c">${L('You defeated <b>{0}</b> on floor {1}.',esc(e.name.replace(" (Final Boss)","")),S.final_floor)}<br>${L('Lives left: {0} ❤️',lives)}<br>${L('Difficulty: Tier {0}',dl)}<br>${L('Embers earned this run: <b>{0}</b> 🔥',em)}${unl}<br><small>${L('Deeper floors are coming in a later update.')}</small></p>`,[{t:L("Upgrades"),cls:"primary",f:openUpgrades},{t:L("Home"),f:goHome}]),600);
+    return;
+  }
+  if(win){
+    run.hp=Math.max(1,B.H.hp);
+    computeAdj();
+    const pouch=run.bag.items.reduce((a,it)=>a+(stats(it,true).gold||0),0);
+    const base=S.win_gold_base+S.win_gold_per_room*run.room+(e.boss?S.boss_gold:0);
+    const g=Math.round(base*(1+run.mods.gold_pct+glob('gold_pct')))+pouch;
+    const em=diffEmb(e.boss?S.embers_per_boss:S.embers_per_win);run.noMerch=(run.noMerch||0)+1;
+    run.gold+=g;run.embers+=em;meta.embers+=em;meta.best=Math.max(meta.best,run.floor);saveMeta();
+    const mh=maxHp(),healed=Math.max(0,Math.min(mh-run.hp,mh*S.heal_after_fight));run.hp+=healed;
+    const grow=(e.boss&&run.bossKills===0)?growBag():'';if(e.boss)run.bossKills=(run.bossKills||0)+1;
+    const luck=run.path?run.path.luck:0;let drops=Math.random()<S.double_drop_chance?2:1,snatch="";
+    if(e.crawler){
+      const bag=[...e.items];drops=Math.min(bag.length,S.crawler_drops);
+      for(let k=0;k<drops;k++){const it=bag.splice(Math.floor(Math.random()*bag.length),1)[0];run.loot.push(newItem(it.t,it.tier))}
+      const b=run.bag;if(e.bag.w*e.bag.h>b.w*b.h&&Math.random()<S.crawler_bag_snatch){b.w=Math.max(b.w,e.bag.w);b.h=Math.max(b.h,e.bag.h);snatch=L('You take its bag! Yours is now {0}×{1}',b.w,b.h)}
+    }else for(let k=0;k<drops;k++)run.loot.push(rollItem(luck));
+    let pot='';if(e.boss){const c=addCharges(S.boss_potion_charges);if(c)pot='<br>⚗️ '+L('+{0} potion charge',c)}
+    n.cleared=true;phase='prep';saveRun();
+    setTimeout(()=>modal(`<h2>${L('Victory!')} ${e.icon}</h2><p class="c">${L('+{0} gold',g)}${pouch?` (💰 +${pouch})`:''} · +${em} 🔥<br>${L('Healed {0} HP',Math.round(healed))}${pot}${grow?'<br>🎒 <b>'+grow+'</b>':''}${snatch?"<br>🎒 <b>"+snatch+"</b>":""}${e.crawler?'<br>🗡️ '+L(drops>1?'{0} items from its bag':'{0} item from its bag',drops):drops>1?"<br>🎁🎁 <b>"+L('Double loot!')+"</b>":""}</p>`,
+      [{t:L('🎁 See loot'),cls:'primary',f:()=>{renderGame();openDrop()}}]),400);
+  }else{
+    const loss=lifeLoss(run.floor);run.lives=Math.max(0,run.lives-loss);
+    if(run.lives<=0){
+      const fl=run.floor,em=run.embers;run=null;store.del('pd4_run');
+      setTimeout(()=>modal(`<h2>${L('Run over 💀')}</h2><p class="c">${L('You reached floor <b>{0}</b>.',fl)}<br>${L('Embers earned this run: <b>{0}</b> 🔥',em)}</p>`,[{t:L('Upgrades'),cls:'primary',f:openUpgrades},{t:L('Home'),f:goHome}]),400);
+    }else{
+      const f=run.fork;
+      run.floor=f.floor;run.room=f.room;run.lastType=f.lastType;run.recent=[...(f.recent||[])];run.hp=maxHp();
+      if(run.path)f.blocked.push(run.path.opt);
+      run.path=null;run.node=null;
+      if(f.blocked.length>=f.options.length)makeFork();
+      phase='prep';saveRun();
+      setTimeout(()=>modal(`<h2>${L('Defeated…')} ${e.icon}</h2><p class="c">${L('-{0} ❤️ ({1} left)',loss,run.lives)}<br>${L('You flee back to the fork of floor {0} and heal fully.',run.floor)}<br>${L('That path is now blocked.')}</p>`,[{t:L('Continue'),cls:'primary',f:renderGame}]),400);
+    }
+  }
+}
+
+/* =================== SCREENS =================== */
+function goHome(){
+  phase='home';closeSheet();applyLang();show('home');setFighter('#homeHero',randomChar(),false,'🎒',96);
+  $('#hBest').textContent=meta.best;$('#hEmbers').textContent=meta.embers;renderDiff();
+  $('#bContinue').style.display=run?'block':'none';
+  if(D.errors.length){const b=$('#errBox');b.style.display='block';b.innerHTML='<b>⚠ Problems in game-data.js:</b><br>'+D.errors.slice(0,30).map(esc).join('<br>')}
+}
+const DIFF_NAMES=['Normal','Grim','Dire','Harrowing','Abyssal','Abyssal+'];
+/* language toggle (home screen): static text uses data-i keys, dynamic text uses L() */
+function applyLang(){
+  document.documentElement.lang=isTH()?'th':'en';document.body.classList.toggle('th',isTH());
+  document.querySelectorAll('[data-i]').forEach(el=>{if(el._en==null)el._en=el.innerHTML;
+    const th=window.LANG_TH&&LANG_TH._static&&LANG_TH._static[el.dataset.i];el.innerHTML=isTH()&&th?th:el._en});
+  $('#bLang').textContent=isTH()?'🌐 English':'🌐 ภาษาไทย';
+  $('#bSpeed').textContent='⏩ '+meta.speed+'x';
+}
+$('#bLang').onclick=()=>{meta.lang=isTH()?'en':'th';saveMeta();goHome()};
+function renderDiff(){
+  const un=Math.min(meta.diffUnlocked||0,S.difficulty_levels),d=Math.min(meta.diff||0,un);meta.diff=d;
+  const m=Math.pow(1+S.difficulty_monster_step,d),r=Math.pow(1+S.difficulty_rarity_step,d);
+  $('#dName').textContent=`☠️ ${L('Tier {0}',d)} · ${L(DIFF_NAMES[Math.min(d,DIFF_NAMES.length-1)])}`;
+  $('#dInfo').innerHTML=(d?L('Monsters +{0} · rare loot +{1} · embers +{2}',pct(m-1),pct(r-1),pct(S.difficulty_embers_step*d)):L('The normal dungeon'))+
+    (un<S.difficulty_levels?'<br>'+L('Beat floor {0} on Tier {1} to unlock Tier {2}',S.final_floor,un,un+1):'');
+  $('#dPrev').disabled=d<=0;$('#dNext').disabled=d>=un;
+}
+$('#dPrev').onclick=()=>{meta.diff=Math.max(0,(meta.diff||0)-1);saveMeta();renderDiff()};
+$('#dNext').onclick=()=>{meta.diff=Math.min(meta.diffUnlocked||0,(meta.diff||0)+1);saveMeta();renderDiff()};
+const UPG_TEXT={bag_max_height:a=>L('+{0} max bag rows',a),max_hp:a=>L('+{0} starting max HP',a),start_gold:a=>L('+{0} starting gold',a),bag_size:a=>L('+{0} bag width & height',a),drop_luck:a=>L('+{0} better loot chance',pct(a)),lives:a=>L('+{0} lives',a),stash_cells:a=>L('+{0} inventory cells',a)};
+function openUpgrades(){
+  phase='home';show('upgrades');$('#uEmbers').textContent=meta.embers;
+  $('#upgList').innerHTML=D.UPG.map(u=>{const l=Math.min(ulvl(u.id),u.cost.length),mx=l>=u.cost.length,c=mx?0:u.cost[l];
+    return `<div class="upg"><div class="ic2">${u.icon}</div><div class="tx"><b>${esc(u.name)} ${l}/${u.cost.length}</b><small>${L('{0} per level (now {1})',UPG_TEXT[u.effect](u.amount),UPG_TEXT[u.effect](u.amount*l))}</small></div>
+    <button class="btn ${mx?'':'primary'}" data-u="${u.id}" ${mx||meta.embers<c?'disabled':''}>${mx?L('MAX'):'🔥'+c}</button></div>`}).join('')
+    +`<p class="howto" style="text-align:center">${L('Upgrades apply to your next new run.')}</p>`;
+  $('#upgList').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{
+    const u=D.UPG.find(x=>x.id===b.dataset.u),l=ulvl(u.id),c=u.cost[l];
+    if(c===undefined||meta.embers<c)return;meta.embers-=c;meta.up[u.id]=l+1;saveMeta();openUpgrades();
+  });
+}
+function openGame(){
+  show('game');phase='prep';
+  setTimeout(()=>{renderGame();if(run.loot.length)openDrop();else openNodeModal()},30);
+}
+
+$('#bNew').onclick=()=>{
+  if(!Object.keys(ITEMS).length||!D.PATHS.length){toast(L('Fix game-data.js first'));return}
+  const go=()=>{newRun();openGame()};
+  if(run)modal(`<h2>${L('Start over?')}</h2><p class="c">${L('Your current run will be lost.')}</p>`,[{t:L('New run'),cls:'danger',f:go},{t:L('Cancel'),f:()=>{}}]);else go();
+};
+$('#bContinue').onclick=openGame;
+$('#bUpg').onclick=openUpgrades;
+$('#bUpgBack').onclick=goHome;
+$('#bHow').onclick=()=>show('how');
+$('#bHowBack').onclick=goHome;
+$('#bCredits').onclick=()=>show('credits');
+$('#bCreditsBack').onclick=goHome;
+$('#bMain').onclick=()=>{
+  if(run.loot.length){openDrop();return}
+  const n=node();if(!n)return;
+  if(n.type==='enemy'&&!n.cleared)startBattle();
+  else if(MODAL_NODES.includes(n.type)&&!n.done)openNodeModal();
+  else advance();
+};
+$('#bSpeed').onclick=()=>{meta.speed=meta.speed>=4?1:meta.speed*2;saveMeta();$('#bSpeed').textContent='⏩ '+meta.speed+'x'};
+$('#bSpeed').textContent='⏩ '+meta.speed+'x';
+$('#bMenu').onclick=()=>modal(`<h2>${L('Menu')}</h2><p class="c">${L('Difficulty: ☠️ Tier {0}',diffLv())}<br>${L('Your run is saved automatically.')}</p>`,[{t:L('Resume'),cls:'primary',f:()=>{}},{t:L('Home'),f:goHome}]);
+validateRun();
+goHome();
+loadSprites().then(()=>{if(phase==='home')goHome();else if(phase==='prep')renderGame()});
+</script>
+</body>
+</html>
