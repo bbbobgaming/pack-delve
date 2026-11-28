@@ -46,8 +46,9 @@ boss_dmg_mult      = 1.3
 win_gold_base      = 5
 win_gold_per_room  = 1
 boss_gold          = 10
-embers_per_win     = 1
-embers_per_boss    = 5
+embers_per_win     = 0          # normal monsters
+embers_per_crawler = 2          # rival crawlers
+embers_boss_per_floor = 2       # boss embers = this x floor (floor 5 = 10, floor 8 = 16)
 sell_fraction      = 0.5        # sell price = cost x 2^(tier-1) x this
 
 # loot / merchant tier odds (tier 1..5). Weights on floor 1, then each tier's
@@ -97,7 +98,7 @@ difficulty_embers_step = 0.20   # +20% embers per tier
 
 # --- end of the dungeon (for now) ---
 final_floor       = 10          # last room of this floor = final boss (a crawler). Win = run complete
-final_embers      = 25          # bonus embers for clearing the dungeon
+final_embers      = 30          # embers for beating the final boss
 
 # --- crawlers (rival adventurers with their own bag) ---
 # share of enemy rooms that are crawlers instead of monsters
@@ -118,7 +119,7 @@ final_boss_items_mult = 1.5
 #  STATUS EFFECTS
 #====================================================================
 [status.poison]
-icon             = ☠️
+icon             = 🧪
 damage_per_stack = 0.5     # damage per second per stack, ignores armor
 decay            = 0.05    # fraction of stacks lost per second
 
@@ -176,9 +177,9 @@ decay            = 0.10
 #   sprite        picture file (pixel art). Without it the icon emoji is used.
 #   sprite_angle  rotate the picture first (degrees). Diagonal art -> -45
 #                 makes it point straight up so it fits long shapes.
-#   sprite_fit    cover   = fill the item shape, crop the overflow (default)
+#   sprite_fit    contain = fit inside the shape with a margin (default)
 #                 stretch = squash/stretch to the item shape exactly
-#                 contain = fit inside the shape without cropping
+#                 cover   = fill the item shape, crop the overflow
 #====================================================================
 
 [item.potion]
@@ -876,12 +877,45 @@ blind = 1
 floors = 14+
 boss = yes
 
+# --- Misfortune monsters (floors = 0 and weight = 0: they only come from events) ---
+[monster.thief]
+name = Sneak Thief
+icon = 🦝
+sprite = enemies/goblin
+hp = 14
+damage = 1.5
+cooldown = 0.6
+floors = 0
+weight = 0
+
+[monster.mimic]
+name = Mimic
+icon = 📦
+sprite = pix:mimic
+hp = 34
+damage = 4
+cooldown = 1.6
+bleed = 1
+floors = 0
+weight = 0
+
+[monster.troll]
+name = Bridge Troll
+icon = 👹
+sprite = enemies/ogre
+hp = 42
+damage = 4.5
+cooldown = 1.8
+regen_pct = 0.01
+floors = 0
+weight = 0
+
 
 #====================================================================
 #  PATHS (offered at each fork)
 #  Encounter weights (every path can roll every type; the main ones are big):
 #    enemy / merchant / blessing / curse / sacred / cursed
-#    (sacred = Sacred Shrine, cursed = Curse Altar, curse = Trap Room)
+#    (sacred = Sacred Shrine, cursed = Curse Altar, curse = Misfortune room)
 #    campfire = 0: campfires are no longer random, see end_campfire.
 #  Enemy rooms turn into crawlers by floor (see crawler_* settings).
 #  end_campfire = yes  adds a fixed campfire AFTER the path's rooms
@@ -952,6 +986,15 @@ next      = curse:-5
 #    max_hp_temp      lose amount x max HP for "rooms" rooms (comes back after)
 #    next_fight_status  start the next fight with "status" (amount)
 #    enemy_buff       next "fights" enemies are +amount stronger
+#    damage_current   lose amount x CURRENT HP (can't kill you)
+#
+#  [curse.*] = MISHAP room events. The room rolls ONE of them (by weight).
+#  Extra fields: text = the story line ({0} = stolen item for steal_item)
+#    steal_item  a thief takes a random item: chase it ("monster") or let it go
+#    mimic       open the chest: "chance" of loot, else fight "monster"
+#                (win = "rewards" items); or walk away
+#    toll        pay amount (+ per_floor x floor) gold, or fight "monster"
+#    hp_mult     makes the event's monster stronger (1.2 = +20%)
 #====================================================================
 
 [blessing.spring]
@@ -993,39 +1036,47 @@ effect = remove_curses
 amount = 1
 weight = 5
 
-[curse.tangled]
-name   = Tangled
-icon   = 🐌
-effect = next_fight_status
-status = hinder
-amount = 3
-
-[curse.spikes]
-name   = Hidden Spikes
-icon   = 📌
+[curse.spike_pit]
+name   = Spike Pit
+icon   = 🕳️
 effect = max_hp_temp
 amount = 0.20
 rooms  = 5
 
-[curse.pickpocket]
-name      = Pickpocket
-icon      = 🦝
-effect    = gold_loss
-amount    = 5
-per_floor = 3
-
-[curse.sealed]
-name   = Sealed
-icon   = 🔒
-effect = seal_item
-rooms  = 5
-
-[curse.dread]
-name   = Dread
-icon   = 😱
-effect = enemy_buff
+[curse.spike_trap]
+name   = Spike Trap
+icon   = 📌
+effect = damage_current
 amount = 0.20
-fights = 1
+
+[curse.pickpocket]
+name    = Pickpocket
+icon    = 🦝
+effect  = steal_item
+monster = thief
+
+[curse.mimic]
+name    = Lonely Chest
+icon    = 📦
+effect  = mimic
+monster = mimic
+chance  = 0.5
+rewards = 2
+
+[curse.fog]
+name   = Cursed Fog
+icon   = 🌫️
+effect = next_fight_status
+status = blind
+amount = 3
+
+[curse.toll]
+name      = Toll Troll
+icon      = 💸
+effect    = toll
+amount    = 8
+per_floor = 3
+monster   = troll
 
 [sacred.forge]
 name   = Blessed Forge

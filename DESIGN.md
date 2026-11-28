@@ -144,3 +144,16 @@ Cleanse item removes debuffs.
   (https://pack-delve.app) so saves never move. Files come from the downloaded update folder first, then the copy
   built into the APK. On launch it checks version.json, downloads only changed files, then offers "Restart".
 - Build: `android\gradlew.bat assembleDebug` (JAVA_HOME = Android Studio's jbr). APK copied to `PackDelve.apk` (not in git).
+
+## Round 10
+- **No victory popup.** After a win the loot popup opens right away. Gold pops on the counter, healing floats over HP, and bag growth, potion charge and embers show as one short note.
+- **Embers:** monsters 0, crawlers 2 (`embers_per_crawler`), bosses 2 × floor (`embers_boss_per_floor`), final boss 30 (`final_embers`). A full 10-floor run gives about 90.
+- **Coin effect:** any gold gain plays an original two-note chime made with WebAudio, shows a spinning coin with "+N", and the counter counts up. Toggle it with 🔊 Sound in the ☰ menu (`meta.sound`).
+- **Item art** now uses `contain` by default (fits inside its shape with a margin). Use `sprite_fit = cover` for the old look.
+- **The Misfortune room replaces the Trap Room.** It rolls ONE `[curse.*]` event: Spike Pit, Spike Trap (−20% current HP), Pickpocket (chase the thief or let the item go), Lonely Chest (50% loot, 50% Mimic fight for 2 items), Cursed Fog (blind) or Toll Troll (pay or fight). The event monsters (`thief`, `mimic`, `troll`) have floors = 0 and weight = 0, so they only appear from events.
+- **First merchant gift:** choose +1 column, +1 row or Later right in the popup.
+- **Items keep their rotation** in the Inventory, shop and loot. Moving an item to the bag tries its own rotation first.
+- **The Mishap room is renamed Misfortune** (Thai: เคราะห์ร้าย).
+- **Path guide in two colours:** red = Monster, Misfortune, Curse Altar; green = everything else. The real odds per room type are unchanged. The path popup lists "Danger: …" and "Safe: …".
+- **First-path hint:** on floor 1 of a new run, a bouncing yellow pixel arrow points at the path cards, the cards and the bottom button glow, and all of it goes away once you pick a path (`run.pathHint`).
+- **UI pixel icons:** 47 original 16×16 icons are drawn in code (`PIX_DEF` / `PI(id,size)`, with an automatic outline and darker bottom/right edges). A MutationObserver swaps any UI emoji for its icon (`EMO_ICON`) or drops it when it has none. Item art is untouched (items draw into canvases; text fallbacks sit in `.noicon`). Blessing, Misfortune, Shrine and Upgrade icons come from their effect (`EFFECT_PIX`). Poison uses 🧪 and the Curse Altar uses 🛐 in text, so they get their own icons. The Mimic uses `sprite = pix:mimic`.
