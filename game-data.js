@@ -21,7 +21,7 @@ stash_cells       = 60          # stash limit, counted in item cells
 lives             = 10
 life_loss         = 1:1, 3:2, 6:3    # floor:lives lost per defeat (from that floor on)
 hero_hp           = 40
-heal_after_fight  = 0.30        # heal this fraction of max HP after a win
+heal_after_fight  = 0           # heal this fraction of max HP after a win (0 = none; potions do the healing)
 start_gold        = 0
 start_items       = potion
 start_weapons     = dagger, venom_dagger, serrated_blade, ember_wand, spear   # you start with ONE random tier-1 weapon from this list
