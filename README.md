@@ -8,3 +8,7 @@ A backpack auto-battler / dungeon crawler for phones (portrait, touch). Original
 - Every push to `main` republishes the game; the Android app downloads changed files automatically.
 
 Run locally: `powershell -File serve.ps1 -Port 8765`, then open http://localhost:8765
+
+## Android app
+`android/` is a small WebView app with the game built in. On launch it checks GitHub Pages and downloads changed
+game files automatically. Build: `cd android && gradlew.bat assembleDebug` (needs Android Studio's JDK and SDK).

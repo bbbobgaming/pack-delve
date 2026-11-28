@@ -1,0 +1,43 @@
+import java.security.MessageDigest
+
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.bbbobgaming.packdelve'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.bbbobgaming.packdelve'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '0.9'
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets { main { assets.srcDirs += layout.buildDirectory.dir('gameAssets').get().asFile } }
+}
+
+// Copy the game (from the project root, one folder up) into the app, plus a version.json
+// with the same file fingerprints the GitHub workflow writes, so the app only downloads changed files.
+def gameRoot = rootProject.file('..')
+def gameOut = layout.buildDirectory.dir('gameAssets/game').get().asFile
+tasks.register('syncGame', Sync) {
+    from(gameRoot) { include 'index.html', 'game-data.js', 'lang-th.js', 'assets/**' }
+    into gameOut
+    doLast {
+        def files = [:]
+        gameOut.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+            def rel = gameOut.toPath().relativize(f.toPath()).toString().replace(File.separatorChar, (char) '/')
+            if (rel == 'version.json') return
+            def sha = MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString().substring(0, 16)
+            files[rel] = [sha: sha, size: f.length()]
+        }
+        new File(gameOut, 'version.json').text = groovy.json.JsonOutput.toJson([version: 'bundled', time: 0, files: files])
+    }
+}
+preBuild.dependsOn 'syncGame'

@@ -136,3 +136,11 @@ Cleanse item removes debuffs.
 - Bigger items a bit stronger per cell: War Axe 36 dmg, Greatsword 40 dmg, Monk's Robe regen 3 / +12 HP,
   Magician's Robe cleanse 0.5 / +12 HP; Heart Charm (1 cell) +8 HP.
 - Old saves don't need to stay compatible until version 1.0.
+
+## GitHub + Android app (2026-11-28)
+- Repo: https://github.com/bbbobgaming/pack-delve (public). Every push to main republishes the game to
+  https://bbbobgaming.github.io/pack-delve/ with `version.json` (sha256 fingerprint of each game file).
+- Android app (`android/`): plain Java WebView shell, no libraries. Serves the game from a fixed origin
+  (https://pack-delve.app) so saves never move. Files come from the downloaded update folder first, then the copy
+  built into the APK. On launch it checks version.json, downloads only changed files, then offers "Restart".
+- Build: `android\gradlew.bat assembleDebug` (JAVA_HOME = Android Studio's jbr). APK copied to `PackDelve.apk` (not in git).
