@@ -43,9 +43,9 @@ boss_every         = 3          # then a boss every N floors (5, 8, 11...)
 boss_hp_mult       = 2.6
 boss_dmg_mult      = 1.3
 
-win_gold_base      = 5
-win_gold_per_room  = 1
-boss_gold          = 10
+win_gold_base      = 10
+win_gold_per_room  = 2
+boss_gold          = 20
 embers_per_win     = 0          # normal monsters
 embers_per_crawler = 2          # rival crawlers
 embers_boss_per_floor = 2       # boss embers = this x floor (floor 5 = 10, floor 8 = 16)
@@ -83,10 +83,10 @@ merchant_items_max = 15
 campfire_heal     = 0.50        # fraction of max HP
 merchant_price_mult = 1.0       # buy price = cost x tier_price x this
 tier_price          = 1, 2.2, 4.7, 10.3, 24   # buy price multiplier per tier (sell price stays cost x 2^(tier-1) x sell_fraction)
-reroll_cost_per_floor = 2       # merchant reroll price = this x floor (first reroll)
+reroll_cost_per_floor = 4       # merchant reroll price = this x floor (first reroll)
 reroll_cost_growth  = 1.5       # each further reroll at the same merchant costs x this
 merchant_pity_fights = 10       # after this many fights without a merchant, the next room is one
-potion_refill_cost  = 6         # gold per potion charge at a merchant
+potion_refill_cost  = 12        # gold per potion charge at a merchant
 boss_potion_charges = 1         # charges added to your potion after a boss
 walk_seconds      = 2           # walking animation between rooms (0 = off)
 
@@ -186,10 +186,10 @@ decay            = 0.10
 name       = Healing Potion
 icon       = ⚗️
 sprite   = assets/sprites/raventale/glass05red.png
-cost       = 6
-weight     = 0              # never drops; you start with one
-charges    = 2
-heal_pct   = 0.30
+cost       = 12
+weight     = 0              # never drops; you start with one, and every merchant sells one (random tier)
+charges    = 3              # tier 1; +1 charge per tier above 1
+heal_pct   = 0.40
 auto_below = 0.35
 shape      =
   X
@@ -199,7 +199,7 @@ shape      =
 name     = Antidote
 icon     = 🟢
 sprite   = assets/sprites/raventale/glass06green.png
-cost     = 5
+cost     = 10
 weight   = 5
 charges  = 2
 cures    = poison
@@ -212,7 +212,7 @@ shape    =
 name     = Fire Ward Tonic
 icon     = 🟠
 sprite   = assets/sprites/raventale/glass01orange.png
-cost     = 5
+cost     = 10
 weight   = 4
 charges  = 2
 cures    = burn
@@ -225,7 +225,7 @@ shape    =
 name     = Clotting Draught
 icon     = 🟡
 sprite   = assets/sprites/raventale/glass03yellow.png
-cost     = 5
+cost     = 10
 weight   = 4
 charges  = 2
 cures    = bleed
@@ -238,7 +238,7 @@ shape    =
 name     = Clear-Eye Drops
 icon     = 🔵
 sprite   = assets/sprites/raventale/glass02blue.png
-cost     = 5
+cost     = 10
 weight   = 4
 charges  = 2
 cures    = blind
@@ -251,7 +251,7 @@ shape    =
 name     = Swift Tonic
 icon     = 🟣
 sprite   = assets/sprites/raventale/glass04purple.png
-cost     = 5
+cost     = 10
 weight   = 4
 charges  = 2
 cures    = hinder
@@ -279,7 +279,7 @@ name        = Crown of Thorns
 icon        = 🌹
 sprite   = assets/sprites/raventale/gem05red.png
 relic       = yes
-cost        = 20
+cost        = 40
 weight      = 0
 all_damage  = 0.40
 self_bleed  = 4
@@ -292,7 +292,7 @@ name        = Demon Heart
 icon        = 🫀
 sprite   = assets/sprites/raventale/gem04purple.png
 relic       = yes
-cost        = 20
+cost        = 40
 weight      = 0
 max_hp      = 40
 enemy_power = 0.10
@@ -304,7 +304,7 @@ shape       =
 name        = Clockwork Core
 icon        = ⚙️
 relic       = yes
-cost        = 20
+cost        = 40
 weight      = 0
 all_speed   = 0.25
 max_hp_pct  = -0.10
@@ -316,7 +316,7 @@ name        = Midas Idol
 icon        = 🏺
 sprite   = assets/sprites/raventale/gem03yellow.png
 relic       = yes
-cost        = 20
+cost        = 40
 weight      = 0
 gold_pct    = 1.00
 self_blind  = 2
@@ -328,7 +328,7 @@ shape       =
 name        = Warlord's Banner
 icon        = 🚩
 relic       = yes
-cost        = 20
+cost        = 40
 weight      = 0
 start_armor_pct = 0.25
 self_hinder = 3
@@ -342,10 +342,10 @@ name     = Dagger
 icon     = 🗡️
 sprite   = assets/sprites/lootstrike/dagger_2.png
 sprite_angle = -90
-cost     = 3
+cost     = 6
 weight   = 14
 cooldown = 1.4
-damage   = 4
+damage   = 4.6
 shape    =
   X
   X
@@ -356,7 +356,7 @@ name     = Venom Dagger
 icon     = 🦂
 sprite   = assets/sprites/lootstrike/dagger_16.png
 sprite_angle = -90
-cost     = 4
+cost     = 8
 weight   = 9
 cooldown = 1.5
 damage   = 2
@@ -371,7 +371,7 @@ name     = Serrated Blade
 icon     = 🔪
 sprite   = assets/sprites/lootstrike/sword_20.png
 sprite_angle = -90
-cost     = 5
+cost     = 10
 weight   = 9
 cooldown = 1.8
 damage   = 4
@@ -383,17 +383,17 @@ shape    =
   X
 
 [item.war_axe]
-name     = War Axe
+name     = Halberd
 icon     = 🪓
 sprite   = assets/sprites/lootstrike/spear_13.png
 sprite_angle = -90
-cost     = 9
+cost     = 18
 weight   = 9
 cooldown = 4.5
-damage   = 36
+damage   = 41.4
 shape    =
-  XXX
   .X.
+  XXX
   .X.
   .X.
 
@@ -403,10 +403,10 @@ icon     = ⚔️
 sprite   = assets/sprites/lootstrike/greatsword_2.png
 sprite_angle = -90
 sprite_fit = stretch
-cost     = 12
+cost     = 24
 weight   = 5
 cooldown = 3.6
-damage   = 40
+damage   = 46
 shape    =
   XX
   XX
@@ -418,7 +418,7 @@ name     = Ember Wand
 icon     = 🪄
 sprite   = assets/sprites/lootstrike/wand_22.png
 sprite_angle = -90
-cost     = 5
+cost     = 10
 weight   = 9
 cooldown = 2.6
 damage   = 2
@@ -431,7 +431,7 @@ shape    =
 [item.buckler]
 name     = Buckler
 icon     = 🛡️
-cost     = 4
+cost     = 8
 weight   = 11
 cooldown = 3.5
 armor    = 6
@@ -443,7 +443,7 @@ shape    =
 name     = Herb Bundle
 icon     = 🌿
 sprite   = assets/sprites/raventale/berry04red.png
-cost     = 4
+cost     = 8
 weight   = 10
 cooldown = 4
 regen    = 1.5
@@ -454,7 +454,7 @@ shape    =
 name     = Heart Charm
 icon     = 💗
 sprite   = assets/sprites/raventale/magic06necklace.png
-cost     = 4
+cost     = 8
 weight   = 9
 max_hp   = 8
 shape    =
@@ -463,40 +463,29 @@ shape    =
 [item.whetstone]
 name     = Whetstone
 icon     = 🪨
-cost     = 5
+cost     = 10
 weight   = 8
-sharpen  = 0.25
+sharpen  = 0.075
 shape    =
   XX
 
 [item.coin_pouch]
 name     = Coin Pouch
 icon     = 💰
-cost     = 5
+cost     = 10
 weight   = 6
-gold     = 2
+gold     = 4
 shape    =
   X
 
 [item.smoke_bomb]
 name     = Smoke Bomb
 icon     = 💣
-cost     = 4
+cost     = 8
 weight   = 7
 cooldown = 5
 blind    = 2
 shape    =
-  X
-
-[item.holy_water]
-name     = Holy Water
-icon     = 💧
-cost     = 5
-weight   = 6
-cooldown = 6
-cleanse  = 0.4
-shape    =
-  X
   X
 
 #--------------------------------------------------------------------
@@ -509,10 +498,10 @@ icon     = 🏹
 sprite   = assets/sprites/lootstrike/bow_19.png
 sprite_angle = -90
 sprite_fit = contain
-cost     = 7
+cost     = 14
 weight   = 7
 cooldown = 2.0
-damage   = 9
+damage   = 10.4
 shape    =
   X.
   XX
@@ -523,7 +512,7 @@ name     = Spear
 icon     = 🔱
 sprite   = assets/sprites/lootstrike/spear_1.png
 sprite_angle = -90
-cost     = 6
+cost     = 12
 weight   = 8
 cooldown = 2.4
 damage   = 10
@@ -538,7 +527,7 @@ shape    =
 name     = Scroll of Mending
 icon     = 📜
 sprite   = assets/sprites/raventale/magic07scroll.png
-cost     = 5
+cost     = 10
 weight   = 7
 cooldown = 5
 heal     = 5
@@ -551,7 +540,7 @@ shape    =
 name     = Mana Orb
 icon     = 🔮
 sprite   = assets/sprites/raventale/magic03orb.png
-cost     = 6
+cost     = 12
 weight   = 6
 haste    = 0.10
 shape    =
@@ -561,7 +550,7 @@ shape    =
 name     = Plate Mail
 icon     = 🛡️
 sprite   = assets/sprites/raventale/armour05platemail.png
-cost     = 14
+cost     = 28
 weight   = 4
 cooldown = 4
 armor    = 18
@@ -575,7 +564,7 @@ shape    =
 name     = Magician's Robe
 icon     = 🧥
 sprite   = assets/sprites/raventale/armour01magiciansrobe.png
-cost     = 8
+cost     = 16
 weight   = 5
 cooldown = 5
 cleanse  = 0.5
@@ -589,7 +578,7 @@ shape    =
 name     = Monk's Robe
 icon     = 🥻
 sprite   = assets/sprites/raventale/armour05monksrobe.png
-cost     = 8
+cost     = 16
 weight   = 5
 cooldown = 4
 regen    = 3
@@ -1026,8 +1015,8 @@ amount = 1
 name      = Lost Purse
 icon      = 💰
 effect    = gold
-amount    = 10
-per_floor = 3
+amount    = 20
+per_floor = 6
 
 [blessing.purify]
 name   = Purification
@@ -1074,8 +1063,8 @@ amount = 3
 name      = Toll Troll
 icon      = 💸
 effect    = toll
-amount    = 8
-per_floor = 3
+amount    = 16
+per_floor = 6
 monster   = troll
 
 [sacred.forge]
@@ -1133,7 +1122,7 @@ cost   = 4, 8, 12, 16, 20, 24, 28, 32, 36, 40
 name   = Purse
 icon   = 🪙
 effect = start_gold
-amount = 5
+amount = 10
 cost   = 4, 8, 12, 16, 20
 
 [upgrade.bigger_bag]

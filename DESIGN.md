@@ -157,3 +157,18 @@ Cleanse item removes debuffs.
 - **Path guide in two colours:** red = Monster, Misfortune, Curse Altar; green = everything else. The real odds per room type are unchanged. The path popup lists "Danger: …" and "Safe: …".
 - **First-path hint:** on floor 1 of a new run, a bouncing yellow pixel arrow points at the path cards, the cards and the bottom button glow, and all of it goes away once you pick a path (`run.pathHint`).
 - **UI pixel icons:** 47 original 16×16 icons are drawn in code (`PIX_DEF` / `PI(id,size)`, with an automatic outline and darker bottom/right edges). A MutationObserver swaps any UI emoji for its icon (`EMO_ICON`) or drops it when it has none. Item art is untouched (items draw into canvases; text fallbacks sit in `.noicon`). Blessing, Misfortune, Shrine and Upgrade icons come from their effect (`EFFECT_PIX`). Poison uses 🧪 and the Curse Altar uses 🛐 in text, so they get their own icons. The Mimic uses `sprite = pix:mimic`.
+
+## Round 11
+- **War Axe renamed Halberd** (id stays `war_axe`). Damage-only weapons +15% damage: Dagger 4.6, Halberd 41.4, Greatsword 46, Golden Bow 10.4. Whetstone cut to 30%: sharpen 0.075 per tier.
+- **Gold ×2 everywhere** (win gold, item costs and so buy/sell prices, reroll, potion refill, bag price, Coin Pouch, Lost Purse, Toll Troll, the Purse upgrade, fallback gold rewards). The balance is the same, the numbers are bigger. Ember costs are unchanged.
+- **Drag drop zones:** dragging your own item turns the top panel into a big zone: gold with the sell price at a merchant, red with a bin elsewhere (it still asks first). Dragging a shop item turns the Inventory into a gold zone with the buy price; dropping in the bag also buys. The zones show no text, only the coin and price or the bin.
+
+## Round 12
+- **Halberd** shape is now a cross (6 cells): `.X. / XXX / .X. / .X.`.
+- **Holy Water removed** (and its how-to line). Old saves simply lose it. The `cleanse` field still works for future items.
+- **Healing Potion:** 3 charges at tier 1, +1 charge per tier above 1 (`maxCharges`), heals 40% max HP. Potions now have tiers and show tier pips. Every merchant's first slot sells a potion of a random tier (normal floor tier odds, `n.potSlot`; a reroll keeps it a potion; a frozen potion counts as that slot). The old "Buy potion" button is gone. In battle the first bag potion with charges drinks itself; boss charges and refills go to any potion that is missing charges.
+- **Post-fight heal unchanged (30%).** A 300-run bot sim (2026-11-28) showed: removing it drops a new player's win rate from ~50% to ~30%, almost all of the extra deaths on floors 4–10; floors 1–3 are easy either way. 15% heal ≈ 46%. Sim script lives outside the repo.
+- **Shop tap-to-buy places the item directly:** merge with a bag twin, else first free bag spot (any rotation), else the Inventory; the loot popup only appears if both are full.
+- **Auto-rotate while dragging:** if the item doesn't fit over the bag as it faces, the other rotations are tried around the held cell and it turns to the first one that fits cleanly; otherwise the push-aside behaviour applies.
+- **Fix:** grabbing items with sprite art (e.g. Buckler) could fail because the browser started its own image drag and cancelled ours. Images are no longer draggable (`-webkit-user-drag:none` + `dragstart` blocked).
+- `findSpot` builds the occupancy map once per search (same result, much faster).
