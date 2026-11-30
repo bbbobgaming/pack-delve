@@ -109,7 +109,14 @@ img{-webkit-user-drag:none;user-select:none}
 #trash{margin-left:auto;padding:3px 12px;border:2px dashed var(--line);border-radius:8px}
 #trash.over{border-color:var(--hp);color:var(--hp)}
 #trash.sell{border-color:var(--gold);color:var(--gold)}
-#stash{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;min-height:72px;padding:5px;background:var(--panel);border-radius:10px;border:2px solid transparent;scrollbar-width:thin}
+#stash{display:flex;gap:6px;overflow-x:auto;touch-action:none;min-height:72px;padding:5px;background:var(--panel);border-radius:10px;border:2px solid transparent;scrollbar-width:thin}
+#stash .stt{touch-action:none}
+#stashWrap{position:relative;min-height:0}
+.stArr{position:absolute;top:50%;transform:translateY(-50%);width:22px;height:40px;border-radius:7px;background:#000b;border:1px solid var(--line);color:var(--gold);font-size:12px;padding:0;display:none;z-index:4}
+.stArr.on{display:block}
+#stPrev{left:2px}#stNext{right:2px}
+body.land #stPrev,body.land #stNext{left:50%;right:auto;transform:translateX(-50%) rotate(90deg);width:22px;height:40px}
+body.land #stPrev{top:-6px}body.land #stNext{top:auto;bottom:-6px}
 #stash.over{border-color:var(--gold)}
 #stash .empty{color:var(--dim);font-size:12px;align-self:center;padding-left:6px}
 .stt{flex:0 0 58px;height:58px;border-radius:9px;background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border:2px solid var(--tc);font-size:24px;line-height:1;touch-action:pan-x}
@@ -200,6 +207,16 @@ h1{margin:0;font-size:32px;letter-spacing:1px}
 .bigbar{height:18px;border-radius:7px;margin:6px 0 5px}
 .bigbar i{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000a}
 .prows{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.hgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:10px}
+body.land .hgrid{grid-template-columns:repeat(4,1fr)}
+.hcard{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;text-align:center}
+.hcard:active{transform:scale(.97)}
+.hcard.last{border-color:var(--gold)}
+.hcard small{font-size:10px;line-height:1.25;display:block}
+.hw{color:var(--dim)}
+.hspr{background-repeat:no-repeat;image-rendering:pixelated;animation:hidle .8s infinite;flex:0 0 auto}
+@keyframes hidle{to{background-position:calc(var(--tw)*-1) 0}}
+.hrow small{display:block}
 .prow{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left}
 .prow:active{transform:scale(.98)}
 .prow.blocked{opacity:.45;cursor:default}
@@ -269,8 +286,8 @@ body.land #prepBtns,body.land #battleBtns{grid-column:2;grid-row:3}
 body.land #arena{padding:18px 24px;align-items:center}
 body.land .fighter .big{zoom:1.5}
 body.land .fname{font-size:14px}
-body.land #stash{flex-wrap:wrap;align-content:flex-start;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;flex:0 0 auto;max-height:36%}
-body.land #stash .stt{touch-action:pan-y}
+body.land #stashWrap{flex:0 0 auto;max-height:36%;display:flex;flex-direction:column}
+body.land #stash{flex-wrap:wrap;align-content:flex-start;overflow-x:hidden;overflow-y:auto;flex:1 1 auto;min-height:72px}
 body.land #sheet{left:auto;right:calc(10px + env(safe-area-inset-right));width:min(460px,58%)}
 body.land #modal{padding-top:calc(56px + env(safe-area-inset-top))}
 body.land #modal .panel{max-width:640px;padding:12px 16px}
@@ -328,6 +345,7 @@ body.land .mbtns{display:grid;grid-template-columns:1fr 1fr}
     <div class="bar"><span data-i="howT">How to play</span></div>
     <div class="scroll panel howto" data-i="howBody">
       <p><b>🎒 Your gear fights for you.</b> Items in your bag act on their own in battle. Your job is packing the bag well.</p>
+      <p><b>🛡️ Heroes.</b> Pick a hero when you start a run. Each starts with their own weapon and has a small passive; heroes with a strong weapon have a downside.</p>
       <p><b>🗺️ The dungeon.</b> Each floor is one path of 3–7 rooms. At each fork, pick a path: the colored bar shows the odds of each room type (tap a path to see what the colors mean). What you pick changes the odds at the next fork. The same special room never comes twice in a row.</p>
       <p><b>✨ Shrines.</b> A Blessing gives a small random power-up for the rest of the run (they stack). ⚠️ <b>Misfortune</b> rooms are bad luck: traps, thieves, a suspicious chest or a toll troll. Rarely you find a ⛪ <b>Sacred Shrine</b> (a strong permanent gift) or a 🛐 <b>Curse Altar</b> (a pact: a <b>relic</b> with a strong blessing and a curse; both only work while the relic is in your bag).</p>
       <p><b>🧩 Shapes.</b> Every item has a shape. Bigger items are stronger. <b>Drag</b> to move. <b>Rotate:</b> tap an item → Rotate, or while dragging tap with a second finger (R key / right-click on PC). Drop an item onto other items to push them to free space or the inventory.</p>
@@ -377,7 +395,7 @@ body.land .mbtns{display:grid;grid-template-columns:1fr 1fr}
     <div id="side">
     <div id="bagWrap"><div id="bag"><div id="bagIn"></div></div></div>
     <div id="stashHead"><span id="stashLbl">📦 Inventory</span><span id="bagLbl"></span><div id="trash">🗑 Trash</div></div>
-    <div id="stash"></div>
+    <div id="stashWrap"><div id="stash"></div><button class="stArr" id="stPrev" aria-label="scroll back">◀</button><button class="stArr" id="stNext" aria-label="scroll on">▶</button></div>
     </div>
     <div class="row" id="prepBtns">
       <button class="btn" id="bMenu" style="flex:0 0 auto">☰</button>
@@ -540,10 +558,10 @@ const BC_EFFECTS=['heal','max_hp','upgrade_item','choose_upgrade','bag_grow','ba
 const BOON_EFFECTS=['dmg_flat','dodge','ward','armor_flat','dmg_pct','big_dmg_pct','small_dmg_pct','haste_pct','adj_pct','first_strike','boss_dmg_pct','high_hp_dmg','quick_start','poison_plus','burn_plus','bleed_plus','blind_plus','hinder_plus','dot_pct','bleed_pct','poison_decay','burn_decay','regen_start','heal_pct','max_hp_flat','max_hp_pct','armor_pct','start_armor_pct','dot_resist','dmg_taken','thorns','lifesteal','second_wind','debuff_decay','enrage_delay','potion_heal','potion_charge','potion_threshold','boss_refill','win_charge','gold_pct','shop_discount','free_reroll','shop_slot','sell_pct','loot_luck','double_drop','crawler_drop','bag_row','stash_plus','campfire_plus'];
 
 function loadData(){
-  const errors=[],D={S:JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),ST:JSON.parse(JSON.stringify(DEFAULT_STATUS)),ITEMS:{},MONSTERS:[],UPG:[],PATHS:[],BLESS:[],CURSE:[],SACRED:[],BOONS:[],MINOR:[],errors};
+  const errors=[],D={S:JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),ST:JSON.parse(JSON.stringify(DEFAULT_STATUS)),ITEMS:{},MONSTERS:[],UPG:[],PATHS:[],BLESS:[],CURSE:[],SACRED:[],BOONS:[],MINOR:[],HEROES:[],errors};
   if(typeof window.GAME_DATA!=='string'){errors.push('game-data.js was not found. Keep it in the same folder as index.html.');return D}
   const lines=window.GAME_DATA.split(/\r?\n/);
-  const sec={settings:{},status:{},item:{},monster:{},upgrade:{},path:{},blessing:{},curse:{},sacred:{},boon:{},minor:{}};
+  const sec={settings:{},status:{},item:{},monster:{},upgrade:{},path:{},blessing:{},curse:{},sacred:{},boon:{},minor:{},hero:{}};
   let cur=null;
   for(let n=0;n<lines.length;n++){
     const line=lines[n].replace(/(^|\s)#.*$/,'').trim();
@@ -645,6 +663,14 @@ function loadData(){
     if(am.length!==ef.length){errors.push(`${w}: needs one amount per effect`);continue}
     (kind==='boon'?D.BOONS:D.MINOR).push({id,name:s.name||id,pix:s.icon||'sparkle',fx:ef.map((k,i)=>[k,am[i]]),max:s.max?num(s.max,w):(kind==='minor'?999:1),weight:s.weight?num(s.weight,w):10});
   }
+  for(const id in sec.hero){
+    const s=sec.hero[id],w=`hero.${id} (line ${s._line})`;
+    const ef=(s.effect||'').split(',').map(x=>x.trim()).filter(Boolean),am=(s.amount||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>num(x,w+' → amount'));
+    if(!s.weapon||!D.ITEMS[s.weapon]){errors.push(`${w}: no item called "${s.weapon}"`);continue}
+    if(ef.some(e=>!BOON_EFFECTS.includes(e))){errors.push(`${w}: effect must be among ${BOON_EFFECTS.join(', ')}`);continue}
+    if(am.length!==ef.length){errors.push(`${w}: needs one amount per effect`);continue}
+    D.HEROES.push({id,name:s.name||id,sprite:s.sprite||'',weapon:s.weapon,fx:ef.map((k,i)=>[k,am[i]])});
+  }
   for(const t of D.S.start_items)if(!D.ITEMS[t])errors.push(`settings → start_items: no item called "${t}"`);
   for(const t of D.S.start_weapons)if(!D.ITEMS[t])errors.push(`settings → start_weapons: no item called "${t}"`);
   if(!Object.keys(D.ITEMS).length)errors.push('No valid items found.');
@@ -655,7 +681,7 @@ function loadData(){
 const D=loadData(),S=D.S,ST=D.ST,ITEMS=D.ITEMS;
 // boons: totals per effect for the current run (rebuilt by calcBoons)
 let BN={};const bn=k=>BN[k]||0;
-function calcBoons(){BN={};if(!run)return;const add=(list,got)=>{if(got)for(const b of list){const n=got[b.id];if(n)for(const [k,a] of b.fx)BN[k]=(BN[k]||0)+a*n}};add(D.BOONS,run.boons);add(D.MINOR,run.minors)}
+function calcBoons(){BN={};if(!run)return;const add=(list,got)=>{if(got)for(const b of list){const n=got[b.id];if(n)for(const [k,a] of b.fx)BN[k]=(BN[k]||0)+a*n}};add(D.BOONS,run.boons);add(D.MINOR,run.minors);const h=heroOf();if(h)for(const [k,a] of h.fx)BN[k]=(BN[k]||0)+a}
 const POTION=Object.values(ITEMS).find(i=>i.charges&&i.heal_pct);
 const RELICS=Object.values(ITEMS).filter(i=>i.relic);
 
@@ -880,16 +906,19 @@ function miniHTML(it,maxPx=64){
 const tileInner=it=>`<span class="pips">${pips(it)}</span>${iconHTML(ITEMS[it.t],30)}<small>${it.charges!=null?'⚗️'+it.charges:(it.sealed?'🔒':'')+cellsOf(it.t)+'▦'}</small>`;
 
 /* =================== RUN FLOW =================== */
-function newRun(){
+const heroOf=()=>run&&run.heroId?D.HEROES.find(h=>h.id===run.heroId):null;
+function newRun(heroId){
   BN={};   // no boons yet (don't carry the last run's totals into the new bag size)
+  const hero=D.HEROES.find(h=>h.id===heroId)||null;
   const bs=upAmt('bag_size');
   run={floor:1,room:1,gold:S.start_gold+upAmt('start_gold'),lives:S.lives+upAmt('lives'),embers:0,nextUid:1,hpMod:0,
     mods:{gold_pct:0,start_armor_pct:0,potion_max:0},dread:null,nextFight:{},lastType:null,recent:[],freeBag:true,bossKills:0,pathHint:true,
     bag:{w:Math.min(maxBW(),S.start_bag_width),h:Math.min(maxBH(),S.start_bag_height+bs),items:[]},stash:[],loot:[],
     hp:0,fork:null,path:null,node:null,nextMod:{},boons:{},minors:{},boonsDue:1,boonOffer:null,diff:Math.min(meta.diff||0,meta.diffUnlocked||0),noMerch:0,frozen:[]};
-  run.hero=randomChar();
-  // one random tier-1 weapon from start_weapons, then the fixed start_items
-  const sw=S.start_weapons.filter(t=>ITEMS[t]),first=sw.length?[sw[Math.floor(Math.random()*sw.length)]]:[];
+  // the hero brings their own weapon and passive (no heroes in the data: random sprite + random start_weapons weapon)
+  run.heroId=hero?hero.id:null;run.hero=hero&&ANIMS[hero.sprite]?hero.sprite:randomChar();
+  const sw=S.start_weapons.filter(t=>ITEMS[t]),first=hero?[hero.weapon]:sw.length?[sw[Math.floor(Math.random()*sw.length)]]:[];
+  calcBoons();
   for(const t of [...first,...S.start_items]){if(!ITEMS[t])continue;const sp=findSpot(t);const it=newItem(t,1);if(sp)run.bag.items.push({...it,...sp});else run.stash.push(it)}
   calcBoons();run.hp=maxHp();
   makeFork();saveRun();
@@ -1256,7 +1285,7 @@ function renderStash(){
   run.loot.forEach((it,i)=>{h+=`<div class="stt pending" data-loot="${i}" style="--tc:${tcol(it)}">${tileInner(it)}</div>`});
   run.stash.forEach((it,i)=>{h+=`<div class="stt" data-stash="${i}" style="--tc:${tcol(it)}">${tileInner(it)}</div>`});
   if(!h)h=`<div class="empty">${L('Empty — drag spare items here')}</div>`;
-  $('#stash').innerHTML=h;
+  $('#stash').innerHTML=h;requestAnimationFrame(stashArrows);
 }
 function enemyTags(e){
   if(e.crawler){const t3=e.items.filter(i=>i.tier>=3).length;
@@ -1685,11 +1714,23 @@ function takeBoon(b){
   const mh=maxHp();if(mh>mh0)run.hp+=mh-mh0;run.hp=Math.min(run.hp,mh);
   toast(L('Boon: {0}',b.name));saveRun();renderGame();setTimeout(openNodeModal,150);
 }
+/* ---- Heroes: picked at the start of a run; each brings a weapon and a passive ---- */
+const heroFx=h=>{const g=h.fx.filter(([k,a])=>a>=0).map(([k,a])=>BOON_TEXT[k](a)),b=h.fx.filter(([k,a])=>a<0).map(([k,a])=>BOON_TEXT[k](a));
+  return (g.length?`<small class="relic-b">${g.join(' · ')}</small>`:'')+(b.length?`<small class="relic-c">${b.join(' · ')}</small>`:'')};
+function heroSprite(h,sc){const a=ANIMS[h.sprite],fr=a&&a.idle?a.idle:[5,144,112,8],w=Math.round(fr[1]*sc),hh=Math.round(fr[2]*sc);
+  return `<div class="hspr" style="width:${w}px;height:${hh}px;background-image:url(${ANIM_BASE}${h.sprite}/idle.png);background-size:${w*fr[0]}px ${hh}px;--tw:${w*fr[0]}px;animation-timing-function:steps(${fr[0]})"></div>`}
+function heroModal(cb){
+  if(!D.HEROES.length){cb(null);return}
+  const card=h=>`<div class="hcard${meta.lastHero===h.id?' last':''}" data-h="${h.id}">${heroSprite(h,.55)}<b>${esc(h.name)}</b><small class="hw">${iconHTML(ITEMS[h.weapon],16)} ${esc(ITEMS[h.weapon].name)}</small>${heroFx(h)}</div>`;
+  modal(`<h2>${L('Choose your hero')}</h2><div class="hgrid">${D.HEROES.map(card).join('')}</div>`,[{t:L('Cancel'),f:()=>{}}]);
+  $('#modalBox').querySelectorAll('.hcard').forEach(el=>el.onclick=()=>{$('#modal').classList.remove('on');meta.lastHero=el.dataset.h;saveMeta();cb(el.dataset.h)});
+}
 function showBoons(){
   if(!run)return;
   const row=(b,n)=>`<div class="citem" style="--tc:var(--line)">${PI(b.pix,24)}<span><b>${esc(b.name)}</b>${n>1?' ×'+n:''}<br><small>${boonDesc(b,n)}</small></span></div>`;
   const list=D.BOONS.filter(b=>run.boons&&run.boons[b.id]),minor=D.MINOR.filter(b=>run.minors&&run.minors[b.id]);
-  modal(`<h2>${PI('sparkle',24)} ${L('Boons')}</h2>`+(list.length?`<div class="clist">${list.map(b=>row(b,run.boons[b.id])).join('')}</div>`:`<p class="c">${L('No boons yet. You choose one at the start of a run and after each boss.')}</p>`)+
+  const h=heroOf(),hero=h?`<div class="citem hrow" style="--tc:var(--gold);margin-bottom:8px">${heroSprite(h,.32)}<span><b>${esc(h.name)}</b> <small style="color:var(--dim)">${esc(ITEMS[h.weapon].name)}</small><br>${heroFx(h)}</span></div>`:'';
+  modal(`<h2>${PI('sparkle',24)} ${L('Boons')}</h2>`+hero+(list.length?`<div class="clist">${list.map(b=>row(b,run.boons[b.id])).join('')}</div>`:`<p class="c">${L('No boons yet. You choose one at the start of a run and after each boss.')}</p>`)+
     (minor.length?`<h3 style="margin:4px 0 6px">${L('Blessings')}</h3><div class="clist">${minor.map(b=>row(b,run.minors[b.id])).join('')}</div>`:''),
     [{t:L('Close'),f:()=>{}}]);
 }
@@ -1726,6 +1767,8 @@ document.addEventListener('pointerdown',e=>{
   if(drag&&drag.started){if(e.pointerId!==drag.pid||e.button===2){rotateDrag();e.preventDefault()}return}
   if(drag||($('#modal').classList.contains('on')&&!PEEK)||$('#walk').classList.contains('on')||phase==='home')return;
   const el=e.target.closest('[data-uid],[data-stash],[data-loot],[data-shop]');
+  // empty space in the inventory: swipe to scroll it
+  if(!el&&e.target.closest('#stash')){startStashScroll(e.pointerId,e.clientX,e.clientY);return}
   if(!el){if(!e.target.closest('#sheet'))closeSheet();return}
   let src;
   if(el.dataset.uid){const it=run.bag.items.find(i=>i.uid==el.dataset.uid);if(!it)return;const ci=e.target.closest('[data-ci]');src={kind:'bag',ref:it,rot:it.rot,k:ci?+ci.dataset.ci:0}}
@@ -1821,8 +1864,22 @@ function updateDrag(){
   if(near('#stash')&&drag.kind!=='stash'){drag.target={type:'stash'};$('#stash').classList.add('over');overEls.push($('#stash'));return}
   if(el.closest('#trash')&&drag.kind!=='shop'){drag.target={type:'trash'};$('#trash').classList.add('over');overEls.push($('#trash'))}
 }
+/* inventory scrolling: the row scrolls sideways (portrait) or up/down (landscape) by swiping, the mouse wheel or the arrows.
+   On an item, a mostly sideways first move (portrait) scrolls; any other move picks the item up. */
+let stSc=null;
+const stLand=()=>document.body.classList.contains('land');
+function startStashScroll(pid,x,y){const s=$('#stash');stSc={pid,x0:x,y0:y,sl:s.scrollLeft,st:s.scrollTop}}
+function stashArrows(){const s=$('#stash');if(!s)return;const l=stLand(),pos=l?s.scrollTop:s.scrollLeft,max=l?s.scrollHeight-s.clientHeight:s.scrollWidth-s.clientWidth;
+  $('#stPrev').classList.toggle('on',pos>2);$('#stNext').classList.toggle('on',pos<max-2)}
+function stashPage(dir){const s=$('#stash'),l=stLand();s.scrollBy({left:l?0:dir*s.clientWidth*.8,top:l?dir*s.clientHeight*.8:0,behavior:'smooth'})}
+$('#stash').addEventListener('scroll',stashArrows);
+$('#stash').addEventListener('wheel',e=>{if(stLand()||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;$('#stash').scrollLeft+=e.deltaY;e.preventDefault()},{passive:false});
+$('#stPrev').onclick=()=>stashPage(-1);$('#stNext').onclick=()=>stashPage(1);
 document.addEventListener('pointermove',e=>{
+  if(stSc&&e.pointerId===stSc.pid){const s=$('#stash');if(stLand())s.scrollTop=stSc.st-(e.clientY-stSc.y0);else s.scrollLeft=stSc.sl-(e.clientX-stSc.x0);return}
   if(!drag||e.pointerId!==drag.pid)return;
+  if(!drag.started&&!stLand()&&(drag.kind==='stash'||drag.kind==='loot')){const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+    if(Math.hypot(dx,dy)>=8&&Math.abs(dx)>Math.abs(dy)){startStashScroll(drag.pid,drag.x0,drag.y0);drag=null;return}}
   if(!drag.started){if(phase!=='prep'||PEEK||Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;startGhost()}
   drag.px=e.clientX;drag.py=e.clientY;updateDrag();
 });
@@ -1856,8 +1913,8 @@ function endDrag(e,cancel){
   saveRun();renderGame();
   if(d.kind==='loot'&&!run.loot.length)setTimeout(openNodeModal,150);
 }
-document.addEventListener('pointerup',e=>endDrag(e,false));
-document.addEventListener('pointercancel',e=>endDrag(e,true));
+document.addEventListener('pointerup',e=>{if(stSc&&e.pointerId===stSc.pid){stSc=null;return}endDrag(e,false)});
+document.addEventListener('pointercancel',e=>{if(stSc&&e.pointerId===stSc.pid){stSc=null;return}endDrag(e,true)});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 // the browser's own image drag fires pointercancel and kills our drag (items with sprite art)
 document.addEventListener('dragstart',e=>e.preventDefault());
@@ -2081,7 +2138,7 @@ function endBattle(win){
 
 /* =================== SCREENS =================== */
 function goHome(){
-  phase='home';shownGold=null;closeSheet();applyLang();show('home');setFighter('#homeHero',randomChar(),false,'🎒',96);
+  phase='home';shownGold=null;closeSheet();applyLang();show('home');setFighter('#homeHero',(()=>{const h=D.HEROES.find(x=>x.id===meta.lastHero);return h&&ANIMS[h.sprite]?h.sprite:randomChar()})(),false,'🎒',96);
   $('#hBest').textContent=meta.best;$('#hEmbers').textContent=meta.embers;renderDiff();
   $('#bContinue').style.display=run?'block':'none';
   if(D.errors.length){const b=$('#errBox');b.style.display='block';b.innerHTML='<b>⚠ Problems in game-data.js:</b><br>'+D.errors.slice(0,30).map(esc).join('<br>')}
@@ -2125,7 +2182,7 @@ function openGame(){
 
 $('#bNew').onclick=()=>{
   if(!Object.keys(ITEMS).length||!D.PATHS.length){toast(L('Fix game-data.js first'));return}
-  const go=()=>{newRun();openGame()};
+  const go=()=>heroModal(id=>{newRun(id);openGame()});
   if(run)modal(`<h2>${L('Start over?')}</h2><p class="c">${L('Your current run will be lost.')}</p>`,[{t:L('New run'),cls:'danger',f:go},{t:L('Cancel'),f:()=>{}}]);else go();
 };
 $('#bContinue').onclick=openGame;

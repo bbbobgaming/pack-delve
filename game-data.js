@@ -24,7 +24,7 @@ hero_hp           = 40
 heal_after_fight  = 0           # heal this fraction of max HP after a win (0 = none; potions do the healing)
 start_gold        = 0
 start_items       = potion
-start_weapons     = dagger, venom_dagger, serrated_blade, ember_wand, spear   # you start with ONE random tier-1 weapon from this list
+start_weapons     = dagger, venom_dagger, serrated_blade, ember_wand, spear   # only used when there are no [hero.*] sections (then: one random weapon from this list)
 
 enrage_after      = 25          # seconds before the enemy gets enraged
 enrage_per_second = 0.15        # +15% enemy damage per second after that
@@ -1591,4 +1591,68 @@ icon   = coin
 effect = gold_pct, shop_discount
 amount = 0.40, -0.15
 weight = 6
+
+#====================================================================
+#  HEROES - picked when you start a new run.
+#  sprite: a LootStrike character (characters/char_XX)
+#  weapon: the item you start with (plus start_items)
+#  effect / amount: a passive for the whole run, same effects as boons.
+#          Negative amounts are downsides (shown in red).
+#====================================================================
+
+[hero.rogue]
+name   = Rogue
+sprite = characters/char_06
+weapon = dagger
+effect = haste_pct
+amount = 0.06
+
+[hero.assassin]
+name   = Assassin
+sprite = characters/char_22
+weapon = venom_dagger
+effect = poison_plus, max_hp_pct
+amount = 1, -0.10
+
+[hero.reaver]
+name   = Reaver
+sprite = characters/char_48
+weapon = serrated_blade
+effect = bleed_plus
+amount = 1
+
+[hero.pyromancer]
+name   = Pyromancer
+sprite = characters/char_18
+weapon = ember_wand
+effect = burn_plus
+amount = 1
+
+[hero.lancer]
+name   = Lancer
+sprite = characters/char_40
+weapon = spear
+effect = armor_flat
+amount = 5
+
+[hero.ranger]
+name   = Ranger
+sprite = characters/char_01
+weapon = golden_bow
+effect = gold_pct
+amount = 0.10
+
+[hero.sentinel]
+name   = Sentinel
+sprite = characters/char_16
+weapon = war_axe
+effect = max_hp_pct, haste_pct
+amount = 0.10, -0.10
+
+[hero.champion]
+name   = Champion
+sprite = characters/char_41
+weapon = greatsword
+effect = boss_dmg_pct, max_hp_pct
+amount = 0.20, -0.20
 `;
