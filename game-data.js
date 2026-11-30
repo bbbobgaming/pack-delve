@@ -13,10 +13,10 @@ window.GAME_DATA = String.raw`
 #  SETTINGS
 #====================================================================
 [settings]
-start_bag_width   = 6
-start_bag_height  = 6
-max_bag_width     = 10
-max_bag_height    = 10          # Frame Extension upgrade (embers) adds up to +2 rows
+start_bag_width   = 6           # the bag is always this wide (= max_bag_width); it only grows in rows
+start_bag_height  = 4
+max_bag_width     = 6
+max_bag_height    = 8           # Frame Extension upgrade (embers) adds up to +2 rows
 stash_cells       = 60          # stash limit, counted in item cells
 lives             = 10
 life_loss         = 1:1, 3:2, 6:3    # floor:lives lost per defeat (from that floor on)
@@ -38,8 +38,7 @@ passive_tier_mult = 1, 2, 3, 4, 5
 monster_hp_growth  = 1.25       # per FLOOR (all monsters on one floor are the same level)
 monster_dmg_growth = 1.18       # per FLOOR (also monster status strength)
 monster_room_growth = 0.04      # +4% HP and damage for each room deeper into a floor
-first_boss_floor   = 5          # boss = last room of this floor
-boss_every         = 3          # then a boss every N floors (5, 8, 11...)
+boss_floors        = 3, 5, 8    # a boss monster waits in the last room of these floors (the final floor always has the final boss)
 boss_hp_mult       = 2.6
 boss_dmg_mult      = 1.3
 
@@ -75,7 +74,7 @@ bag_price_fights    = 3     # bag upgrade price = this many fights of gold x (ba
 path_min_length   = 3
 path_max_length   = 7
 fork_options      = 3           # paths offered at each fork
-guaranteed_merchant_floors = 2  # first room of these floors is a merchant
+guaranteed_merchant_floors = 2  # a merchant stop of its own at the start of these floors, before the path choice
 merchant_from_floor = 2         # no merchants before this floor
 guaranteed_merchant_items  = 10
 merchant_items_min = 5
@@ -110,7 +109,8 @@ crawler_items_base   = 2        # items in its bag = base + per_floor x floor
 crawler_items_per_floor = 1.2
 crawler_power        = 0.85     # its items hit this hard compared to yours
 crawler_drops        = 2        # items you get from its bag
-crawler_bag_snatch   = 0.30     # chance to take its bag if it is bigger than yours
+crawler_best_chance  = 0.65     # chance its best (highest tier) item is one of the drops; otherwise it broke in the fight
+crawler_bag_snatch   = 0.30     # (unused: bags now only grow at merchants and from power-ups)
 final_boss_hp_mult   = 2.0
 final_boss_items_mult = 1.5
 
@@ -268,21 +268,25 @@ shape    =
 #   all_speed        +% speed for ALL your items with a cooldown
 #   start_armor_pct  start fights with armor = this x max HP
 #   gold_pct         +% gold from wins
-#   max_hp_pct       +/- % max HP (curse: at most -0.10)
+#   max_hp_pct       +/- % max HP (curse: at most -0.50)
 #   self_bleed / self_poison / self_burn / self_blind / self_hinder
 #                    you start every fight with this status (curse)
 #   enemy_power      enemies are this much stronger (curse)
+#   enemy_dmg_pct    enemies deal this much more damage (curse)
+#   dmg_taken_pct    you take this much more damage (curse)
+#   shop_price_pct   shop prices this much higher (curse)
+#   all_damage can also be negative (curse)
 #--------------------------------------------------------------------
 
 [item.crown_of_thorns]
-name        = Crown of Thorns
-icon        = 🌹
+name        = Cursed Crown
+icon        = 👑
 sprite   = assets/sprites/raventale/gem05red.png
 relic       = yes
 cost        = 40
 weight      = 0
 all_damage  = 0.40
-self_bleed  = 4
+dmg_taken_pct = 0.20
 shape       =
   XX
   XX
@@ -294,8 +298,8 @@ sprite   = assets/sprites/raventale/gem04purple.png
 relic       = yes
 cost        = 40
 weight      = 0
-max_hp      = 40
-enemy_power = 0.10
+max_hp_pct  = 0.30
+enemy_dmg_pct = 0.10
 shape       =
   X
   X
@@ -307,7 +311,7 @@ relic       = yes
 cost        = 40
 weight      = 0
 all_speed   = 0.25
-max_hp_pct  = -0.10
+max_hp_pct  = -0.20
 shape       =
   XX
 
@@ -319,19 +323,19 @@ relic       = yes
 cost        = 40
 weight      = 0
 gold_pct    = 1.00
-self_blind  = 2
+shop_price_pct = 0.40
 shape       =
   X
   X
 
 [item.warlord_banner]
-name        = Warlord's Banner
-icon        = 🚩
+name        = Warlord's Armor
+icon        = 🛡️
 relic       = yes
 cost        = 40
 weight      = 0
 start_armor_pct = 0.25
-self_hinder = 3
+all_damage  = -0.15
 shape       =
   X
   X
@@ -953,7 +957,7 @@ next      = curse:-5
 
 
 #====================================================================
-#  BLESSINGS (choose 1 of 3)  ·  CURSES = Trap Room (temporary, choose the lesser of 2)
+#  SACRED SHRINE (choose 1 of 3)  ·  CURSES = Misfortune room   (Blessings: see [minor.*])
 #  SACRED SHRINE blessings (choose 1 of 3, permanent for the run)
 #
 #  effect:
@@ -986,44 +990,87 @@ next      = curse:-5
 #    hp_mult     makes the event's monster stronger (1.2 = +20%)
 #====================================================================
 
-[blessing.spring]
-name   = Healing Spring
-icon   = ⛲
-effect = heal
-amount = 0.40
+#--------------------------------------------------------------------
+#  BLESSING room = one random minor power-up for the rest of the run.
+#  [minor.*] uses the same fields and effects as [boon.*] (see BOONS below),
+#  plus: dmg_flat (+x damage on every hit), dodge (x chance to dodge enemy hits,
+#  25% max in total), ward (resist the first x debuffs each fight),
+#  armor_flat (+x armor at the start of each fight).
+#  Minor blessings stack with no limit.
+#--------------------------------------------------------------------
 
-[blessing.vigor]
-name   = Vigor
-icon   = 💪
-effect = max_hp
-amount = 10
+[minor.vitality]
+name   = Vitality
+icon   = heart
+effect = max_hp_flat
+amount = 5
 
-[blessing.forge]
-name   = Spirit Forge
-icon   = 🔨
-effect = upgrade_item
+[minor.keen_edge]
+name   = Keen Edge
+icon   = fight
+effect = dmg_flat
+amount = 2
+
+[minor.nimble]
+name   = Nimble
+icon   = speed
+effect = dodge
+amount = 0.02
+
+[minor.ward]
+name   = Ward
+icon   = shield
+effect = ward
 amount = 1
-weight = 6
+weight = 7
 
-[blessing.flask]
-name   = Refreshing Dew
-icon   = 💧
-effect = potion_charge
+[minor.swiftness]
+name   = Swiftness
+icon   = speed
+effect = haste_pct
+amount = 0.03
+
+[minor.iron_skin]
+name   = Iron Skin
+icon   = shield
+effect = armor_flat
+amount = 4
+
+[minor.mending]
+name   = Mending
+icon   = regen
+effect = regen_start
 amount = 1
 
-[blessing.coins]
-name      = Lost Purse
-icon      = 💰
-effect    = gold
-amount    = 20
-per_floor = 6
+[minor.brewer]
+name   = Brewer
+icon   = potion
+effect = potion_heal
+amount = 0.03
 
-[blessing.purify]
-name   = Purification
-icon   = 🕊️
-effect = remove_curses
-amount = 1
-weight = 5
+[minor.greed]
+name   = Greed
+icon   = coin
+effect = gold_pct
+amount = 0.05
+
+[minor.thick_hide]
+name   = Thick Hide
+icon   = shield
+effect = dmg_taken
+amount = 0.02
+
+[minor.leech]
+name   = Leech
+icon   = drop
+effect = lifesteal
+amount = 0.01
+
+[minor.toxic]
+name   = Toxic
+icon   = poison
+effect = dot_pct
+amount = 0.04
 
 [curse.spike_pit]
 name   = Spike Pit
@@ -1071,12 +1118,6 @@ monster   = troll
 name   = Blessed Forge
 icon   = ⚒️
 effect = choose_upgrade
-amount = 1
-
-[sacred.giant]
-name   = Giant's Pack
-icon   = 🎒
-effect = bag_grow_both
 amount = 1
 
 [sacred.mountain]
@@ -1159,4 +1200,395 @@ icon   = 📦
 effect = stash_cells
 amount = 10
 cost   = 10, 20, 30, 40
+
+#====================================================================
+#  BOONS - power-ups for this run. Pick 1 of 3 at the start of a run
+#  and after every boss (not the final one).
+#  effect: one or more of the effects below (comma separated)
+#  amount: one number per effect (same order)
+#  max:    how many times you can take it (default 1)
+#  weight: how often it shows up (default 10)
+#  icon:   a UI pixel icon id (coin heart hp tower bag chest loot lock
+#          dice eye blind fight speed potion flame crown skull shield
+#          clover map sparkle shrine drop altar warning trap poison
+#          bleed regen slow rage hammer cross mask cloud coins tunnel)
+#
+#  effects:
+#   dmg_pct        damage of all your damage items +x
+#   big_dmg_pct    damage of weapons with 4+ cells +x
+#   small_dmg_pct  damage of weapons with 1-2 cells +x
+#   haste_pct      all items act x faster
+#   adj_pct        Whetstone / Mana Orb style boosts +x
+#   first_strike   your first hit each fight deals +x
+#   boss_dmg_pct   +x damage against bosses
+#   high_hp_dmg    +x damage while above 80% HP
+#   quick_start    items start each fight x charged
+#   poison_plus / burn_plus / bleed_plus   +x stacks each time you apply it
+#   blind_plus / hinder_plus               +x seconds each time you apply it
+#   dot_pct        your poison and burn deal +x damage
+#   bleed_pct      your bleed deals +x damage
+#   poison_decay / burn_decay   your poison / burn wears off x slower
+#   regen_start    start every fight with x regen
+#   heal_pct       heal and regen items +x
+#   max_hp_flat    +x max HP          max_hp_pct   +x max HP (percent)
+#   armor_pct      armor items +x     start_armor_pct  start fights with armor = x max HP
+#   dot_resist     poison / burn / bleed hurt you x less
+#   dmg_taken      enemy hits hurt you x less
+#   thorns         enemy hits also deal x of that damage back
+#   lifesteal      heal x of the damage your hits deal
+#   second_wind    once per fight, at 0 HP come back with x max HP
+#   debuff_decay   debuffs on you wear off x faster
+#   enrage_delay   enemies enrage x seconds later
+#   potion_heal    healing potions heal +x of max HP
+#   potion_charge  healing potions hold +x charges
+#   potion_threshold  potions drink themselves at +x higher HP
+#   boss_refill    (1) refill all potions after each boss
+#   win_charge     x chance to regain a potion charge after a win
+#   gold_pct       +x gold from wins   shop_discount  shop prices -x
+#   free_reroll    x free rerolls at every merchant
+#   shop_slot      merchants sell x more items
+#   sell_pct       items sell for +x
+#   loot_luck      better loot tiers (+x luck)
+#   double_drop    +x chance of a second drop
+#   crawler_drop   take x more items from crawlers
+#   bag_row        bag +x rows (also raises the max)
+#   stash_plus     +x inventory cells
+#   campfire_plus  campfires heal +x of max HP
+#====================================================================
+
+[boon.sharp_edge]
+name   = Sharp Edge
+icon   = fight
+effect = dmg_pct
+amount = 0.10
+max    = 3
+
+[boon.heavy_arms]
+name   = Heavy Arms
+icon   = hammer
+effect = big_dmg_pct
+amount = 0.20
+max    = 2
+
+[boon.quick_blades]
+name   = Quick Blades
+icon   = fight
+effect = small_dmg_pct
+amount = 0.20
+max    = 2
+
+[boon.swift_hands]
+name   = Swift Hands
+icon   = speed
+effect = haste_pct
+amount = 0.08
+max    = 3
+
+[boon.craftsman]
+name   = Craftsman
+icon   = hammer
+effect = adj_pct
+amount = 0.50
+max    = 2
+
+[boon.ambush]
+name   = Ambush
+icon   = mask
+effect = first_strike
+amount = 1.0
+
+[boon.giant_slayer]
+name   = Giant Slayer
+icon   = crown
+effect = boss_dmg_pct
+amount = 0.25
+max    = 2
+
+[boon.confidence]
+name   = Confidence
+icon   = rage
+effect = high_hp_dmg
+amount = 0.20
+
+[boon.quick_draw]
+name   = Quick Draw
+icon   = speed
+effect = quick_start
+amount = 0.50
+
+[boon.venom_gland]
+name   = Venom Gland
+icon   = poison
+effect = poison_plus
+amount = 1
+max    = 3
+
+[boon.kindling]
+name   = Kindling
+icon   = flame
+effect = burn_plus
+amount = 1
+max    = 3
+
+[boon.serrated]
+name   = Serrated
+icon   = bleed
+effect = bleed_plus
+amount = 1
+max    = 3
+
+[boon.dazzle]
+name   = Dazzle
+icon   = blind
+effect = blind_plus
+amount = 1
+
+[boon.tar_pitch]
+name   = Tar Pitch
+icon   = slow
+effect = hinder_plus
+amount = 1
+
+[boon.virulence]
+name   = Virulence
+icon   = poison
+effect = dot_pct
+amount = 0.25
+max    = 2
+
+[boon.hemorrhage]
+name   = Hemorrhage
+icon   = bleed
+effect = bleed_pct
+amount = 0.25
+max    = 2
+
+[boon.lingering]
+name   = Lingering Venom
+icon   = poison
+effect = poison_decay
+amount = 0.30
+
+[boon.slow_burn]
+name   = Slow Burn
+icon   = flame
+effect = burn_decay
+amount = 0.30
+
+[boon.troll_blood]
+name   = Troll Blood
+icon   = regen
+effect = regen_start
+amount = 3
+max    = 2
+
+[boon.herbalist]
+name   = Herbalist
+icon   = cross
+effect = heal_pct
+amount = 0.25
+max    = 2
+
+[boon.toughness]
+name   = Toughness
+icon   = heart
+effect = max_hp_flat
+amount = 15
+max    = 3
+
+[boon.vigor]
+name   = Vigor
+icon   = hp
+effect = max_hp_pct
+amount = 0.10
+max    = 2
+
+[boon.blacksmith]
+name   = Blacksmith
+icon   = shield
+effect = armor_pct
+amount = 0.20
+max    = 2
+
+[boon.bulwark]
+name   = Bulwark
+icon   = shield
+effect = start_armor_pct
+amount = 0.10
+max    = 2
+
+[boon.antitoxin]
+name   = Antitoxin
+icon   = cross
+effect = dot_resist
+amount = 0.20
+max    = 2
+
+[boon.iron_hide]
+name   = Iron Hide
+icon   = shield
+effect = dmg_taken
+amount = 0.08
+max    = 2
+
+[boon.thorns]
+name   = Thorns
+icon   = trap
+effect = thorns
+amount = 0.20
+max    = 2
+
+[boon.leech]
+name   = Leech
+icon   = drop
+effect = lifesteal
+amount = 0.05
+max    = 2
+
+[boon.second_wind]
+name   = Second Wind
+icon   = sparkle
+effect = second_wind
+amount = 0.30
+
+[boon.clear_mind]
+name   = Clear Mind
+icon   = eye
+effect = debuff_decay
+amount = 0.30
+
+[boon.calm_foes]
+name   = Calm Foes
+icon   = tower
+effect = enrage_delay
+amount = 8
+
+[boon.strong_brew]
+name   = Strong Brew
+icon   = potion
+effect = potion_heal
+amount = 0.10
+max    = 2
+
+[boon.deep_flask]
+name   = Deep Flask
+icon   = potion
+effect = potion_charge
+amount = 1
+max    = 2
+
+[boon.watchful]
+name   = Watchful
+icon   = eye
+effect = potion_threshold
+amount = 0.15
+
+[boon.trophy_flask]
+name   = Trophy Flask
+icon   = crown
+effect = boss_refill
+amount = 1
+
+[boon.last_drops]
+name   = Last Drops
+icon   = potion
+effect = win_charge
+amount = 0.25
+max    = 2
+
+[boon.prospector]
+name   = Prospector
+icon   = coin
+effect = gold_pct
+amount = 0.20
+max    = 2
+
+[boon.haggler]
+name   = Haggler
+icon   = coins
+effect = shop_discount
+amount = 0.10
+max    = 2
+
+[boon.gambler]
+name   = Gambler
+icon   = dice
+effect = free_reroll
+amount = 1
+max    = 2
+
+[boon.wide_stock]
+name   = Wide Stock
+icon   = chest
+effect = shop_slot
+amount = 2
+max    = 2
+
+[boon.fence]
+name   = Fence
+icon   = coins
+effect = sell_pct
+amount = 0.30
+
+[boon.lucky_find]
+name   = Lucky Find
+icon   = clover
+effect = loot_luck
+amount = 0.05
+max    = 3
+
+[boon.scavenger]
+name   = Scavenger
+icon   = loot
+effect = double_drop
+amount = 0.15
+max    = 2
+
+[boon.grave_robber]
+name   = Grave Robber
+icon   = skull
+effect = crawler_drop
+amount = 1
+
+[boon.extra_pocket]
+name   = Extra Pocket
+icon   = bag
+effect = bag_row
+amount = 1
+max    = 3
+weight = 14
+
+[boon.storeroom]
+name   = Storeroom
+icon   = chest
+effect = stash_plus
+amount = 15
+max    = 2
+
+[boon.camper]
+name   = Camper
+icon   = flame
+effect = campfire_plus
+amount = 0.25
+
+[boon.glass_cannon]
+name   = Glass Cannon
+icon   = skull
+effect = dmg_pct, max_hp_pct
+amount = 0.25, -0.15
+weight = 6
+
+[boon.brute]
+name   = Brute
+icon   = rage
+effect = dmg_pct, haste_pct
+amount = 0.20, -0.10
+weight = 6
+
+[boon.miser]
+name   = Miser
+icon   = coin
+effect = gold_pct, shop_discount
+amount = 0.40, -0.15
+weight = 6
 `;

@@ -197,7 +197,17 @@ h1{margin:0;font-size:32px;letter-spacing:1px}
 /* misc */
 .shop .stt{height:48px;aspect-ratio:auto;font-size:20px;touch-action:none}
 .shop .price{font-size:10px;margin-top:1px}
-.bigbar{height:22px;border-radius:8px;margin:10px 0 8px}
+.bigbar{height:18px;border-radius:7px;margin:6px 0 5px}
+.bigbar i{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000a}
+.prows{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.prow{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left}
+.prow:active{transform:scale(.98)}
+.prow.blocked{opacity:.45;cursor:default}
+.phead{display:flex;align-items:center;gap:10px}
+.phead .pi{font-size:26px;line-height:1}
+.phead small{display:block;color:var(--dim);font-size:11px}
+.prow .bigleg{justify-content:flex-start;margin:0;font-size:11px}
+body.land .prows{display:grid;grid-template-columns:repeat(3,1fr)}
 .bigleg{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:13px;margin-bottom:12px}
 .bigleg b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .seal{position:absolute;bottom:0;left:2px;font-size:10px}
@@ -246,6 +256,27 @@ body.th{--serif:"Leelawadee UI","Noto Sans Thai","Sarabun","Tahoma",sans-serif}
 body.th,body.th button{font-family:"Leelawadee UI","Noto Sans Thai","Sarabun","Tahoma",system-ui,sans-serif}
 body.th h1{font-family:var(--serif)}
 #errBox{display:none;background:#3a1620;border:1px solid #7a3446;border-radius:12px;padding:10px;text-align:left;font-size:12px;color:#ffb3c0;max-height:160px;overflow:auto;touch-action:pan-y;margin-bottom:10px}
+/* ===== landscape layout (body.land: wide screens) — bag + inventory on the left, scene in the middle,
+   floor/gold bar on top and the main button at the bottom. Portrait is unchanged (#side/#scene are display:contents). */
+#side,#scene{display:contents}
+body.land #app{max-width:none;padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(10px + env(safe-area-inset-right))}
+body.land .screen:not(#game){width:100%;max-width:440px;margin:0 auto}
+body.land #game.on{display:grid;grid-template-columns:minmax(250px,40%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px 10px}
+body.land #side{display:flex;flex-direction:column;gap:6px;grid-column:1;grid-row:1/4;min-height:0;min-width:0}
+body.land #game>.bar{grid-column:2;grid-row:1}
+body.land #scene{display:flex;flex-direction:column;justify-content:center;gap:8px;grid-column:2;grid-row:2;min-height:0;overflow-y:auto;touch-action:pan-y}
+body.land #prepBtns,body.land #battleBtns{grid-column:2;grid-row:3}
+body.land #arena{padding:18px 24px;align-items:center}
+body.land .fighter .big{zoom:1.5}
+body.land .fname{font-size:14px}
+body.land #stash{flex-wrap:wrap;align-content:flex-start;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;flex:0 0 auto;max-height:36%}
+body.land #stash .stt{touch-action:pan-y}
+body.land #sheet{left:auto;right:calc(10px + env(safe-area-inset-right));width:min(460px,58%)}
+body.land #modal{padding-top:calc(56px + env(safe-area-inset-top))}
+body.land #modal .panel{max-width:640px;padding:12px 16px}
+body.land #modal h2{margin-bottom:4px;font-size:20px}
+body.land .mbtns{display:grid;grid-template-columns:1fr 1fr}
+@media (min-height:600px){body.land #scene>.panel{zoom:1.3}body.land #game>.bar,body.land #prepBtns,body.land #battleBtns{zoom:1.2}}
 </style>
 </head>
 <body>
@@ -298,7 +329,7 @@ body.th h1{font-family:var(--serif)}
     <div class="scroll panel howto" data-i="howBody">
       <p><b>🎒 Your gear fights for you.</b> Items in your bag act on their own in battle. Your job is packing the bag well.</p>
       <p><b>🗺️ The dungeon.</b> Each floor is one path of 3–7 rooms. At each fork, pick a path: the colored bar shows the odds of each room type (tap a path to see what the colors mean). What you pick changes the odds at the next fork. The same special room never comes twice in a row.</p>
-      <p><b>✨ Shrines.</b> Blessings help. ⚠️ <b>Misfortune</b> rooms are bad luck: traps, thieves, a suspicious chest or a toll troll. Rarely you find a ⛪ <b>Sacred Shrine</b> (a strong permanent gift) or a 🛐 <b>Curse Altar</b> (a pact: a <b>relic</b> with a strong blessing and a curse; both only work while the relic is in your bag).</p>
+      <p><b>✨ Shrines.</b> A Blessing gives a small random power-up for the rest of the run (they stack). ⚠️ <b>Misfortune</b> rooms are bad luck: traps, thieves, a suspicious chest or a toll troll. Rarely you find a ⛪ <b>Sacred Shrine</b> (a strong permanent gift) or a 🛐 <b>Curse Altar</b> (a pact: a <b>relic</b> with a strong blessing and a curse; both only work while the relic is in your bag).</p>
       <p><b>🧩 Shapes.</b> Every item has a shape. Bigger items are stronger. <b>Drag</b> to move. <b>Rotate:</b> tap an item → Rotate, or while dragging tap with a second finger (R key / right-click on PC). Drop an item onto other items to push them to free space or the inventory.</p>
       <p><b>✨ Merge.</b> Drop an item onto an identical item of the same tier → one item, one tier higher. Max tier 5. Or tap an item → ⇪ Merge.</p>
       <p><b>📐 Touching matters.</b> 🪨 Whetstones boost damage of items they touch. 🔮 Mana Orbs make touching items act faster.</p>
@@ -309,8 +340,9 @@ body.th h1{font-family:var(--serif)}
       <p><b>☠️ Difficulty.</b> Beat floor 10 to unlock the next tier (up to Tier 4). Each tier: monsters +10%, better loot +10%, embers +20%.</p>
       <p><b>❤️ HP & lives.</b> HP does not refill after a win: it carries over, so use your potion. 🔥 The Dark Tunnel always ends at a campfire that heals 50%. A defeat costs lives (more deeper down): you go back to the last fork, heal fully, and that path is blocked.</p>
       <p><b>Statuses:</b> 🧪 Poison (long, weak DoT) · 🔥 Burn (short, strong DoT) · 🩸 Bleed (hurts each time the target acts) · 🙈 Blind (attacks may miss) · 🐌 Hinder (slower recharge) · 💚 Regen (heal over time).</p>
-      <p><b>🗡️ Crawlers.</b> From floor 3, rival adventurers start to appear instead of monsters (almost all enemies by floor 10). They carry a real bag of items that fight like yours. Tap one before the fight to inspect its bag. Beat it to take 2 of its items, and sometimes its bag if it is bigger than yours.</p>
-      <p><b>👑 Bosses.</b> A boss monster waits at the end of floors 5 and 8. The <b>final boss</b>, the strongest crawler of all, waits at the end of floor 10. Beat it to conquer the dungeon. Fights longer than 25s make the enemy <b>enraged</b>.</p>
+      <p><b>🗡️ Crawlers.</b> From floor 3, rival adventurers start to appear instead of monsters (almost all enemies by floor 10). They carry a real bag of items that fight like yours. Tap one before the fight to inspect its bag. Beat it to take 2 of its items; its best one usually among them.</p>
+      <p><b>👑 Bosses.</b> A boss monster waits at the end of floors 3, 5 and 8. Beat one to choose a Boon. The <b>final boss</b>, the strongest crawler of all, waits at the end of floor 10. Beat it to conquer the dungeon. Fights longer than 25s make the enemy <b>enraged</b>.</p>
+      <p><b>✨ Boons.</b> At the start of a run and after each boss, choose 1 of 3 Boons: power-ups that last the whole run. Tap ✨ in the top bar to see yours.</p>
     </div>
     <button class="btn" id="bHowBack" data-i="back">Back</button>
   </div>
@@ -320,8 +352,10 @@ body.th h1{font-family:var(--serif)}
       <span>🏰 <b id="gFloor">1</b><small id="gPath" style="color:var(--dim)"></small></span>
       <span>❤️ <b id="gLives"></b></span>
       <span>💗 <b id="gHp"></b></span>
+      <span id="gBoons" style="cursor:pointer"></span>
       <span class="gold">🪙 <b id="gGold">0</b></span>
     </div>
+    <div id="scene">
     <div class="panel" id="arena">
       <div class="fighter" id="heroF">
         <div class="big" id="heroIcon">🎒</div>
@@ -339,9 +373,12 @@ body.th h1{font-family:var(--serif)}
       </div>
     </div>
     <div class="panel" id="stage" style="display:none"></div>
+    </div>
+    <div id="side">
     <div id="bagWrap"><div id="bag"><div id="bagIn"></div></div></div>
     <div id="stashHead"><span id="stashLbl">📦 Inventory</span><span id="bagLbl"></span><div id="trash">🗑 Trash</div></div>
     <div id="stash"></div>
+    </div>
     <div class="row" id="prepBtns">
       <button class="btn" id="bMenu" style="flex:0 0 auto">☰</button>
       <button class="btn primary" id="bMain">⚔️ Fight</button>
@@ -459,7 +496,9 @@ const ENC_COL={enemy:'#e05a5a',merchant:'#f2c14e',campfire:'#f08a3c',blessing:'#
 // path guide: only two colours (the real odds per room type are unchanged)
 const DANGER=['enemy','curse','cursed'],DANGER_COL='#d9483b',SAFE_COL='#4fbf5a';
 const dangerBar=(o,cls)=>{const d=DANGER.reduce((a,e)=>a+(o.rates[e]||0),0),t=ENC.reduce((a,e)=>a+(o.rates[e]||0),0)||1;
-  return `<div class="rbar${cls}"><i style="width:${d/t*100}%;background:${DANGER_COL}"></i><i style="width:${(1-d/t)*100}%;background:${SAFE_COL}"></i></div>`};
+  // the big bar (path popup) prints each part's percentage inside it
+  const big=cls.includes('bigbar'),a=Math.round(d/t*100),lbl=v=>big&&v>=12?v+'%':'';
+  return `<div class="rbar${cls}"><i style="width:${a}%;background:${DANGER_COL}">${lbl(a)}</i><i style="width:${100-a}%;background:${SAFE_COL}">${lbl(100-a)}</i></div>`};
 /* yellow pixel arrow for the first path choice of a run */
 const HINT_ARROW=(()=>{const R=['...YYY...','...YYY...','...YYY...','...YYY...','YYYYYYYYY','.YYYYYYY.','..YYYYY..','...YYY...','....Y....'],
   c=document.createElement('canvas');c.width=11;c.height=11;const x=c.getContext('2d');
@@ -481,29 +520,30 @@ const L=(s,...a)=>{const t=(isTH()&&window.LANG_TH&&LANG_TH[s])||s;return a.leng
 const SN=k=>L(k); // status name (poison, burn, ...)
 
 /* =================== DATA LOADING =================== */
-const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:6,max_bag_width:10,max_bag_height:10,stash_cells:60,lives:10,
+const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max_bag_height:8,stash_cells:60,lives:10,
   life_loss:[[1,1],[3,2],[6,3]],hero_hp:40,heal_after_fight:0,start_gold:0,start_items:['potion'],start_weapons:['dagger','venom_dagger','serrated_blade','ember_wand','spear'],enrage_after:25,enrage_per_second:.15,
-  tier_mult:[1,2.2,4.5,9,18],passive_tier_mult:[1,2,3,4,5],monster_hp_growth:1.25,monster_dmg_growth:1.18,first_boss_floor:5,boss_every:3,boss_hp_mult:2.6,boss_dmg_mult:1.3,
+  tier_mult:[1,2.2,4.5,9,18],passive_tier_mult:[1,2,3,4,5],monster_hp_growth:1.25,monster_dmg_growth:1.18,boss_floors:[3,5,8],boss_hp_mult:2.6,boss_dmg_mult:1.3,
   win_gold_base:10,win_gold_per_room:2,boss_gold:20,embers_per_win:0,embers_per_crawler:2,embers_boss_per_floor:2,sell_fraction:.5,
   tier_odds_floor1:[94,5.8,.18,.03,.002],tier_odds_growth:[1,1.65,2.3,2.55,3.1],monster_room_growth:.04,
   double_drop_chance:.2,bag_price_fights:3,merchant_from_floor:2,
   path_min_length:3,path_max_length:7,fork_options:3,guaranteed_merchant_floors:[2],guaranteed_merchant_items:10,merchant_items_min:5,merchant_items_max:15,
-  campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:12,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:30,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
+  campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:12,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:30,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_best_chance:.65,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
   reroll_cost_per_floor:4,reroll_cost_growth:1.5,merchant_pity_fights:10,difficulty_levels:4,difficulty_monster_step:.1,difficulty_rarity_step:.1,difficulty_embers_step:.2,tier_rate_mult:1,tier_price:[1,2.2,4.7,10.3,24]};
-const LIST_SETTINGS=['guaranteed_merchant_floors'];
+const LIST_SETTINGS=['guaranteed_merchant_floors','boss_floors'];
 const DEFAULT_STATUS={poison:{icon:'🧪',damage_per_stack:.5,decay:.05},burn:{icon:'🔥',damage_per_stack:1,decay:.3},
   bleed:{icon:'🩸',damage_per_stack:.6,decay:.15},blind:{icon:'🙈',miss_chance:.35,max:6},hinder:{icon:'🐌',slow:.35,max:6},regen:{icon:'💚',heal_per_stack:1,decay:.1}};
-const RELIC_FIELDS=['all_damage','all_speed','start_armor_pct','gold_pct','max_hp_pct','self_bleed','self_poison','self_burn','self_blind','self_hinder','enemy_power'];
+const RELIC_FIELDS=['enemy_dmg_pct','dmg_taken_pct','shop_price_pct','all_damage','all_speed','start_armor_pct','gold_pct','max_hp_pct','self_bleed','self_poison','self_burn','self_blind','self_hinder','enemy_power'];
 const ITEM_NUM=['cost','weight','cooldown','damage','poison','burn','bleed','blind','hinder','armor','heal','regen','cleanse','max_hp','sharpen','haste','gold','charges','heal_pct','auto_below','immune','sprite_angle',...RELIC_FIELDS];
 const MON_NUM=['hp','damage','cooldown','armor','regen_pct','poison','burn','bleed','blind','hinder','weight'];
 const UPG_EFFECTS=['max_hp','start_gold','bag_size','bag_max_height','drop_luck','lives','stash_cells'];
 const BC_EFFECTS=['heal','max_hp','upgrade_item','choose_upgrade','bag_grow','bag_grow_both','potion_charge','potion_max','gold','gold_pct','start_armor_pct','remove_curses','damage','gold_loss','seal_item','next_fight_status','enemy_buff','max_hp_temp','damage_current','steal_item','mimic','toll'];
+const BOON_EFFECTS=['dmg_flat','dodge','ward','armor_flat','dmg_pct','big_dmg_pct','small_dmg_pct','haste_pct','adj_pct','first_strike','boss_dmg_pct','high_hp_dmg','quick_start','poison_plus','burn_plus','bleed_plus','blind_plus','hinder_plus','dot_pct','bleed_pct','poison_decay','burn_decay','regen_start','heal_pct','max_hp_flat','max_hp_pct','armor_pct','start_armor_pct','dot_resist','dmg_taken','thorns','lifesteal','second_wind','debuff_decay','enrage_delay','potion_heal','potion_charge','potion_threshold','boss_refill','win_charge','gold_pct','shop_discount','free_reroll','shop_slot','sell_pct','loot_luck','double_drop','crawler_drop','bag_row','stash_plus','campfire_plus'];
 
 function loadData(){
-  const errors=[],D={S:JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),ST:JSON.parse(JSON.stringify(DEFAULT_STATUS)),ITEMS:{},MONSTERS:[],UPG:[],PATHS:[],BLESS:[],CURSE:[],SACRED:[],errors};
+  const errors=[],D={S:JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),ST:JSON.parse(JSON.stringify(DEFAULT_STATUS)),ITEMS:{},MONSTERS:[],UPG:[],PATHS:[],BLESS:[],CURSE:[],SACRED:[],BOONS:[],MINOR:[],errors};
   if(typeof window.GAME_DATA!=='string'){errors.push('game-data.js was not found. Keep it in the same folder as index.html.');return D}
   const lines=window.GAME_DATA.split(/\r?\n/);
-  const sec={settings:{},status:{},item:{},monster:{},upgrade:{},path:{},blessing:{},curse:{},sacred:{}};
+  const sec={settings:{},status:{},item:{},monster:{},upgrade:{},path:{},blessing:{},curse:{},sacred:{},boon:{},minor:{}};
   let cur=null;
   for(let n=0;n<lines.length;n++){
     const line=lines[n].replace(/(^|\s)#.*$/,'').trim();
@@ -550,7 +590,7 @@ function loadData(){
       if(!ITEM_NUM.includes(k)){errors.push(`${w}: unknown field "${k}"`);continue}
       it[k]=num(s[k],w+' → '+k);
     }
-    if(it.max_hp_pct<-0.1){errors.push(`${w}: max_hp_pct can't go below -0.10 (set to -0.10)`);it.max_hp_pct=-0.1}
+    if(it.max_hp_pct<-0.5){errors.push(`${w}: max_hp_pct can't go below -0.50 (set to -0.50)`);it.max_hp_pct=-0.5}
     const cells=[];(s.shape||[]).forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='X'||c==='x')cells.push([x,y])}));
     if(!cells.length){errors.push(`${w}: missing or empty shape`);continue}
     it.cells=cells;it.n=cells.length;
@@ -598,6 +638,13 @@ function loadData(){
     if(o.monster&&!D.MONSTERS.some(m=>m.id===o.monster)){errors.push(`${w}: no monster called "${o.monster}"`);continue}
     ({blessing:D.BLESS,curse:D.CURSE,sacred:D.SACRED})[kind].push(o);
   }
+  for(const kind of ['boon','minor'])for(const id in sec[kind]){
+    const s=sec[kind][id],w=`${kind}.${id} (line ${s._line})`;
+    const ef=(s.effect||'').split(',').map(x=>x.trim()).filter(Boolean),am=(s.amount||'').split(',').map(x=>num(x.trim(),w+' → amount'));
+    if(!ef.length||ef.some(e=>!BOON_EFFECTS.includes(e))){errors.push(`${w}: effect must be among ${BOON_EFFECTS.join(', ')}`);continue}
+    if(am.length!==ef.length){errors.push(`${w}: needs one amount per effect`);continue}
+    (kind==='boon'?D.BOONS:D.MINOR).push({id,name:s.name||id,pix:s.icon||'sparkle',fx:ef.map((k,i)=>[k,am[i]]),max:s.max?num(s.max,w):(kind==='minor'?999:1),weight:s.weight?num(s.weight,w):10});
+  }
   for(const t of D.S.start_items)if(!D.ITEMS[t])errors.push(`settings → start_items: no item called "${t}"`);
   for(const t of D.S.start_weapons)if(!D.ITEMS[t])errors.push(`settings → start_weapons: no item called "${t}"`);
   if(!Object.keys(D.ITEMS).length)errors.push('No valid items found.');
@@ -606,6 +653,9 @@ function loadData(){
   return D;
 }
 const D=loadData(),S=D.S,ST=D.ST,ITEMS=D.ITEMS;
+// boons: totals per effect for the current run (rebuilt by calcBoons)
+let BN={};const bn=k=>BN[k]||0;
+function calcBoons(){BN={};if(!run)return;const add=(list,got)=>{if(got)for(const b of list){const n=got[b.id];if(n)for(const [k,a] of b.fx)BN[k]=(BN[k]||0)+a*n}};add(D.BOONS,run.boons);add(D.MINOR,run.minors)}
 const POTION=Object.values(ITEMS).find(i=>i.charges&&i.heal_pct);
 const RELICS=Object.values(ITEMS).filter(i=>i.relic);
 
@@ -615,7 +665,7 @@ let meta=Object.assign({embers:0,best:0,speed:1,up:{}},store.get('pd2_meta',{}))
 const saveMeta=()=>store.set('pd2_meta',meta);
 const ulvl=id=>meta.up[id]||0;
 const upAmt=eff=>D.UPG.filter(u=>u.effect===eff).reduce((a,u)=>a+Math.min(ulvl(u.id),u.cost.length)*u.amount,0);
-const maxBW=()=>S.max_bag_width,maxBH=()=>S.max_bag_height+upAmt('bag_max_height');
+const maxBW=()=>S.max_bag_width,maxBH=()=>S.max_bag_height+upAmt('bag_max_height')+bn('bag_row');
 // difficulty tiers: 0 = normal; each tier compounds monster strength and rarity, adds embers
 const diffLv=()=>(run&&run.diff)||0,diffMon=()=>Math.pow(1+S.difficulty_monster_step,diffLv()),
   diffRare=()=>Math.pow(1+S.difficulty_rarity_step,diffLv()),diffEmb=em=>{const x=em*(1+S.difficulty_embers_step*diffLv());return Math.floor(x)+(Math.random()<x%1?1:0)};
@@ -669,14 +719,14 @@ function findSpot(t,pref=0){
 }
 const canMerge=(a,b)=>a&&b&&a!==b&&a.t===b.t&&a.tier===b.tier&&a.tier<5&&!ITEMS[a.t].charges&&!ITEMS[a.t].relic&&!a.sealed&&!b.sealed;
 const stashUsed=()=>run.stash.reduce((a,it)=>a+cellsOf(it.t),0);
-const stashCap=()=>S.stash_cells+upAmt('stash_cells');
+const stashCap=()=>S.stash_cells+upAmt('stash_cells')+bn('stash_plus');
 const value=it=>ITEMS[it.t].cost*Math.pow(2,it.tier-1);
-const sellValue=it=>Math.max(1,Math.floor(value(it)*S.sell_fraction));
-const buyPrice=it=>Math.max(1,Math.round(ITEMS[it.t].cost*S.tier_price[it.tier-1]*S.merchant_price_mult));
+const sellValue=it=>Math.max(1,Math.floor(value(it)*S.sell_fraction*(1+bn('sell_pct'))));
+const buyPrice=it=>Math.max(1,Math.round(ITEMS[it.t].cost*S.tier_price[it.tier-1]*S.merchant_price_mult*Math.max(.3,1-bn('shop_discount')+glob('shop_price_pct'))));
 const allItems=()=>[...run.bag.items,...run.stash];
 const potionItem=()=>allItems().find(i=>ITEMS[i.t].heal_pct&&ITEMS[i.t].charges);
 // healing potions: +1 charge per tier above 1
-const maxCharges=it=>{const d=ITEMS[it.t];return (d.charges||0)+(d.heal_pct?(it.tier||1)-1:0)+(d.heal_pct&&run?run.mods.potion_max:0)};
+const maxCharges=it=>{const d=ITEMS[it.t];return (d.charges||0)+(d.heal_pct?(it.tier||1)-1+bn('potion_charge'):0)+(d.heal_pct&&run?run.mods.potion_max:0)};
 const isPotion=it=>!!(ITEMS[it.t].heal_pct&&ITEMS[it.t].charges);
 // consumables (anything with charges): only one of each kind in the bag, so two never drink at once; the inventory can hold more
 const bagDupe=(t,self)=>!!ITEMS[t].charges&&run.bag.items.some(o=>o.t===t&&o!==self);
@@ -702,10 +752,10 @@ function stats(it,inBag){
   const dealsDmg=d.damage||d.poison||d.burn||d.bleed;
   if(inBag){
     for(const o of ADJ.get(it)||[]){const od=ITEMS[o.t],opm=S.passive_tier_mult[o.tier-1];
-      if(od.sharpen&&dealsDmg)dmul+=od.sharpen*opm;
-      if(od.haste&&d.cooldown)spd+=od.haste*opm;}
-    if(dealsDmg)dmul+=glob('all_damage');
-    if(d.cooldown)spd+=glob('all_speed');
+      if(od.sharpen&&dealsDmg)dmul+=od.sharpen*opm*(1+bn("adj_pct"));
+      if(od.haste&&d.cooldown)spd+=od.haste*opm*(1+bn("adj_pct"));}
+    if(dealsDmg)dmul+=glob('all_damage')+bn('dmg_pct')+(d.damage&&d.n>=4?bn('big_dmg_pct'):0)+(d.damage&&d.n<=2?bn('small_dmg_pct'):0);
+    if(d.cooldown)spd=Math.max(.2,spd+glob('all_speed')+bn('haste_pct'));
   }
   const s={dmul,spd};
   if(d.cooldown)s.cd=d.cooldown/spd;
@@ -715,11 +765,13 @@ function stats(it,inBag){
   if(d.sharpen)s.sharpen=d.sharpen*pm;
   if(d.haste)s.haste=d.haste*pm;
   if(d.cleanse)s.cleanse=Math.min(1,d.cleanse*pm);
+  if(inBag){if(s.damage)s.damage+=bn('dmg_flat');if(s.armor)s.armor*=1+bn('armor_pct');if(s.heal)s.heal*=1+bn('heal_pct');if(s.regen)s.regen*=1+bn('heal_pct')}
   return s;
 }
 function relicText(d){
   const b=[],c=[];
-  if(d.all_damage)b.push(L('all damage items <b>+{0}</b>',pct(d.all_damage)));
+  if(d.all_damage>0)b.push(L('all damage items <b>+{0}</b>',pct(d.all_damage)));
+  if(d.all_damage<0)c.push(L('all damage items <b>{0}</b>',pct(d.all_damage)));
   if(d.all_speed)b.push(L('all items act <b>+{0}</b> faster',pct(d.all_speed)));
   if(d.start_armor_pct)b.push(L('start fights with armor = <b>{0}</b> max HP',pct(d.start_armor_pct)));
   if(d.gold_pct)b.push(L('<b>+{0}</b> gold from wins',pct(d.gold_pct)));
@@ -728,6 +780,9 @@ function relicText(d){
   if(d.max_hp_pct<0)c.push(L('<b>{0}</b> max HP',pct(d.max_hp_pct)));
   for(const k of DEBUFFS)if(d['self_'+k])c.push(L('start fights with {0} {1} <b>{2}</b>',ST[k].icon,SN(k),d['self_'+k]));
   if(d.enemy_power)c.push(L('enemies <b>+{0}</b> stronger',pct(d.enemy_power)));
+  if(d.enemy_dmg_pct)c.push(L('enemies deal <b>+{0}</b> damage',pct(d.enemy_dmg_pct)));
+  if(d.dmg_taken_pct)c.push(L('you take <b>+{0}</b> damage',pct(d.dmg_taken_pct)));
+  if(d.shop_price_pct)c.push(L('shop prices <b>+{0}</b>',pct(d.shop_price_pct)));
   return {b,c};
 }
 const immuneSecs=it=>(ITEMS[it.t].immune||0)*S.passive_tier_mult[it.tier-1];
@@ -757,8 +812,8 @@ function describe(it,inBag){
   parts.push(`<small>${L('{0} cells · value 🪙{1}',d.n,value(it))}${it.tier<5?L(' · merge two tier {0} to upgrade',it.tier):L(' · max tier')}</small>`);
   return parts.join('<br>');
 }
-const maxHp=()=>{computeAdj();const base=S.hero_hp+upAmt('max_hp')+run.hpMod+run.bag.items.reduce((a,it)=>a+(stats(it,true).max_hp||0)+(ITEMS[it.t].relic?0:0),0);
-  return Math.max(1,Math.round(base*(1+glob('max_hp_pct'))*(run.hpCurse?1-run.hpCurse.amount:1)))};
+const maxHp=()=>{computeAdj();const base=S.hero_hp+upAmt('max_hp')+bn('max_hp_flat')+run.hpMod+run.bag.items.reduce((a,it)=>a+(stats(it,true).max_hp||0)+(ITEMS[it.t].relic?0:0),0);
+  return Math.max(1,Math.round(base*(1+glob('max_hp_pct')+bn('max_hp_pct'))*(run.hpCurse?1-run.hpCurse.amount:1)))};
 
 /* ---- sprites: rotate diagonal art upright, trim, pre-rotate in 90° steps ---- */
 const SPR={},SPRITE_SCALE=.84;
@@ -818,24 +873,25 @@ function shapeHTML(it,rot,sz,opt={}){
   return h;
 }
 function miniHTML(it,maxPx=64){
-  const cells=shapeCells(it.t,0),w=Math.max(...cells.map(c=>c[0]))+1,h=Math.max(...cells.map(c=>c[1]))+1;
+  const cells=shapeCells(it.t,it.rot||0),w=Math.max(...cells.map(c=>c[0]))+1,h=Math.max(...cells.map(c=>c[1]))+1;
   const sz=Math.min(22,Math.floor((maxPx-G*(Math.max(w,h)-1))/Math.max(w,h)));
-  return `<div class="mini it" style="--tc:${tcol(it)};filter:${outlineF(it)};position:relative;width:${w*(sz+G)-G}px;height:${h*(sz+G)-G}px">${shapeHTML(it,0,sz)}</div>`;
+  return `<div class="mini it" style="--tc:${tcol(it)};filter:${outlineF(it)};position:relative;width:${w*(sz+G)-G}px;height:${h*(sz+G)-G}px">${shapeHTML(it,it.rot||0,sz)}</div>`;
 }
 const tileInner=it=>`<span class="pips">${pips(it)}</span>${iconHTML(ITEMS[it.t],30)}<small>${it.charges!=null?'⚗️'+it.charges:(it.sealed?'🔒':'')+cellsOf(it.t)+'▦'}</small>`;
 
 /* =================== RUN FLOW =================== */
 function newRun(){
+  BN={};   // no boons yet (don't carry the last run's totals into the new bag size)
   const bs=upAmt('bag_size');
   run={floor:1,room:1,gold:S.start_gold+upAmt('start_gold'),lives:S.lives+upAmt('lives'),embers:0,nextUid:1,hpMod:0,
     mods:{gold_pct:0,start_armor_pct:0,potion_max:0},dread:null,nextFight:{},lastType:null,recent:[],freeBag:true,bossKills:0,pathHint:true,
-    bag:{w:Math.min(maxBW(),S.start_bag_width+bs),h:Math.min(maxBH(),S.start_bag_height+bs),items:[]},stash:[],loot:[],
-    hp:0,fork:null,path:null,node:null,nextMod:{},diff:Math.min(meta.diff||0,meta.diffUnlocked||0),noMerch:0,frozen:[]};
+    bag:{w:Math.min(maxBW(),S.start_bag_width),h:Math.min(maxBH(),S.start_bag_height+bs),items:[]},stash:[],loot:[],
+    hp:0,fork:null,path:null,node:null,nextMod:{},boons:{},minors:{},boonsDue:1,boonOffer:null,diff:Math.min(meta.diff||0,meta.diffUnlocked||0),noMerch:0,frozen:[]};
   run.hero=randomChar();
   // one random tier-1 weapon from start_weapons, then the fixed start_items
   const sw=S.start_weapons.filter(t=>ITEMS[t]),first=sw.length?[sw[Math.floor(Math.random()*sw.length)]]:[];
   for(const t of [...first,...S.start_items]){if(!ITEMS[t])continue;const sp=findSpot(t);const it=newItem(t,1);if(sp)run.bag.items.push({...it,...sp});else run.stash.push(it)}
-  run.hp=maxHp();
+  calcBoons();run.hp=maxHp();
   makeFork();saveRun();
 }
 function validateRun(){
@@ -856,10 +912,13 @@ function validateRun(){
     if(run.fork)run.fork.options=run.fork.options.filter(o=>D.PATHS.find(p=>p.id===o.theme));
     if(!run.node&&(!run.fork||!run.fork.options.length))makeFork();
     if(!run.hero)run.hero=randomChar();
+    if(!run.boons)run.boons={};if(!run.minors)run.minors={};calcBoons();
+    // older saves: the boss used to replace the last room; now it is its own room at the end
+    if(run.path&&!run.path.camp&&isBossFloor(run.floor)&&!run.path.types.some(t=>t==='boss'||t==='final')){const P=run.path;P.extra=P.types.map((t,i)=>!!(P.extra&&P.extra[i]));P.types.push(run.floor===S.final_floor?'final':'boss');P.extra.push(true)}
   }catch(e){run=null;store.del('pd4_run')}
 }
 function weighted(list,wf){const tot=list.reduce((a,x)=>a+Math.max(0,wf(x)),0);if(tot<=0)return list[0];let r=Math.random()*tot;for(const x of list){r-=Math.max(0,wf(x));if(r<=0)return x}return list[list.length-1]}
-const isBossFloor=f=>f===S.final_floor||(f>=S.first_boss_floor&&(f-S.first_boss_floor)%S.boss_every===0);
+const isBossFloor=f=>f===S.final_floor||S.boss_floors.includes(f);
 function pathRates(p){const r={};let tot=0;for(const e of ENC){r[e]=Math.max(0,p[e]+(run.nextMod[e]||0));if(e==='merchant'&&run.floor<S.merchant_from_floor)r[e]=0;tot+=r[e]}for(const e of ENC)r[e]=tot?r[e]/tot:0;return r}
 function makeFork(){
   const pool=[...D.PATHS],opts=[];
@@ -869,9 +928,8 @@ function makeFork(){
 function choosePath(i){
   run.pathHint=false;
   const o=run.fork.options[i],p=D.PATHS.find(x=>x.id===o.theme),types=[],extra=[];
-  // fixed extra rooms (not counted in the path length): first merchant before, campfire after
+  // fixed extra rooms (not counted in the path length): campfire, then the boss on boss floors
   const recent=[...(run.recent||[])];
-  if(S.guaranteed_merchant_floors.includes(run.floor)){types.push('merchant');extra.push(true);recent.push('merchant')}
   // special rooms: never the same as the room before, and half as likely if seen 2 rooms ago
   for(let k=0;k<o.len;k++){
     const p1=recent[recent.length-1],p2=recent[recent.length-2];
@@ -879,6 +937,7 @@ function choosePath(i){
     types.push(t);extra.push(false);recent.push(t);
   }
   if(p.end_campfire){types.push('campfire');extra.push(true)}
+  if(isBossFloor(run.floor)){types.push(run.floor===S.final_floor?'final':'boss');extra.push(true)}
   run.path={theme:o.theme,types,extra,len:o.len,idx:0,opt:i,luck:p.loot_luck};
   run.nextMod=p.next;
   startNode(true);
@@ -887,27 +946,27 @@ const pathExtra=(i=run.path.idx)=>!!(run.path.extra&&run.path.extra[i]);
 function cidx(){const P=run.path;if(!P)return 0;let c=0;for(let i=0;i<P.idx;i++)if(!(P.extra&&P.extra[i]))c++;return c}
 const pathLen=()=>run.path.len||run.path.types.length;
 function lastCounted(){const P=run.path;for(let i=P.types.length-1;i>=0;i--)if(!(P.extra&&P.extra[i]))return i;return P.types.length-1}
-function roomLabel(){if(pathExtra()){const t=run.path.types[run.path.idx];return t==='merchant'?L("Merchant's camp"):L('Resting spot')}return L('Room {0} of {1}',cidx()+1,pathLen())}
-function roomShort(){return pathExtra()?'★':`${cidx()+1}/${pathLen()}`}
+function roomLabel(){if(pathExtra()){const t=run.path.types[run.path.idx];return t==='merchant'?L("Merchant's camp"):t==='boss'?L('👑 Boss'):t==='final'?L('👑 Final boss'):L('Resting spot')}return L('Room {0} of {1}',cidx()+1,pathLen())}
+function roomShort(){const t=run.path.types[run.path.idx];return pathExtra()?(t==='boss'||t==='final'?'👑':'★'):`${cidx()+1}/${pathLen()}`}
+// bosses scale as if they were in room N of an average-length path, so a retry is just as strong
+const bossRoom=()=>Math.round((S.path_min_length+S.path_max_length)/2);
 function startNode(walk){
-  const f=run.floor,last=run.path.idx===lastCounted()&&!pathExtra();let type=run.path.types[run.path.idx],items=0;
-  if(pathExtra()&&type==='merchant')items=S.guaranteed_merchant_items;
-  if(last&&f===S.final_floor)type='final';
-  else if(last&&isBossFloor(f))type='boss';
-  else if(type==='enemy'&&Math.random()<crawlerShare(f))type='crawler';
+  const f=run.floor,extraRoom=pathExtra();let type=run.path.types[run.path.idx],items=0;
+  if(extraRoom&&type==='merchant')items=S.guaranteed_merchant_items;
+  if(type==='enemy'&&Math.random()<crawlerShare(f))type='crawler';
   // merchant pity: too many fights without a merchant -> this room becomes one
   let pity=false;
-  if(!last&&type!=='merchant'&&f>=S.merchant_from_floor&&S.merchant_pity_fights>0&&(run.noMerch||0)>=S.merchant_pity_fights){type='merchant';run.path.types[run.path.idx]='merchant';pity=true}
+  if(!extraRoom&&type!=='merchant'&&f>=S.merchant_from_floor&&S.merchant_pity_fights>0&&(run.noMerch||0)>=S.merchant_pity_fights){type='merchant';run.path.types[run.path.idx]='merchant';pity=true}
   const n={type};if(pity)n.pity=true;
   if(type==='enemy'||type==='boss'){n.type='enemy';n.enemy=makeEnemy(type==='boss')}
   if(type==='crawler'||type==='final'){n.type='enemy';n.enemy=makeCrawler(type==='final')}
   if(type==='merchant'){
     // frozen items from the last merchant come first
-    const fr=(run.frozen||[]).slice(0,S.merchant_items_max),cnt=Math.max(fr.length,items||rnd(S.merchant_items_min,S.merchant_items_max));
+    const fr=(run.frozen||[]).slice(0,S.merchant_items_max),cnt=Math.max(fr.length,(items||rnd(S.merchant_items_min,S.merchant_items_max))+bn('shop_slot'));
     // slot 0 always sells a healing potion (random tier), unless a frozen potion already came along
     const pot=fr.some(isPotion)?[]:[newPotion()].filter(Boolean);
     n.shop=[...pot,...fr,...rollShop(Math.max(0,cnt-fr.length-pot.length))];n.potSlot=pot.length?0:fr.findIndex(isPotion);n.rerolls=0;run.frozen=[];run.noMerch=0;n.merchant=randomChar(run.hero)}
-  if(type==='blessing')n.choices=pickDistinct(D.BLESS,3).map(b=>b.id);
+  if(type==='blessing')n.choices=pickDistinct(D.MINOR,1).map(b=>b.id);   // one random minor blessing
   if(type==='curse')n.choices=pickDistinct(D.CURSE,1).map(b=>b.id);   // Misfortune: one bad-luck event
   if(type==='sacred')n.choices=pickDistinct(D.SACRED,3).map(b=>b.id);
   if(type==='cursed')n.choices=pickDistinct(RELICS,2).map(r=>r.id);
@@ -917,24 +976,34 @@ function startNode(walk){
   if(walk&&S.walk_seconds>0)walkAnim(n,go);else go();
 }
 function openNodeModal(){
-  const n=node();if(!n||run.loot.length||n.done)return;
+  if(run.boonsDue>0&&!run.loot.length){boonModal();return}
+  const n=node();if(!n&&!run.loot.length){pathModal();return}
+  if(!n||run.loot.length||n.done)return;
   if(n.type==='campfire')campfireModal();
   else if(n.type==='curse')mishapModal();
-  else if(n.type==='blessing'||n.type==='sacred')bcModal();
+  else if(n.type==='blessing')blessingModal();
+  else if(n.type==='sacred')bcModal();
   else if(n.type==='cursed')relicModal();
   else if(n.type==='merchant'&&run.freeBag&&!run.giftShown){run.giftShown=true;saveRun();
     const b=run.bag,gift=dim=>{run.freeBag=false;if(dim==='w')b.w++;else b.h++;toast(L('🎒 Bag is now {0}×{1}',b.w,b.h));saveRun();renderGame()};
     modal(`<h2>${L('First Delve Gift')}</h2><p class="c">${L('Since this is your first delve, the merchant offers you <b>one free bag upgrade</b>.<br>Later upgrades cost gold.')}</p>`,
-      [{t:L('🎒 +1 column'),cls:'primary',disabled:b.w>=maxBW(),f:()=>gift('w')},{t:L('🎒 +1 row'),cls:'primary',disabled:b.h>=maxBH(),f:()=>gift('h')},{t:L('Later (keep it free at the shop)'),f:()=>{}}])}
+      [{t:L('🎒 +1 row'),cls:'primary',disabled:b.h>=maxBH(),f:()=>gift('h')},{t:L('Later (keep it free at the shop)'),f:()=>{}}])}
 }
 function advance(){
   if(run.loot.length){openDrop();return}
+  if(run.boonsDue>0){boonModal();return}
   {const n=node();if(n&&n.type==='merchant')run.frozen=n.shop.filter(it=>it&&it.frozen)}
   if(!pathExtra())run.room++;
   for(const it of allItems())if(it.sealed){it.sealed--;if(it.sealed<=0)delete it.sealed}
   if(run.hpCurse){run.hpCurse.rooms--;if(run.hpCurse.rooms<=0){run.hpCurse=null;toast(L('🪤 Your wounds close: max HP restored'))}}
   run.path.idx++;
-  if(run.path.idx>=run.path.types.length){run.floor++;makeFork();saveRun();renderGame();toast(L('🏰 Floor {0}: choose a path',run.floor))}
+  if(run.path.idx>=run.path.types.length){
+    const camp=run.path.camp;
+    if(!camp)run.floor++;
+    // guaranteed merchant floors: a merchant stop of its own before this floor's path choice
+    if(!camp&&S.guaranteed_merchant_floors.includes(run.floor)){
+      run.path={theme:null,types:['merchant'],extra:[true],len:0,idx:0,opt:-1,luck:0,camp:true};saveRun();startNode(true);return}
+    makeFork();saveRun();renderGame();setTimeout(pathModal,150)}
   else startNode(true);
 }
 function pickDistinct(list,n){const pool=[...list],out=[];while(out.length<n&&pool.length){const x=weighted(pool,o=>o.weight||10);pool.splice(pool.indexOf(x),1);out.push(x)}return out}
@@ -943,11 +1012,14 @@ function makeEnemy(boss){
   let pool=D.MONSTERS.filter(m=>m.boss===boss&&f>=m.min&&f<=m.max);
   if(!pool.length)pool=D.MONSTERS.filter(m=>m.boss===boss);
   if(!pool.length)pool=D.MONSTERS;
-  return enemyFrom(weighted(pool,x=>x.weight),boss);
+  // a boss you lost to on this floor won't come back: the retry is a different boss (same strength)
+  if(boss&&run.lastBoss&&run.lastBoss.floor===f&&pool.length>1)pool=pool.filter(m=>m.id!==run.lastBoss.id);
+  const m=weighted(pool,x=>x.weight);if(boss)run.lastBoss={floor:f,id:m.id};
+  return enemyFrom(m,boss);
 }
 function enemyFrom(m,boss,mult=1){
   const g=run.floor-1;
-  const rg=(1+S.monster_room_growth*(run.path?cidx():0))*diffMon()*mult,hg=Math.pow(S.monster_hp_growth,g)*rg,dg=Math.pow(S.monster_dmg_growth,g)*rg;
+  const rg=(1+S.monster_room_growth*(boss?bossRoom():run.path?cidx():0))*diffMon()*mult,hg=Math.pow(S.monster_hp_growth,g)*rg,dg=Math.pow(S.monster_dmg_growth,g)*rg;
   const e={id:m.id,icon:m.icon,sprite:m.sprite,flip:m.flip,name:m.name+(boss?' (Boss)':''),boss,cd:m.cooldown,
     hp:Math.round(m.hp*hg*(boss?S.boss_hp_mult:1)),dmg:+(m.damage*dg*(boss?S.boss_dmg_mult:1)).toFixed(1),
     armor:Math.round((m.armor||0)*dg),regen_pct:m.regen_pct||0};
@@ -962,14 +1034,14 @@ function crawlerShare(f){
 }
 const CRAWLER_NAMES=['Varn the Grim','Sister Hollow','Old Mordecai','Ash-Eyed Kael','Brannoch','Ysolde Thorn','Grisk Halfhand','The Pale Knight','Morwen Ashe','Dregan Coldhand','Hesk the Lost','Ilsa Rookwood','Corvin Blight','Maelis Dusk'];
 function makeCrawler(final){
-  const f=run.floor,g=f-1,rg=(1+S.monster_room_growth*cidx())*diffMon();
+  const f=run.floor,g=f-1,rg=(1+S.monster_room_growth*(final?bossRoom():cidx()))*diffMon();
   const count=Math.max(1,Math.round((S.crawler_items_base+S.crawler_items_per_floor*f)*(final?S.final_boss_items_mult:1)));
   const pool=Object.values(ITEMS).filter(i=>i.weight>0&&!i.relic&&!i.charges);
   const items=[];for(let k=0;k<count;k++)items.push({t:weighted(pool,i=>i.weight).id,tier:rollTier(f,final?.15:0)});
   const power=S.crawler_power*rg;
   const bonusHp=items.reduce((a,it)=>a+(ITEMS[it.t].max_hp||0)*S.tier_mult[it.tier-1],0)*power;
   const hp=Math.round(S.crawler_hp*Math.pow(S.monster_hp_growth,g)*rg*(final?S.final_boss_hp_mult:1)+bonusHp);
-  const bag={w:Math.min(maxBW(),S.start_bag_width+Math.floor(f/2)+(final?1:0)),h:Math.min(maxBH(),S.start_bag_height+Math.floor((f-1)/2)+(final?1:0))};
+  const bag={w:maxBW(),h:Math.min(maxBH()+2,S.start_bag_height+Math.floor(f/2)+(final?1:0))};
   const name=CRAWLER_NAMES[Math.floor(Math.random()*CRAWLER_NAMES.length)];
   return {crawler:true,final,boss:final,icon:'🗡️',sprite:randomChar(run.hero),flip:true,name:final?name+' (Final Boss)':name,
     hp,dmg:0,cd:1,armor:0,regen_pct:0,items,bag,power};
@@ -987,9 +1059,9 @@ function crawlerStats(e,it){
   return s;
 }
 function enemyPower(){computeAdj();return (run.dread?1+run.dread.amount:1)*(1+glob('enemy_power'))}
-function effEnemy(){const e=node().enemy,p=enemyPower();if(p===1)return {...e,threat:1};
-  const o={...e,threat:p,hp:Math.round(e.hp*p),dmg:+(e.dmg*p).toFixed(1)};if(e.crawler)o.power=(e.power||1)*p;
-  for(const k of ['poison','burn','bleed'])if(e[k])o[k]=+(e[k]*p).toFixed(1);return o}
+function effEnemy(){const e=node().enemy,p=enemyPower(),pd=p*(1+glob('enemy_dmg_pct'));if(p===1&&pd===1)return {...e,threat:1};
+  const o={...e,threat:pd,hp:Math.round(e.hp*p),dmg:+(e.dmg*pd).toFixed(1)};if(e.crawler)o.power=(e.power||1)*pd;
+  for(const k of ['poison','burn','bleed'])if(e[k])o[k]=+(e[k]*pd).toFixed(1);return o}
 // tier odds: floor-1 weights x growth^(floor-1); luck (Fortune upgrade, lucky paths) favours higher tiers
 function tierOdds(f,extra=0){
   const luck=upAmt('drop_luck')+extra;
@@ -1000,19 +1072,18 @@ function rollTier(f,extra=0){
   const p=tierOdds(f,extra);let x=Math.random();
   for(let i=0;i<5;i++){x-=p[i];if(x<0)return i+1}return 1;
 }
-function rollItem(extra){const pool=Object.values(ITEMS).filter(i=>i.weight>0&&!i.relic);return newItem(weighted(pool,i=>i.weight).id,rollTier(run.floor,extra))}
+function rollItem(extra){const pool=Object.values(ITEMS).filter(i=>i.weight>0&&!i.relic);return newItem(weighted(pool,i=>i.weight).id,rollTier(run.floor,(extra||0)+bn('loot_luck')))}
 function rollShop(n){return Array.from({length:n},()=>rollItem(0))}
 function lifeLoss(f){let l=1;for(const [fl,n] of S.life_loss)if(f>=fl)l=n;return l}
 function growBag(){
   const b=run.bag;
-  if(b.w<maxBW()&&(b.w<=b.h||b.h>=maxBH()))b.w++;
-  else if(b.h<maxBH())b.h++;
+  if(b.h<maxBH())b.h++;            // the bag only grows in rows (it is always max width)
   else return '';
   return L('Your bag grew to {0}×{1}!',b.w,b.h);
 }
 function addCharges(n){let g=0;for(const p of allItems().filter(isPotion)){const a=Math.min(n-g,maxCharges(p)-p.charges);if(a>0){p.charges+=a;g+=a}if(g>=n)break}return g}
 const bagPrice=()=>Math.round(S.bag_price_fights*(S.win_gold_base+S.win_gold_per_room*run.room)*(run.bag.w*run.bag.h)/(S.start_bag_width*S.start_bag_height));
-const rerollCost=n=>Math.round(S.reroll_cost_per_floor*run.floor*Math.pow(S.reroll_cost_growth,(n&&n.rerolls)||0));
+const rerollCost=n=>{const r=(n&&n.rerolls)||0,f=bn('free_reroll');return r<f?0:Math.round(S.reroll_cost_per_floor*run.floor*Math.pow(S.reroll_cost_growth,r-f))};
 
 /* =================== ANIMATED FIGHTERS (LootStrike strips) =================== */
 const ANIMS=window.ANIMS||{},ANIM_BASE='assets/sprites/lootstrike/',FIGHTER_H=80,FIGHTERS={};
@@ -1111,6 +1182,7 @@ function renderGame(){
   $('#gFloor').textContent=run.floor;setGold(run.gold);$('#gLives').textContent=run.lives;
   $('#gHp').textContent=Math.ceil(run.hp)+'/'+Math.round(mh);
   $('#gPath').textContent=run.path?' · '+roomShort():'';
+  $('#gBoons').innerHTML=PI('sparkle',16)+' <b>'+boonCount()+'</b>';
   const isEnemy=n&&n.type==='enemy';
   $('#arena').style.display=isEnemy?'flex':'none';
   $('#stage').style.display=isEnemy?'none':'block';
@@ -1119,9 +1191,9 @@ function renderGame(){
   const tr=$('#trash'),selling=n&&n.type==='merchant';
   tr.textContent=selling?L('🪙 Sell'):L('🗑 Trash');tr.classList.toggle('sell',selling);
   if(isEnemy){if(phase!=='battle')renderArenaPrep()}else renderStage();
-  const bm=$('#bMain');bm.disabled=false;bm.classList.toggle('hint',!n&&!run.loot.length&&!!run.pathHint&&run.floor===1);
+  const bm=$('#bMain');bm.disabled=false;bm.classList.remove('hint');
   if(run.loot.length)bm.textContent=L('🎁 Decide on new item');
-  else if(!n){bm.textContent=L('↑ Choose a path');bm.disabled=true}
+  else if(!n)bm.textContent=L('↑ Choose a path');
   else if(isEnemy)bm.textContent=n.cleared?L('➡️ Continue'):L('⚔️ Fight');
   else if(n.type==='merchant')bm.textContent=L('🚪 Leave shop');
   else bm.textContent=n.done?L('➡️ Continue'):L('✨ Open');
@@ -1136,9 +1208,9 @@ function renderStage(){
     st.innerHTML=`<div class="stTitle">${L('🗺️ Floor {0}: choose a path',run.floor)} <small>${f.blocked.length?L('⛔ = you fell there'):L('tap to look')}</small></div><div class="forks">`+
       f.options.map((o,i)=>{const p=D.PATHS.find(x=>x.id===o.theme),bl=f.blocked.includes(i);
         return `<div class="fork${bl?' blocked':''}" data-fork="${i}"><div class="fi">${bl?'⛔':p.icon}</div><div class="fn">${esc(p.name)}</div><div class="fl">${L('{0} rooms',o.len)}${p.loot_luck?" · 🍀":""}${p.end_campfire?" · 🔥":""}${isBossFloor(run.floor)?" · 👑":""}</div>
-        ${dangerBar(o,'')}</div>`}).join('')+(run.pathHint&&run.floor===1?`<div class="pathHint" style="background-image:url(${HINT_ARROW})"></div>`:'')+`</div>`+
+        ${dangerBar(o,'')}</div>`}).join('')+`</div>`+
       (cc?`<div style="margin-top:6px">${cc}</div>`:'');
-    st.querySelectorAll('[data-fork]').forEach(el=>el.onclick=()=>forkModal(+el.dataset.fork));
+    st.querySelectorAll('[data-fork]').forEach(el=>el.onclick=pathModal);
   }else if(n.type==='merchant'){
     const missing=allItems().filter(i=>ITEMS[i.t].charges).reduce((a,i)=>a+Math.max(0,maxCharges(i)-i.charges),0),rc=missing*S.potion_refill_cost;
     let pbtn='';
@@ -1148,11 +1220,11 @@ function renderStage(){
     const bagBtn=(id,lbl,ok)=>`<button class="btn${free?' primary':''}" id="${id}" ${ok?'':'disabled'} style="flex:1;padding:7px 4px;font-size:12px">${lbl} · ${free?L('FREE'):'🪙'+bp}</button>`;
     const owned=new Set([...run.bag.items,...run.stash].filter(i=>!ITEMS[i.t].charges&&!ITEMS[i.t].relic).map(i=>i.t));
     st.innerHTML=`<div class="stTitle"><span class="big" id="merchAnim" style="font-size:22px">🧙</span> ${L('Merchant')} <small style="margin-left:6px">${L('tap to 🔒 freeze')}</small><button class="btn rr" id="bReroll" ${run.gold<rerollCost(n)?'disabled':''}>${L('🎲 Reroll')} · 🪙${rerollCost(n)}</button></div><div class="shop">`+
-      n.shop.map((it,i)=>it?`<div class="stt${run.gold<buyPrice(it)?' poor':''}${it.frozen?' frozen':''}${owned.has(it.t)?' owned':''}" data-shop="${i}" style="--tc:${tcol(it)}"><span class="pips">${pips(it)}</span>${iconHTML(ITEMS[it.t],26)}<div class="price">🪙${buyPrice(it)}</div>${it.frozen?'<div class="frz">🔒</div>':''}${owned.has(it.t)?'<div class="own">▲</div>':''}</div>`:`<div class="stt sold" style="--tc:#444">✓</div>`).join('')+
-      `</div><div class="row" style="margin-top:6px;gap:5px">${bagBtn('bCol',L('🎒 +1 column'),cw)}${bagBtn('bRow',L('🎒 +1 row'),chh)}${pbtn}</div>`;
+      n.shop.map((it,i)=>it?`<div class="stt${run.gold<buyPrice(it)?' poor':''}${it.frozen?' frozen':''}${owned.has(it.t)?' owned':''}" data-shop="${i}" style="--tc:${tcol(it)}"><span class="pips">${pips(it)}</span>${iconHTML(ITEMS[it.t],26)}<div class="price">🪙${buyPrice(it)}</div>${it.frozen?'<div class="frz">🔒</div>':''}${owned.has(it.t)?'<div class="own">▲</div>':''}</div>`:``).join('')+
+      `</div><div class="row" style="margin-top:6px;gap:5px">${bagBtn('bRow',L('🎒 +1 row'),chh)}${pbtn}</div>`;
     const buyBag=dim=>{const c=run.freeBag?0:bagPrice();if(run.gold<c){toast(L('Not enough gold'));return}run.gold-=c;run.freeBag=false;
       if(dim==='w')run.bag.w++;else run.bag.h++;toast(L('🎒 Bag is now {0}×{1}',run.bag.w,run.bag.h));saveRun();renderGame()};
-    $('#bCol').onclick=()=>buyBag('w');$('#bRow').onclick=()=>buyBag('h');
+    $('#bRow').onclick=()=>buyBag('h');
     $('#bReroll').onclick=()=>{const c=rerollCost(n);if(run.gold<c){toast(L('Not enough gold'));return}run.gold-=c;n.rerolls=(n.rerolls||0)+1;
       n.shop=n.shop.map((it,i)=>it&&it.frozen?it:i===n.potSlot?newPotion():rollItem(0));closeSheet();saveRun();renderGame();toast(L('🎲 New wares!'))};
     const r=$('#bRefill');if(r)r.onclick=()=>{if(run.gold<rc){toast(L('Not enough gold'));return}run.gold-=rc;for(const i of allItems())if(ITEMS[i.t].charges)i.charges=maxCharges(i);saveRun();renderGame()};
@@ -1165,7 +1237,7 @@ function renderStage(){
 function renderBag(){
   const {w,h,items}=run.bag,wrap=$('#bagWrap');
   const aw=wrap.clientWidth-14,ah=wrap.clientHeight-14;
-  CS=Math.max(16,Math.floor(Math.min((aw-G*(w-1))/w,(ah-G*(h-1))/h,58)));
+  CS=Math.max(16,Math.floor(Math.min((aw-G*(w-1))/w,(ah-G*(h-1))/h,document.body.classList.contains("land")?76:58)));
   const bi=$('#bagIn');bi.style.width=(w*(CS+G)-G)+'px';bi.style.height=(h*(CS+G)-G)+'px';
   let html='';
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)html+=`<div class="bc" style="left:${x*(CS+G)}px;top:${y*(CS+G)}px;width:${CS}px;height:${CS}px"></div>`;
@@ -1211,7 +1283,7 @@ function renderArenaPrep(){
 function inspectCrawler(){
   const n=node();if(!n||!n.enemy||!n.enemy.crawler)return;const e=effEnemy();
   const list=[...e.items].sort((a,b)=>b.tier-a.tier).map(it=>`<div class="citem" style="--tc:${tcol(it)}">${iconHTML(ITEMS[it.t],28)}<span>${esc(ITEMS[it.t].name)}</span><b style="color:${tcol(it)}">${'◆'.repeat(it.tier)}</b></div>`).join('');
-  modal(`<h2>🗡️ ${esc(e.name)}</h2><p class="c">${L('A rival crawler · {0} HP · bag {1}×{2}',e.hp,e.bag.w,e.bag.h)}<br><small>${e.final?L('Win to conquer the dungeon.'):L('Win to take {0} items from this bag (and maybe the bag itself).',S.crawler_drops)}</small></p><div class="clist">${list}</div>`,[{t:L('Close'),f:()=>{}}]);
+  modal(`<h2>🗡️ ${esc(e.name)}</h2><p class="c">${L('A rival crawler · {0} HP · bag {1}×{2}',e.hp,e.bag.w,e.bag.h)}<br><small>${e.final?L('Win to conquer the dungeon.'):L('Win to take {0} items from this bag. Its best item drops {1} of the time.',S.crawler_drops,pct(S.crawler_best_chance))}</small></p><div class="clist">${list}</div>`,[{t:L('Close'),f:()=>{}}]);
 }
 $('#enemyF').addEventListener('click',()=>{if(phase==='prep')inspectCrawler()});
 
@@ -1306,12 +1378,12 @@ function openSheet(src){
   computeAdj();
   let btns='';
   if(prep){
-    if(src.kind==='shop')btns=`<button class="btn primary" id="sBuy" ${run.gold<buyPrice(it)?'disabled':''}>${L('Buy 🪙{0}',buyPrice(it))}</button><button class="btn" id="sFreeze">${it.frozen?L('🔓 Unfreeze'):L('🔒 Freeze')}</button>`;
+    if(src.kind==='shop')btns=`<button class="btn primary" id="sBuy" ${run.gold<buyPrice(it)?'disabled':''}>${L('Buy 🪙{0}',buyPrice(it))}</button><button class="btn" id="sTurn">${L('⟳ Rotate')}</button><button class="btn" id="sFreeze">${it.frozen?L('🔓 Unfreeze'):L('🔒 Freeze')}</button>`;
     else{
       if((inBag||src.kind==='stash')&&mergeTwin(it))btns+=`<button class="btn primary" id="sMerge">${L('⇪ Merge')}</button>`;
       if(it.charges>0)btns+=`<button class="btn primary" id="sDrink">${L('⚗️ Drink')}</button>`;
       if(inBag)btns+=`<button class="btn" id="sRot">${L('⟳ Rotate')}</button><button class="btn" id="sToStash">${L('📦 To inventory')}</button>`;
-      else btns+=`<button class="btn" id="sToBag">${L('🎒 To bag')}</button>`;
+      else btns+=`<button class="btn" id="sTurn">${L('⟳ Rotate')}</button><button class="btn" id="sToBag">${L('🎒 To bag')}</button>`;
       btns+=merchant?`<button class="btn" id="sSell">${L('🪙 Sell {0}',sellValue(it))}</button>`:`<button class="btn danger" id="sTrash">🗑</button>`;
     }
   }
@@ -1319,6 +1391,7 @@ function openSheet(src){
   $('#sheet').classList.add('on');
   const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
   on('#sClose',closeSheet);
+  on('#sTurn',()=>{it.rot=((it.rot||0)+1)%4;saveRun();renderGame();openSheet(src)});
   on('#sRot',()=>{if(rotateInPlace(it))openSheet(src);else closeSheet()});
   on('#sToStash',()=>{closeSheet();moveToStash(src)});
   on('#sToBag',()=>{closeSheet();moveToBag(src)});
@@ -1340,7 +1413,7 @@ function mergeWithTwin(it){
 }
 function drinkOutside(it){
   const mh=maxHp();if(run.hp>=mh){toast(L('HP is already full'));return}
-  const h=Math.min(mh-run.hp,mh*ITEMS[it.t].heal_pct);run.hp+=h;it.charges--;toast(`+${Math.round(h)} HP`);saveRun();renderGame();
+  const h=Math.min(mh-run.hp,mh*(ITEMS[it.t].heal_pct+bn('potion_heal')));run.hp+=h;it.charges--;toast(`+${Math.round(h)} HP`);saveRun();renderGame();
 }
 
 /* =================== ITEM ACTIONS =================== */
@@ -1406,25 +1479,30 @@ function openDrop(i=0,bought=false){
     {t:L('🎒 Put in bag'),cls:'primary',disabled:!bagOk,f:()=>{moveToBag(src);nextLoot()}},
     {t:room?L('📦 Keep (to inventory)'):L('📦 Inventory full'),disabled:!room,f:()=>{moveToStash(src);nextLoot()}},
     ...(canSell?[{t:sellTxt,f:()=>{sellSrc(src);nextLoot()}}]:[]),
+    {t:L('⟳ Rotate'),f:()=>{it.rot=((it.rot||0)+1)%4;saveRun();renderGame();openDrop(i,bought)}},
     {t:L('Decide later (make room first)'),f:()=>{renderGame();toast(L('Drag the NEW item, or tap it to decide'))}}
   ]);
 }
 function nextLoot(){if(run.loot.length)setTimeout(()=>openDrop(0),150);else setTimeout(openNodeModal,150)}
 
 /* =================== ENCOUNTER MODALS =================== */
-function forkModal(i){
+/* path choice: one popup with all paths of this floor; tap a path to take it */
+function pathModal(){
+  if(!run||node()||!run.fork)return;
   if(run.loot.length){openDrop();return}
-  const o=run.fork.options[i],p=D.PATHS.find(x=>x.id===o.theme);
-  modal(`<h2>${p.icon} ${esc(p.name)}</h2><p class="c" style="margin-bottom:0">${L('Floor {0}',run.floor)} · ${L('{0} rooms',o.len)}${run.floor===S.final_floor?L(" · 👑 FINAL BOSS at the end"):isBossFloor(run.floor)?L(" · 👑 boss at the end"):""}${p.end_campfire?"<br>"+L("🔥 A campfire waits at the end of this path"):""}${p.loot_luck?L(' · 🍀 better loot'):''}</p>`+
-    dangerBar(o,' bigbar')+
-    `<div class="bigleg">${[[DANGER_COL,'Danger',ENC.filter(e=>DANGER.includes(e))],[SAFE_COL,'Safe',ENC.filter(e=>!DANGER.includes(e))]].map(([c,lbl,list])=>{
-      const l=list.filter(e=>o.rates[e]>0);return l.length?`<span><b style="background:${c}"></b><i style="font-style:normal;color:${c}">${L(lbl)}:</i> ${l.map(e=>L(ENC_NAME[e])).join(' · ')}</span>`:''}).join('')}</div>`,
-    [{t:L('Take this path'),cls:'primary',f:()=>choosePath(i)},{t:L('Back'),f:()=>{}}]);
+  if(run.boonsDue>0){boonModal();return}
+  const f=run.fork,boss=run.floor===S.final_floor?L(' · 👑 FINAL BOSS at the end'):isBossFloor(run.floor)?L(' · 👑 boss at the end'):'';
+  const rows=f.options.map((o,i)=>{const p=D.PATHS.find(x=>x.id===o.theme),bl=f.blocked.includes(i);
+    const leg=[[DANGER_COL,ENC.filter(e=>DANGER.includes(e))],[SAFE_COL,ENC.filter(e=>!DANGER.includes(e))]].map(([c,list])=>{
+      const l=list.filter(e=>o.rates[e]>0);return l.length?`<span><b style="background:${c}"></b>${l.map(e=>L(ENC_NAME[e])).join(' · ')}</span>`:''}).join('');
+    return `<div class="prow${bl?' blocked':''}" data-p="${i}"><div class="phead"><span class="pi">${bl?'⛔':p.icon}</span><span><b>${esc(p.name)}</b><small>${L('{0} rooms',o.len)}${boss}${p.end_campfire?' · '+(isBossFloor(run.floor)?L('🔥 campfire before the boss'):L('🔥 campfire at the end')):''}${p.loot_luck?L(' · 🍀 better loot'):''}${bl?' · '+L('⛔ you fell here'):''}</small></span></div>${dangerBar(o,' bigbar')}<div class="bigleg">${leg}</div></div>`}).join('');
+  modal(`<h2>${L('🗺️ Floor {0}: choose a path',run.floor)}</h2><div class="prows">${rows}</div>`,[{t:L('Close'),f:()=>{}}]);
+  $('#modalBox').querySelectorAll('.prow:not(.blocked)').forEach(el=>el.onclick=()=>{$('#modal').classList.remove('on');choosePath(+el.dataset.p)});
 }
 function finishNode(){const n=node();n.done=true;saveRun();advance()}
 function campfireModal(){
-  const mh=maxHp(),h=Math.min(mh-run.hp,mh*S.campfire_heal);
-  modal(`${sigilImg('campfire',96)}<h2>${L('🔥 Campfire')}</h2><p class="c">${L('You rest by the fire.<br>Heal <b>{0}</b> HP ({1} of max).',Math.round(h),pct(S.campfire_heal))}</p>`,
+  const mh=maxHp(),ch=S.campfire_heal+bn('campfire_plus'),h=Math.min(mh-run.hp,mh*ch);
+  modal(`${sigilImg('campfire',96)}<h2>${L('🔥 Campfire')}</h2><p class="c">${L('You rest by the fire.<br>Heal <b>{0}</b> HP ({1} of max).',Math.round(h),pct(ch))}</p>`,
     [{t:L('Rest'),cls:'primary',f:()=>{run.hp+=h;toast(`+${Math.round(h)} HP`);finishNode()}}]);
 }
 function bcText(o){
@@ -1535,6 +1613,98 @@ function mishapModal(){
   }
   modal(head(txt(),bcText(o)),[{t:L('Carry on'),cls:'primary',f:()=>applyBC(o)}]);
 }
+/* ---- Boons: pick 1 of 3 at the start of a run and after each boss ---- */
+const spct=a=>(a>0?'+':'')+pct(a);
+const BOON_TEXT={
+  dmg_flat:a=>L('+{0} damage on every hit',a),
+  dodge:a=>L('{0} chance to dodge enemy hits',pct(a)),
+  ward:a=>L('resist the first {0} debuff(s) each fight',a),
+  armor_flat:a=>L('+{0} armor at the start of each fight',a),
+  dmg_pct:a=>L('{0} damage for all damage items',spct(a)),
+  big_dmg_pct:a=>L('{0} damage for weapons with 4+ cells',spct(a)),
+  small_dmg_pct:a=>L('{0} damage for weapons with 1-2 cells',spct(a)),
+  haste_pct:a=>a>=0?L('all items act {0} faster',pct(a)):L('all items act {0} slower',pct(-a)),
+  adj_pct:a=>L('{0} to Whetstone and Mana Orb boosts',spct(a)),
+  first_strike:a=>L('your first hit each fight deals {0} damage',spct(a)),
+  boss_dmg_pct:a=>L('{0} damage against bosses',spct(a)),
+  high_hp_dmg:a=>L('{0} damage while above 80% HP',spct(a)),
+  quick_start:a=>L('items start each fight {0} charged',pct(a)),
+  poison_plus:a=>L('+{0} {1} each time you apply it',a,ST.poison.icon+' '+SN('poison')),
+  burn_plus:a=>L('+{0} {1} each time you apply it',a,ST.burn.icon+' '+SN('burn')),
+  bleed_plus:a=>L('+{0} {1} each time you apply it',a,ST.bleed.icon+' '+SN('bleed')),
+  blind_plus:a=>L('{1} lasts {0}s longer when you apply it',a,ST.blind.icon+' '+SN('blind')),
+  hinder_plus:a=>L('{1} lasts {0}s longer when you apply it',a,ST.hinder.icon+' '+SN('hinder')),
+  dot_pct:a=>L('your poison and burn deal {0} damage',spct(a)),
+  bleed_pct:a=>L('your bleed deals {0} damage',spct(a)),
+  poison_decay:a=>L('your {1} wears off {0} slower',pct(a),SN('poison')),
+  burn_decay:a=>L('your {1} wears off {0} slower',pct(a),SN('burn')),
+  regen_start:a=>L('start every fight with {0} regen',a),
+  heal_pct:a=>L('{0} healing from heal and regen items',spct(a)),
+  max_hp_flat:a=>L('{0} max HP',(a>0?'+':'')+a),
+  max_hp_pct:a=>L('{0} max HP',spct(a)),
+  armor_pct:a=>L('{0} armor from armor items',spct(a)),
+  start_armor_pct:a=>L('start fights with armor = {0} of max HP',pct(a)),
+  dot_resist:a=>L('poison, burn and bleed hurt you {0} less',pct(a)),
+  dmg_taken:a=>L('enemy hits hurt you {0} less',pct(a)),
+  thorns:a=>L('enemy hits also deal {0} of the damage back',pct(a)),
+  lifesteal:a=>L('heal {0} of the damage you deal',pct(a)),
+  second_wind:a=>L('once per fight, at 0 HP come back with {0} HP',pct(a)),
+  debuff_decay:a=>L('debuffs on you wear off {0} faster',pct(a)),
+  enrage_delay:a=>L('enemies enrage {0}s later',a),
+  potion_heal:a=>L('healing potions heal {0} more',pct(a)),
+  potion_charge:a=>L('healing potions hold +{0} charge',a),
+  potion_threshold:a=>L('potions drink themselves at {0} higher HP',pct(a)),
+  boss_refill:a=>L('refill all potions after each boss'),
+  win_charge:a=>L('{0} chance to regain a potion charge after each win',pct(a)),
+  gold_pct:a=>L('{0} gold from wins',spct(a)),
+  shop_discount:a=>a>=0?L('shop prices {0} lower',pct(a)):L('shop prices {0} higher',pct(-a)),
+  free_reroll:a=>L('{0} free reroll at every merchant',a),
+  shop_slot:a=>L('merchants sell {0} more items',a),
+  sell_pct:a=>L('items sell for {0} more',pct(a)),
+  loot_luck:a=>L('better loot ({0} luck)',spct(a)),
+  double_drop:a=>L('{0} chance of a second drop',spct(a)),
+  crawler_drop:a=>L('take {0} more item from crawlers',a),
+  bag_row:a=>L('bag +{0} row',a),
+  stash_plus:a=>L('+{0} inventory cells',a),
+  campfire_plus:a=>L('campfires heal {0} more',pct(a))};
+const boonDesc=(b,n=1)=>b.fx.map(([k,a])=>BOON_TEXT[k](+(a*n).toFixed(3))).join(' · ');
+const boonCount=()=>run?[run.boons,run.minors].reduce((t,o)=>t+Object.values(o||{}).reduce((a,n)=>a+n,0),0):0;
+function boonModal(){
+  if(!run.boonOffer||!run.boonOffer.length){   // keep the offer in the save so a reload can't reroll it
+    run.boonOffer=pickDistinct(D.BOONS.filter(b=>(run.boons[b.id]||0)<b.max),3).map(b=>b.id);saveRun()}
+  const opts=run.boonOffer.map(id=>D.BOONS.find(b=>b.id===id)).filter(Boolean);
+  if(!opts.length){run.boonsDue=0;run.boonOffer=null;saveRun();openNodeModal();return}
+  choiceModal(PI('sparkle',28)+' '+L('Choose a Boon'),L('It lasts for the whole run.'),
+    opts.map(b=>{const n=run.boons[b.id]||0;return {icon:PI(b.pix,32),name:esc(b.name)+(b.max>1?` <small>(${n+1}/${b.max})</small>`:''),desc:boonDesc(b)}}),
+    k=>takeBoon(opts[k]));
+}
+function takeBoon(b){
+  const mh0=maxHp();
+  run.boons[b.id]=(run.boons[b.id]||0)+1;run.boonsDue=Math.max(0,(run.boonsDue||1)-1);run.boonOffer=null;calcBoons();
+  for(const [k,a] of b.fx)if(k==='bag_row')run.bag.h=Math.min(maxBH(),run.bag.h+a);
+  const mh=maxHp();if(mh>mh0)run.hp+=mh-mh0;run.hp=Math.min(run.hp,mh);
+  toast(L('Boon: {0}',b.name));saveRun();renderGame();setTimeout(openNodeModal,150);
+}
+function showBoons(){
+  if(!run)return;
+  const row=(b,n)=>`<div class="citem" style="--tc:var(--line)">${PI(b.pix,24)}<span><b>${esc(b.name)}</b>${n>1?' ×'+n:''}<br><small>${boonDesc(b,n)}</small></span></div>`;
+  const list=D.BOONS.filter(b=>run.boons&&run.boons[b.id]),minor=D.MINOR.filter(b=>run.minors&&run.minors[b.id]);
+  modal(`<h2>${PI('sparkle',24)} ${L('Boons')}</h2>`+(list.length?`<div class="clist">${list.map(b=>row(b,run.boons[b.id])).join('')}</div>`:`<p class="c">${L('No boons yet. You choose one at the start of a run and after each boss.')}</p>`)+
+    (minor.length?`<h3 style="margin:4px 0 6px">${L('Blessings')}</h3><div class="clist">${minor.map(b=>row(b,run.minors[b.id])).join('')}</div>`:''),
+    [{t:L('Close'),f:()=>{}}]);
+}
+// Blessing room: one random minor power-up for the rest of the run (stacks with no limit)
+function blessingModal(){
+  const n=node();let b=D.MINOR.find(x=>x.id===(n.choices||[])[0]);
+  if(!b){b=pickDistinct(D.MINOR,1)[0];if(!b){finishNode();return}n.choices=[b.id];saveRun()}
+  const have=(run.minors&&run.minors[b.id])||0;
+  modal(`${sigilImg('blessing',96)}<h2>${L('✨ Blessing')}</h2><p class="c">${L('A small gift that lasts the whole run.')}</p>`+
+    `<div class="citem" style="--tc:var(--gold);margin-bottom:12px">${PI(b.pix,32)}<span><b>${esc(b.name)}</b>${have?` <small>(×${have+1})</small>`:''}<br><small>${boonDesc(b)}</small></span></div>`,
+    [{t:L('Receive'),cls:'primary',f:()=>{
+      const mh0=maxHp();run.minors=run.minors||{};run.minors[b.id]=have+1;calcBoons();
+      const mh=maxHp();if(mh>mh0)run.hp+=mh-mh0;run.hp=Math.min(run.hp,mh);
+      toast(L('Blessing: {0}',b.name));finishNode()}}]);
+}
 function chooseUpgradeModal(){
   const c=allItems().filter(i=>i.tier<5&&!ITEMS[i.t].charges&&!ITEMS[i.t].relic);
   if(!c.length){run.gold+=50;toast(L('Nothing to upgrade: +50 gold'));finishNode();return}
@@ -1630,9 +1800,6 @@ function updateDrag(){
       for(const [x,y] of cells){const X=bx-kx0+x,Y=by-ky0+y;if(X>=0&&Y>=0&&X<w&&Y<h)pv+=pvCell(X,Y,"bad")}
     }else{
       const ox=bx-kx,oy=by-ky,self=drag.kind==='bag'?drag.ref:null;let ok=canPlace(drag.t,drag.rot,ox,oy,self),plan=null;
-      // doesn't fit this way round: turn it (around the held cell) if another rotation fits cleanly
-      if(!ok)for(let i=1;i<4;i++){const r=(drag.rot+i)%4,[ax,ay]=shapeCells(drag.t,r)[drag.k];
-        if(canPlace(drag.t,r,bx-ax,by-ay,self)){drag.rot=r;drag.ghost.innerHTML=ghostHTML();return updateDrag()}}
       // dropped onto other items: force it in, push them to free bag space (or the inventory)
       if(!ok){plan=planPush(drag.t,drag.rot,ox,oy,self,drag.kind);if(plan&&plan.bad)plan=null}
       if(ok)drag.target={type:'place',x:ox,y:oy};
@@ -1695,24 +1862,28 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 // the browser's own image drag fires pointercancel and kills our drag (items with sprite art)
 document.addEventListener('dragstart',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&drag&&drag.started)rotateDrag()});
-window.addEventListener('resize',()=>{if(phase==='prep')renderGame()});
+// landscape layout when the screen is clearly wider than tall (phone turned sideways, PC window)
+function applyOrient(){const l=innerWidth>=600&&innerWidth>innerHeight*1.2;if(document.body.classList.contains('land')===l)return false;document.body.classList.toggle('land',l);return true}
+applyOrient();
+window.addEventListener('resize',()=>{applyOrient();if(phase==='prep'&&run)renderGame()});
 
 /* =================== BATTLE =================== */
 const mkSt=()=>({poison:0,burn:0,bleed:0,blind:0,hinder:0,regen:0});
 let B=null,last=0;
 function startBattle(){
   if(run.loot.length){openDrop();return}
+  if(run.boonsDue>0){boonModal();return}
   if(!run.bag.items.length){toast(L('Your bag is empty!'));return}
   closeSheet();phase='battle';renderGame();
   const e=effEnemy(),mh=maxHp();
   B={t:0,e,H:{hp:Math.min(run.hp,mh),max:mh,armor:0,st:mkSt(),imm:{}},E:{hp:e.hp,max:e.hp,st:mkSt(),armor:0},et:0,acts:[],cacts:[],dot:{h:0,e:0},heal:{h:0,e:0},dotT:0,potT:0};
   for(const [k,v] of Object.entries(heroStartStatus()))addSt(B.H,k,v);
   run.nextFight={};
-  B.H.armor+=mh*(run.mods.start_armor_pct+glob('start_armor_pct'));
+  B.H.armor+=mh*(run.mods.start_armor_pct+glob('start_armor_pct')+bn('start_armor_pct'));if(bn('regen_start'))addSt(B.H,'regen',bn('regen_start'));B.H.armor+=bn('armor_flat');B.ward=bn('ward');
   for(const it of run.bag.items){
     const s=stats(it,true);
     if(s.armor)B.H.armor+=s.armor;
-    if(s.cd)B.acts.push({it,s,timer:0,el:$(`[data-uid="${it.uid}"] .ic.icon`)});
+    if(s.cd)B.acts.push({it,s,timer:s.cd*bn('quick_start'),el:$(`[data-uid="${it.uid}"] .ic.icon`)});
   }
   B.potions=run.bag.items.filter(isPotion);
   B.cures=run.bag.items.filter(i=>ITEMS[i.t].cures);checkCures();
@@ -1724,11 +1895,21 @@ function floatTxt(side,txt,color){
   $(side==='e'?'#enemyF':'#heroF').appendChild(f);setTimeout(()=>f.remove(),800);
 }
 function bump(id){const el=$(id);el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),90)}
-function addSt(U,k,v){if(U.imm&&U.imm[k]>0)return;U.st[k]+=v;if(ST[k].max)U.st[k]=Math.min(ST[k].max,U.st[k])}
+function addSt(U,k,v){if(U.imm&&U.imm[k]>0)return;
+  // Ward blessing: the first debuff(s) each fight are resisted
+  if(B&&U===B.H&&B.ward>=1&&DEBUFFS.includes(k)&&v>0){B.ward--;floatTxt('h','🛡'+ST[k].icon,'#7fb4e6');return}U.st[k]+=v;if(ST[k].max)U.st[k]=Math.min(ST[k].max,U.st[k])}
+// enemies enrage after enrage_after seconds (+ Calm Foes boon)
+const enrAt=()=>S.enrage_after+bn('enrage_delay'),enrage=()=>B.t>enrAt()?1+(B.t-enrAt())*S.enrage_per_second:1;
+// Nimble blessing: chance to dodge an enemy hit (no damage, no statuses), 25% at most
+function dodged(){const c=Math.min(.25,bn('dodge'));if(c>0&&Math.random()<c){floatTxt('h',L('dodge'),'#9fe0ff');return true}return false}
+// Second Wind boon: once per fight, come back from 0 HP
+function heroDown(){const H=B.H;if(H.hp>0)return false;const sw=bn('second_wind');if(sw>0&&!B.sw){B.sw=true;H.hp=H.max*sw;floatTxt('h','✨ +'+fmt(H.hp),'#fff');return false}return true}
 function dotTick(U,dt,side){
-  const st=U.st,d=st.poison*ST.poison.damage_per_stack*dt+st.burn*ST.burn.damage_per_stack*dt,hl=st.regen*ST.regen.heal_per_stack*dt;
-  st.poison*=Math.max(0,1-ST.poison.decay*dt);st.burn*=Math.max(0,1-ST.burn.decay*dt);st.regen*=Math.max(0,1-ST.regen.decay*dt);
-  st.blind=Math.max(0,st.blind-dt);st.hinder=Math.max(0,st.hinder-dt);
+  // boons: your DoTs on the enemy hit harder / last longer; debuffs on you hurt less / fade faster
+  const me=side==='h',fade=me?1+bn('debuff_decay'):1,pd=me?fade:Math.max(.1,1-bn('poison_decay')),bd=me?fade:Math.max(.1,1-bn('burn_decay'));
+  const st=U.st,d=(st.poison*ST.poison.damage_per_stack*dt+st.burn*ST.burn.damage_per_stack*dt)*(me?Math.max(0,1-bn('dot_resist')):1+bn('dot_pct')),hl=st.regen*ST.regen.heal_per_stack*dt;
+  st.poison*=Math.max(0,1-ST.poison.decay*pd*dt);st.burn*=Math.max(0,1-ST.burn.decay*bd*dt);st.regen*=Math.max(0,1-ST.regen.decay*dt);
+  st.blind=Math.max(0,st.blind-dt*fade);st.hinder=Math.max(0,st.hinder-dt*fade);
   if(U.imm)for(const k in U.imm)U.imm[k]=Math.max(0,U.imm[k]-dt);
   for(const k of ['poison','burn','regen','bleed'])if(st[k]<.1)st[k]=0;
   U.hp-=d;const real=Math.min(hl,U.max-U.hp);if(real>0)U.hp+=real;
@@ -1736,7 +1917,7 @@ function dotTick(U,dt,side){
 }
 function bleedOnAct(U,side){
   if(U.st.bleed<=0)return;
-  const d=U.st.bleed*ST.bleed.damage_per_stack;U.hp-=d;U.st.bleed*=1-ST.bleed.decay;
+  const d=U.st.bleed*ST.bleed.damage_per_stack*(side==='h'?Math.max(0,1-bn('dot_resist')):1+bn('bleed_pct'));U.hp-=d;U.st.bleed*=1-ST.bleed.decay;
   floatTxt(side,'🩸-'+fmt(d),'#ff6b6b');
 }
 function heroAct(a){
@@ -1746,8 +1927,13 @@ function heroAct(a){
   if(s.damage||s.poison||s.burn||s.bleed||s.blind||s.hinder){
     if(H.st.blind>0&&Math.random()<ST.blind.miss_chance)floatTxt('e',L('miss'),'#aaa');
     else{
-      if(s.damage){let d=Math.max(1,s.damage-e.armor);if(E.armor>0){const ab=Math.min(E.armor,d);E.armor-=ab;d-=ab}E.hp-=d;floatTxt('e','-'+fmt(d),'#fff');bump('#eIcon');playAnim('#heroIcon','attack',true);playAnim('#eIcon','hurt',true)}
-      for(const k of DEBUFFS)if(s[k]){addSt(E,k,s[k]);if(!s.damage)floatTxt('e',ST[k].icon,'#fff')}
+      if(s.damage){
+        let raw=s.damage*(1+(e.boss?bn('boss_dmg_pct'):0)+(H.hp>=H.max*.8?bn('high_hp_dmg'):0));
+        if(!B.fs){B.fs=true;raw*=1+bn('first_strike')}
+        let d=Math.max(1,raw-e.armor);if(E.armor>0){const ab=Math.min(E.armor,d);E.armor-=ab;d-=ab}E.hp-=d;floatTxt('e','-'+fmt(d),'#fff');bump('#eIcon');playAnim('#heroIcon','attack',true);playAnim('#eIcon','hurt',true);
+        const ls=bn('lifesteal');if(ls>0&&d>0){const h=Math.min(H.max-H.hp,d*ls);if(h>0)H.hp+=h}
+      }
+      for(const k of DEBUFFS)if(s[k]){addSt(E,k,s[k]+bn(k+'_plus'));if(!s.damage)floatTxt('e',ST[k].icon,'#fff')}
     }
   }
   if(s.armor){H.armor+=s.armor;floatTxt('h','+'+fmt(s.armor)+'🛡','#7fb4e6')}
@@ -1759,8 +1945,9 @@ function enemyAct(){
   const e=B.e,H=B.H,E=B.E;
   bleedOnAct(E,'e');if(E.hp<=0)return;
   if(E.st.blind>0&&Math.random()<ST.blind.miss_chance){floatTxt('h',L('miss'),'#aaa');return}
-  const enr=B.t>S.enrage_after?1+(B.t-S.enrage_after)*S.enrage_per_second:1;
-  let d=e.dmg*enr;const ab=Math.min(H.armor,d);H.armor-=ab;d-=ab;H.hp-=d;playAnim('#eIcon','attack',true);if(d>0)playAnim('#heroIcon','hurt',true);
+  if(dodged())return;
+  const enr=enrage();
+  let d=e.dmg*enr*Math.max(0,1-bn('dmg_taken')+glob('dmg_taken_pct'));const ab=Math.min(H.armor,d);H.armor-=ab;d-=ab;H.hp-=d;if(d>0&&bn('thorns'))E.hp-=d*bn('thorns');playAnim('#eIcon','attack',true);if(d>0)playAnim('#heroIcon','hurt',true);
   floatTxt('h',d>0?'-'+fmt(d):L('blocked'),d>0?'#e05a5a':'#7fb4e6');bump('#heroIcon');
   for(const k of DEBUFFS)if(e[k])addSt(H,k,e[k]);
 }
@@ -1769,9 +1956,10 @@ function crawlerAct(a){
   bleedOnAct(E,"e");if(E.hp<=0)return;
   if(s.damage||s.poison||s.burn||s.bleed||s.blind||s.hinder){
     if(E.st.blind>0&&Math.random()<ST.blind.miss_chance)floatTxt("h",L("miss"),"#aaa");
+    else if(dodged()){}
     else{
-      const enr=B.t>S.enrage_after?1+(B.t-S.enrage_after)*S.enrage_per_second:1;
-      if(s.damage){let d=s.damage*enr;const ab=Math.min(H.armor,d);H.armor-=ab;d-=ab;H.hp-=d;floatTxt("h",d>0?"-"+fmt(d):L("blocked"),d>0?"#e05a5a":"#7fb4e6");bump("#heroIcon");playAnim("#eIcon","attack",true);if(d>0)playAnim("#heroIcon","hurt",true)}
+      const enr=enrage();
+      if(s.damage){let d=s.damage*enr*Math.max(0,1-bn('dmg_taken')+glob('dmg_taken_pct'));const ab=Math.min(H.armor,d);H.armor-=ab;d-=ab;H.hp-=d;if(d>0&&bn('thorns'))E.hp-=d*bn('thorns');floatTxt("h",d>0?"-"+fmt(d):L("blocked"),d>0?"#e05a5a":"#7fb4e6");bump("#heroIcon");playAnim("#eIcon","attack",true);if(d>0)playAnim("#heroIcon","hurt",true)}
       for(const k of DEBUFFS)if(s[k])addSt(H,k,s[k]*(k==="blind"||k==="hinder"?1:enr));
     }
   }
@@ -1784,7 +1972,7 @@ function checkPotion(dt){
   const p=B.potions.find(i=>i.charges>0),H=B.H;B.potT-=dt;
   if(!p||p.charges<=0||B.potT>0||H.hp<=0)return;
   const d=ITEMS[p.t];
-  if(H.hp<H.max*d.auto_below){const h=Math.min(H.max-H.hp,H.max*d.heal_pct);H.hp+=h;p.charges--;B.potT=1;floatTxt('h','⚗️+'+fmt(h),'#6ccf8a');
+  if(H.hp<H.max*(d.auto_below+bn('potion_threshold'))){const h=Math.min(H.max-H.hp,H.max*(d.heal_pct+bn('potion_heal')));H.hp+=h;p.charges--;B.potT=1;floatTxt('h','⚗️+'+fmt(h),'#6ccf8a');
     const c=$(`[data-uid="${p.uid}"] .chg`);if(c)c.textContent=p.charges}
 }
 function checkCures(){
@@ -1806,13 +1994,13 @@ function step(dt){
     if(B.dot.e>=.5)floatTxt('e','-'+fmt(B.dot.e),'#ff9a4c');if(B.dot.h>=.5)floatTxt('h','-'+fmt(B.dot.h),'#ff9a4c');
     if(B.heal.h>=.5)floatTxt('h','+'+fmt(B.heal.h),'#6ccf8a');B.dot={h:0,e:0};B.heal={h:0,e:0}}
   checkPotion(dt);checkCures();
-  if(E.hp<=0)return endBattle(true);if(H.hp<=0)return endBattle(false);
+  if(E.hp<=0)return endBattle(true);if(heroDown())return endBattle(false);
   const hr=H.st.hinder>0?1-ST.hinder.slow:1;
-  for(const a of B.acts){a.timer+=dt*hr;if(a.timer>=a.s.cd){a.timer-=a.s.cd;heroAct(a);checkPotion(0);if(E.hp<=0)return endBattle(true);if(H.hp<=0)return endBattle(false)}}
+  for(const a of B.acts){a.timer+=dt*hr;if(a.timer>=a.s.cd){a.timer-=a.s.cd;heroAct(a);checkPotion(0);if(E.hp<=0)return endBattle(true);if(heroDown())return endBattle(false)}}
   const er=E.st.hinder>0?1-ST.hinder.slow:1;
-  if(e.crawler){for(const a of B.cacts){a.timer+=dt*er;if(a.timer>=a.s.cd){a.timer-=a.s.cd;crawlerAct(a);checkPotion(0);checkCures();if(E.hp<=0)return endBattle(true);if(H.hp<=0)return endBattle(false)}}}
+  if(e.crawler){for(const a of B.cacts){a.timer+=dt*er;if(a.timer>=a.s.cd){a.timer-=a.s.cd;crawlerAct(a);checkPotion(0);checkCures();if(E.hp<=0)return endBattle(true);if(heroDown())return endBattle(false)}}}
   else{B.et+=dt*er;
-  if(B.et>=e.cd){B.et-=e.cd;enemyAct();checkPotion(0);checkCures();if(E.hp<=0)return endBattle(true);if(H.hp<=0)return endBattle(false)}}
+  if(B.et>=e.cd){B.et-=e.cd;enemyAct();checkPotion(0);checkCures();if(E.hp<=0)return endBattle(true);if(heroDown())return endBattle(false)}}
 }
 function stChips(U){return ALL_ST.filter(k=>U.st[k]>0).map(k=>`<span class="chip st">${ST[k].icon}${k==='blind'||k==='hinder'?fmt(U.st[k])+'s':Math.ceil(U.st[k])}</span>`).join('')+(U.imm?Object.entries(U.imm).filter(([k,v])=>v>0).map(([k,v])=>`<span class="chip st" style="color:var(--good)">🛡${ST[k].icon}${fmt(v)}s</span>`).join(''):'')}
 function updateBars(){
@@ -1825,7 +2013,7 @@ function updateBars(){
   if(hs!==B.hs){$('#hSt').innerHTML=hs;B.hs=hs}
   if(es!==B.es){$('#eSt').innerHTML=es;B.es=es}
   for(const a of B.acts)if(a.el)a.el.querySelector('.cdf').style.width=Math.min(100,a.timer/a.s.cd*100)+'%';
-  $('#bTime').textContent=fmt(B.t)+'s'+(B.t>S.enrage_after?' · '+L('😡 Enraged'):'');
+  $('#bTime').textContent=fmt(B.t)+'s'+(B.t>enrAt()?' · '+L('😡 Enraged'):'');
 }
 function tick(now){
   if(phase!=='battle'||!B)return;
@@ -1849,22 +2037,27 @@ function endBattle(win){
     computeAdj();
     const pouch=run.bag.items.reduce((a,it)=>a+(stats(it,true).gold||0),0);
     const base=S.win_gold_base+S.win_gold_per_room*run.room+(e.boss?S.boss_gold:0);
-    const g=Math.round(base*(1+run.mods.gold_pct+glob('gold_pct')))+pouch;
+    const g=Math.round(base*(1+run.mods.gold_pct+glob('gold_pct')+bn('gold_pct')))+pouch;
     // embers: none from monsters, a few from crawlers, bosses give more the deeper they are
     const em=diffEmb(e.boss?S.embers_boss_per_floor*run.floor:e.crawler?S.embers_per_crawler:S.embers_per_win);run.noMerch=(run.noMerch||0)+1;
     run.gold+=g;run.embers+=em;meta.embers+=em;meta.best=Math.max(meta.best,run.floor);saveMeta();
     const mh=maxHp(),healed=Math.max(0,Math.min(mh-run.hp,mh*S.heal_after_fight));run.hp+=healed;
-    const grow=(e.boss&&run.bossKills===0)?growBag():'';if(e.boss)run.bossKills=(run.bossKills||0)+1;
-    const luck=run.path?run.path.luck:0;let drops=Math.random()<S.double_drop_chance?2:1,snatch="";
+    const grow='';if(e.boss)run.bossKills=(run.bossKills||0)+1;
+    const luck=run.path?run.path.luck:0;let drops=Math.random()<S.double_drop_chance+bn("double_drop")?2:1,snatch="";
+    let broke='';
     if(e.crawler){
-      const bag=[...e.items];drops=Math.min(bag.length,S.crawler_drops);
-      for(let k=0;k<drops;k++){const it=bag.splice(Math.floor(Math.random()*bag.length),1)[0];run.loot.push(newItem(it.t,it.tier))}
-      const b=run.bag;if(e.bag.w*e.bag.h>b.w*b.h&&Math.random()<S.crawler_bag_snatch){b.w=Math.max(b.w,e.bag.w);b.h=Math.max(b.h,e.bag.h);snatch=L('You take its bag! Yours is now {0}×{1}',b.w,b.h)}
+      // its best (highest tier) item drops crawler_best_chance of the time; otherwise it broke in the fight. The rest are random.
+      const bag=[...e.items];drops=Math.min(bag.length,S.crawler_drops+bn("crawler_drop"));
+      if(bag.length){const top=Math.max(...bag.map(i=>i.tier)),best=bag.filter(i=>i.tier===top),b=best[Math.floor(Math.random()*best.length)];bag.splice(bag.indexOf(b),1);
+        if(Math.random()<S.crawler_best_chance){run.loot.push(newItem(b.t,b.tier));drops--}else broke=L('💔 Its {0} (tier {1}) broke in the fight',ITEMS[b.t].name,b.tier)}
+      for(let k=0;k<drops&&bag.length;k++){const it=bag.splice(Math.floor(Math.random()*bag.length),1)[0];run.loot.push(newItem(it.t,it.tier))}
+
     }else if(e.reward){for(const it of e.reward)run.loot.push({...it})}            // mishap: your stolen item back
     else for(let k=0;k<(e.rewardCount||drops);k++)run.loot.push(rollItem(luck+(e.rewardLuck||0)));
     const notes=[];
-    if(e.boss){const c=addCharges(S.boss_potion_charges);if(c)notes.push('⚗️ '+L('+{0} potion charge',c))}
-    if(grow)notes.push('🎒 '+grow);if(snatch)notes.push('🎒 '+snatch);
+    if(e.boss){const c=addCharges(bn('boss_refill')?99:S.boss_potion_charges);if(c)notes.push('⚗️ '+L('+{0} potion charge',c));run.boonsDue=(run.boonsDue||0)+1}
+    else if(bn('win_charge')&&Math.random()<bn('win_charge')){const c=addCharges(1);if(c)notes.push('⚗️ '+L('+{0} potion charge',c))}
+    if(broke)notes.push(broke);if(grow)notes.push('🎒 '+grow);if(snatch)notes.push('🎒 '+snatch);
     if(em>0)notes.push(L('+{0} embers',em)+' 🔥');
     n.cleared=true;phase='prep';saveRun();
     // no victory popup: gold pops on the counter, healing floats over HP, the rest is a short note
@@ -1876,12 +2069,12 @@ function endBattle(win){
       setTimeout(()=>modal(`<h2>${L('Run over 💀')}</h2><p class="c">${L('You reached floor <b>{0}</b>.',fl)}<br>${L('Embers earned this run: <b>{0}</b> 🔥',em)}</p>`,[{t:L('Upgrades'),cls:'primary',f:openUpgrades},{t:L('Home'),f:goHome}]),400);
     }else{
       const f=run.fork;
-      run.floor=f.floor;run.room=f.room;run.lastType=f.lastType;run.recent=[...(f.recent||[])];run.hp=maxHp();
+      run.floor=f.floor;run.room=f.room;run.lastType=f.lastType;run.recent=[...(f.recent||[])];run.hp=maxHp();for(const i of allItems())if(ITEMS[i.t].charges)i.charges=maxCharges(i);
       if(run.path)f.blocked.push(run.path.opt);
       run.path=null;run.node=null;
       if(f.blocked.length>=f.options.length)makeFork();
       phase='prep';saveRun();
-      setTimeout(()=>modal(`<h2>${L('Defeated…')} ${e.icon}</h2><p class="c">${L('-{0} ❤️ ({1} left)',loss,run.lives)}<br>${L('You flee back to the fork of floor {0} and heal fully.',run.floor)}<br>${L('That path is now blocked.')}</p>`,[{t:L('Continue'),cls:'primary',f:renderGame}]),400);
+      setTimeout(()=>modal(`<h2>${L('Defeated…')} ${e.icon}</h2><p class="c">${L('-{0} ❤️ ({1} left)',loss,run.lives)}<br>${L('You flee back to the fork of floor {0}, heal fully and refill your potions.',run.floor)}<br>${L('That path is now blocked.')}</p>`,[{t:L('Continue'),cls:'primary',f:()=>{renderGame();setTimeout(pathModal,150)}}]),400);
     }
   }
 }
@@ -1913,7 +2106,7 @@ function renderDiff(){
 }
 $('#dPrev').onclick=()=>{meta.diff=Math.max(0,(meta.diff||0)-1);saveMeta();renderDiff()};
 $('#dNext').onclick=()=>{meta.diff=Math.min(meta.diffUnlocked||0,(meta.diff||0)+1);saveMeta();renderDiff()};
-const UPG_TEXT={bag_max_height:a=>L('+{0} max bag rows',a),max_hp:a=>L('+{0} starting max HP',a),start_gold:a=>L('+{0} starting gold',a),bag_size:a=>L('+{0} bag width & height',a),drop_luck:a=>L('+{0} better loot chance',pct(a)),lives:a=>L('+{0} lives',a),stash_cells:a=>L('+{0} inventory cells',a)};
+const UPG_TEXT={bag_max_height:a=>L('+{0} max bag rows',a),max_hp:a=>L('+{0} starting max HP',a),start_gold:a=>L('+{0} starting gold',a),bag_size:a=>L('+{0} starting bag rows',a),drop_luck:a=>L('+{0} better loot chance',pct(a)),lives:a=>L('+{0} lives',a),stash_cells:a=>L('+{0} inventory cells',a)};
 function openUpgrades(){
   phase='home';show('upgrades');$('#uEmbers').textContent=meta.embers;
   $('#upgList').innerHTML=D.UPG.map(u=>{const l=Math.min(ulvl(u.id),u.cost.length),mx=l>=u.cost.length,c=mx?0:u.cost[l];
@@ -1936,6 +2129,7 @@ $('#bNew').onclick=()=>{
   if(run)modal(`<h2>${L('Start over?')}</h2><p class="c">${L('Your current run will be lost.')}</p>`,[{t:L('New run'),cls:'danger',f:go},{t:L('Cancel'),f:()=>{}}]);else go();
 };
 $('#bContinue').onclick=openGame;
+$('#gBoons').onclick=()=>{if(phase!=='battle'&&!$('#modal').classList.contains('on'))showBoons()};
 $('#bUpg').onclick=openUpgrades;
 $('#bUpgBack').onclick=goHome;
 $('#bHow').onclick=()=>show('how');
@@ -1944,7 +2138,8 @@ $('#bCredits').onclick=()=>show('credits');
 $('#bCreditsBack').onclick=goHome;
 $('#bMain').onclick=()=>{
   if(run.loot.length){openDrop();return}
-  const n=node();if(!n)return;
+  if(run.boonsDue>0){boonModal();return}
+  const n=node();if(!n){pathModal();return}
   if(n.type==='enemy'&&!n.cleared)startBattle();
   else if(MODAL_NODES.includes(n.type)&&!n.done)openNodeModal();
   else advance();

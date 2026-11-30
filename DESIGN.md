@@ -173,3 +173,46 @@ Cleanse item removes debuffs.
 - **Fix:** grabbing items with sprite art (e.g. Buckler) could fail because the browser started its own image drag and cancelled ours. Images are no longer draggable (`-webkit-user-drag:none` + `dragstart` blocked).
 - `findSpot` builds the occupancy map once per search (same result, much faster).
 - **One of each consumable in the bag:** anything with charges (Healing Potion, Antidote and the other cures) can only have one copy of each kind in the bag, so two never drink at once. Extra copies can wait in the Inventory. Dragging a second copy over the bag shows red and says "Only one … fits in the bag"; "To bag", the loot popup and tap-to-buy respect it (tap-to-buy sends it to the Inventory). Old saves move extra copies to the Inventory.
+
+## Landscape layout (2026-11-30)
+- When the screen is clearly wider than tall (`innerWidth >= 600` and `> 1.2 × innerHeight`) the body gets `.land` (`applyOrient()`, rechecked on resize). Portrait is unchanged.
+- Layout (CSS grid on `#game`): left column `#side` = bag, Inventory header, Inventory (wraps into rows, scrolls vertically). Right column = top bar (floor, lives, HP, gold), `#scene` (arena in fights, the stage panel for paths / merchant / events), and the main buttons at the bottom. No enemy bag panel. `#side` and `#scene` are `display:contents` in portrait, so the old layout is untouched.
+- Bag cells can grow to 76 px in landscape (58 in portrait). On tall landscape screens (≥ 600 px high) the scene panels zoom 1.3× and the bar/buttons 1.2×. Fighters are 1.5× bigger. Popups start below the top bar, use two columns of buttons and are at most 640 px wide; the item sheet sits on the right.
+- Android app: `screenOrientation="fullUser"` (follows the phone's rotation lock), versionCode 2 / 0.9.1. This needs the new APK installed once by hand; the web auto-update can't change the manifest.
+
+## Round 13
+- **Rotation is manual again.** Dragging no longer auto-rotates. Every item popup has **⟳ Rotate** (bag, Inventory, shop, new loot); the item remembers its direction and the popup preview shows it. "Put in bag" / tap-to-buy still search free space, trying the saved direction first.
+- **Defeat refills potions:** fleeing back to the fork refills every item with charges (bag and Inventory) along with HP.
+- **Shop closes up:** bought slots are hidden instead of showing ✓; a reroll restores the full number of slots (the potion slot stays first, frozen items stay).
+- **Bag rework:** always 6 wide (`max_bag_width = 6`), starts 6×4, grows only in rows up to 8 (+2 from Frame Extension). The Bigger Bag ember upgrade now adds starting rows. Bags only grow at merchants (+1 row, the first one free) and, later, from power-ups. Removed: growth after the first boss, taking a crawler's bag (`crawler_bag_snatch` unused), the Giant's Pack shrine. Crawler bags are 6 wide with more rows deeper down. Old saves keep their old bag size.
+
+## Round 14: Boons
+- **Bosses on floors 3, 5 and 8** (`boss_floors = 3, 5, 8`, replaces first_boss_floor / boss_every), final boss on floor 10.
+- **Boons:** choose 1 of 3 at the start of every run and after each boss (not the final one). 50 boons in `[boon.*]` sections of game-data.js: `effect` (one or more, comma separated), `amount` (one per effect), `max` stacks (default 1), `weight` (default 10), `icon` = a UI pixel icon id. 47 effect keys are listed in the file header; trade-off boons (Glass Cannon, Brute, Miser) combine a bonus with a drawback.
+- Saved in the run as `run.boons` {id: stacks}, `run.boonsDue` (picks owed) and `run.boonOffer` (the 3 shown, saved so a reload can't reroll them). Totals per effect are cached in `BN` (`calcBoons()`, read with `bn(key)`).
+- The pick popup opens whenever a pick is owed and no loot is waiting (start of run, after the boss's loot). The ✨ counter in the top bar opens the list of your boons with their total effect.
+- Effects hook into: item stats (damage / speed / armor / heal / adjacency), max HP, bag rows (also raises the max), inventory size, battle (first strike, boss damage, high-HP damage, quick start, extra status stacks, DoT damage and decay, damage taken, thorns, lifesteal, Second Wind, enrage delay, start armor / regen), potions (heal, charges, auto-drink threshold, boss refill, win charge), gold, shop price, free rerolls, shop size, sell price, loot luck, double drop, crawler drops and campfires.
+- Old saves get no boons (they have no pick owed); start a new run to try them.
+
+## Round 15: Blessings become minor power-ups
+- The Blessing room now gives ONE random minor power-up for the rest of the run (`[minor.*]` in game-data.js, same format as boons, stacks with no limit). The old blessing effects (heal, max HP, upgrade item, potion charge, gold, remove curses) are gone.
+- 12 minors: Vitality +5 max HP, Keen Edge +2 damage per hit, Nimble +2% dodge, Ward (resist the first debuff each fight), Swiftness 3% faster, Iron Skin +4 start armor, Mending 1 start regen, Brewer potions +3%, Greed +5% gold, Thick Hide −2% damage taken, Leech 1% lifesteal, Toxic +4% poison/burn damage.
+- New effects (usable by boons too): `dmg_flat`, `dodge` (25% cap; a dodged hit deals no damage and no statuses), `ward` (blocks the first N debuffs each fight), `armor_flat`.
+- Saved as `run.minors`; counted into the same `BN` totals; listed under "Blessings" in the ✨ list.
+- Shop rolls are plain weighted random (24 items in the pool, no bias toward items you own). Merges are common because the pool is small: with 5 tier-1 items owned, a 10-item shop on floor 2 has a mergeable item ~91% of the time (about 2 on average).
+
+## Round 16
+- **Path choice is a popup** (`pathModal()`): it opens by itself at every fork (new floor, after a defeat, run start after the Boon) and lists all paths as rows with rooms, boss / campfire / better-loot notes, the bar and the room types. Tap a row to take that path. The top-panel cards and the bottom "↑ Choose a path" button reopen it. The first-run yellow arrow is gone. In landscape the paths sit side by side.
+- **Bar:** the big bar prints the red / green percentages inside it; the "Danger:" / "Safe:" labels are gone (the room-type lists stay, with their colour square). The small cards keep a plain bar.
+- **Curse Altar relics rebalanced** so every downside is a percentage:
+  - Cursed Crown (was Crown of Thorns): +40% damage / you take +20% damage (`dmg_taken_pct`).
+  - Demon Heart: +30% max HP (was +40) / enemies deal +10% damage (`enemy_dmg_pct`, HP unchanged).
+  - Clockwork Core: +25% speed / −20% max HP (max_hp_pct may now go to −0.50).
+  - Midas Idol: +100% gold / shop prices +40% (`shop_price_pct`).
+  - Warlord's Armor (was Warlord's Banner): start armor = 25% max HP / all damage −15% (negative `all_damage`).
+
+## Round 17
+- **Crawler loot:** its best (highest tier) item is one of your drops `crawler_best_chance` (65%) of the time; otherwise a note says it broke in the fight. The other drop(s) are random from the rest. The inspect popup and how-to say so (no more "maybe the bag itself").
+- **First merchant is its own stop:** finishing floor 1 leads to a Merchant's camp (floor 2, 10 items) before the floor-2 path popup (`run.path.camp`). `guaranteed_merchant_floors` now means "a merchant stop before this floor's path choice".
+- **Boss is its own room:** on boss floors the boss (or final boss) is an extra room after the path's rooms, after the Dark Tunnel campfire. Path length counts normal rooms only. Boss strength uses a fixed room index (average path length) so it doesn't depend on the path. After losing to a boss, the next boss on that floor is a different one when the pool has another (`run.lastBoss`); the final crawler always brings a new random bag.
+- Old saves on a boss floor get the boss appended to their current path.

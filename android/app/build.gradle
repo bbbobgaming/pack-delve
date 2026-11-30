@@ -9,8 +9,8 @@ android {
         applicationId 'com.bbbobgaming.packdelve'
         minSdk 24
         targetSdk 36
-        versionCode 1
-        versionName '0.9'
+        versionCode 2
+        versionName '0.9.1'
     }
     buildTypes {
         release { minifyEnabled false }
