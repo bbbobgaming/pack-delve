@@ -40,7 +40,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .citem{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--tc);border-radius:8px;padding:5px 10px;font-size:13px}
 .citem span{flex:1}
 #enemyF{cursor:pointer}
-#merchAnim.hasAnim{height:44px;display:inline-flex;vertical-align:middle;margin:-8px 0}
+.merchBig{display:none!important}
+body.land #scene>#merchAnim.on{display:flex!important;justify-content:center;height:300px;margin-bottom:-120px;pointer-events:none;flex:0 0 auto}
+body.land #stage{position:relative;z-index:1}
 .stTitle .sigil{display:inline-block;margin:-6px 0;vertical-align:middle}
 .cfire{display:block;margin:0 auto;image-rendering:pixelated;background-size:calc(var(--w)*4) var(--w);background-repeat:no-repeat;animation:cfire .5s steps(4) infinite}
 .stTitle .cfire{display:inline-block;margin:-6px 4px -6px 0;vertical-align:middle}
@@ -286,13 +288,18 @@ body.land #prepBtns,body.land #battleBtns{grid-column:2;grid-row:3}
 body.land #arena{padding:18px 24px;align-items:center}
 body.land #enemyF .big{zoom:2}
 /* hero portrait strip above the bag: sprite zoomed 2x, cropped to head and chest; bars on the right */
-body.land #side>#heroF{flex:0 0 auto;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto auto auto 1fr;column-gap:12px;row-gap:4px;align-items:center;background:var(--panel);border-radius:12px;padding:0 14px 0 4px;height:140px;overflow:hidden}
-body.land #side>#heroF>.big{grid-column:1;grid-row:1/6;zoom:3;height:46px;width:54px;overflow:hidden;align-items:flex-start;justify-content:center}
+body.land #side>#heroF{flex:0 0 auto;display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:14px;row-gap:4px;align-items:center;background:var(--panel);border-radius:12px;padding:0 14px 0 4px;height:140px;overflow:hidden}
+body.land #side>#heroF>.big{grid-column:1;grid-row:1/5;zoom:3;height:46px;width:54px;overflow:hidden;align-items:flex-start;justify-content:center}
 body.land #side>#heroF>.big>.anim{flex:0 0 auto;margin-top:-16px}
-body.land #side>#heroF>.fname{grid-column:2;grid-row:2;text-align:left}
-body.land #side>#heroF>.hpbar{grid-column:2;grid-row:3}
-body.land #side>#heroF>.armorbar{grid-column:2;grid-row:4}
-body.land #side>#heroF>.sts{grid-column:2;grid-row:5;justify-content:flex-start;align-self:start}
+body.land #side>#heroF>.fname{grid-column:3;grid-row:2;text-align:left}
+body.land #side>#heroF>.hpbar{display:none}
+body.land #side>#heroF>.sts{grid-column:3;grid-row:3;justify-content:flex-start;align-self:start}
+body.land #side>#heroF>.horb{display:block;grid-column:2;grid-row:1/5}
+.horb{display:none;width:104px;height:104px;border-radius:50%;padding:5px;background:conic-gradient(var(--armor) var(--ar,0%),#241b2c 0);box-shadow:0 0 0 2px #6b5030,0 4px 12px #000a}
+.hglass{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 60%,#2a0d12,#0d0608 75%);box-shadow:inset 0 0 12px #000}
+.hliq{position:absolute;left:0;right:0;bottom:0;height:var(--hp,100%);background:linear-gradient(180deg,#ff4a4a,#a3121f 60%,#5e0a12);transition:height .15s}
+.hglass::after{content:"";position:absolute;left:18%;top:8%;width:45%;height:28%;border-radius:50%;background:linear-gradient(180deg,#ffffff70,#ffffff00);pointer-events:none}
+.hglass b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000;z-index:1}
 body.land #arena .vs{display:none}
 body.land .fname{font-size:14px}
 body.land #stashWrap{flex:0 0 auto;max-height:36%;display:flex;flex-direction:column}
@@ -391,6 +398,7 @@ body.land .mbtns>.btn:only-child{grid-column:1/-1}
         <div class="fname" data-i="you">You</div>
         <div class="hpbar"><i id="hHp"></i><b id="hHpT"></b></div>
         <div class="hpbar armorbar"><i id="hArmor" style="width:0"></i></div>
+        <div class="horb" id="hOrb"><div class="hglass"><div class="hliq"></div><b id="hOrbT"></b></div></div>
         <div class="sts" id="hSt"></div>
       </div>
       <div class="vs">VS</div>
@@ -401,6 +409,7 @@ body.land .mbtns>.btn:only-child{grid-column:1/-1}
         <div class="sts" id="eSt"></div>
       </div>
     </div>
+    <div class="big merchBig" id="merchAnim"></div>
     <div class="panel" id="stage" style="display:none"></div>
     </div>
     <div id="side">
@@ -1005,7 +1014,7 @@ function startNode(walk){
     const fr=(run.frozen||[]).slice(0,S.merchant_items_max),cnt=Math.max(fr.length,(items||rnd(S.merchant_items_min,S.merchant_items_max))+bn('shop_slot'));
     // slot 0 always sells a healing potion (random tier), unless a frozen potion already came along
     const pot=fr.some(isPotion)?[]:[newPotion()].filter(Boolean);
-    n.shop=[...pot,...fr,...rollShop(Math.max(0,cnt-fr.length-pot.length))];n.potSlot=pot.length?0:fr.findIndex(isPotion);n.rerolls=0;run.frozen=[];run.noMerch=0;n.merchant=randomChar(run.hero)}
+    n.shop=[...pot,...fr,...rollShop(Math.max(0,cnt-fr.length-pot.length))];n.potSlot=pot.length?0:fr.findIndex(isPotion);n.rerolls=0;run.frozen=[];run.noMerch=0;n.merchant=MERCHANT_SPRITE}
   if(type==='blessing')n.choices=pickDistinct(D.MINOR,1).map(b=>b.id);   // one random minor blessing
   if(type==='curse')n.choices=pickDistinct(D.CURSE,1).map(b=>b.id);   // Misfortune: one bad-luck event
   if(type==='sacred')n.choices=pickDistinct(D.SACRED,3).map(b=>b.id);
@@ -1126,6 +1135,7 @@ const bagPrice=()=>Math.round(S.bag_price_fights*(S.win_gold_base+S.win_gold_per
 const rerollCost=n=>{const r=(n&&n.rerolls)||0,f=bn('free_reroll');return r<f?0:Math.round(S.reroll_cost_per_floor*run.floor*Math.pow(S.reroll_cost_growth,r-f))};
 
 /* =================== ANIMATED FIGHTERS (LootStrike strips) =================== */
+const MERCHANT_SPRITE='characters/char_03';
 const ANIMS=window.ANIMS||{},ANIM_BASE='assets/sprites/lootstrike/',FIGHTER_H=80,FIGHTERS={};
 const SIGIL={sacred:'fx/ground_19.png',cursed:'fx/ground_14.png',blessing:'fx/ground_04.png',curse:'fx/ground_17.png',campfire:'fx/dome_02.png'};
 /* campfire: original 16x16 pixel art drawn in code, 4 flicker frames in one strip */
@@ -1153,6 +1163,8 @@ const CAMPFIRE=(()=>{
 const sigilImg=(type,px)=>type==='campfire'?`<span class="cfire" style="--w:${px}px;width:${px}px;height:${px}px;background-image:url(${CAMPFIRE})"></span>`:
   SIGIL[type]?`<img class="sigil" src="${ANIM_BASE+SIGIL[type]}" style="width:${px}px;height:${px}px">`:'';
 function randomChar(exclude){const k=Object.keys(ANIMS).filter(x=>x.startsWith('characters/')&&x!==exclude);return k.length?k[Math.floor(Math.random()*k.length)]:''}
+// landscape HP orb: red liquid = HP, blue ring = armor
+function heroOrb(hp,max,ar){const o=$('#hOrb');if(!o)return;o.style.setProperty('--hp',Math.max(0,Math.min(100,hp/max*100))+'%');o.style.setProperty('--ar',Math.min(100,ar/max*100)+'%');$('#hOrbT').textContent=Math.max(0,Math.ceil(hp))+'/'+Math.round(max)}
 function setFighter(sel,key,flip,fallback,h=FIGHTER_H){
   const host=$(sel);if(!host)return;
   if(key&&key.startsWith('pix:')){delete FIGHTERS[sel];host.classList.remove('hasAnim');host.innerHTML=PI(key.slice(4),Math.round(h*.8));return}
@@ -1226,6 +1238,7 @@ function renderGame(){
   const isEnemy=n&&n.type==='enemy';
   $('#arena').style.display=isEnemy?'flex':'none';
   $('#stage').style.display=isEnemy?'none':'block';
+  $('#merchAnim').classList.toggle('on',!!n&&n.type==='merchant');
   $('#prepBtns').style.display=phase==='battle'?'none':'flex';
   $('#battleBtns').style.display=phase==='battle'?'flex':'none';
   const tr=$('#trash'),selling=n&&n.type==='merchant';
@@ -1237,7 +1250,7 @@ function renderGame(){
   else if(isEnemy)bm.textContent=n.cleared?L('➡️ Continue'):L('⚔️ Fight');
   else if(n.type==='merchant')bm.textContent=L('🚪 Leave shop');
   else bm.textContent=n.done?L('➡️ Continue'):L('✨ Open');
-  if(bagTurn()&&phase!=='battle'&&!isEnemy){setFighter('#heroIcon',run.hero,false,'🎒');$('#hHp').style.width=(run.hp/mh*100)+'%';$('#hHpT').textContent=Math.ceil(run.hp)+' / '+Math.round(mh);$('#hArmor').style.width='0';$('#hSt').innerHTML=''}
+  if(bagTurn()&&phase!=='battle'&&!isEnemy){setFighter('#heroIcon',run.hero,false,'🎒');$('#hHp').style.width=(run.hp/mh*100)+'%';$('#hHpT').textContent=Math.ceil(run.hp)+' / '+Math.round(mh);$('#hArmor').style.width='0';heroOrb(run.hp,mh,0);$('#hSt').innerHTML=''}
   computeAdj();renderBag();renderStash();
 }
 const curseChips=()=>{const c=[];if(run.hpCurse)c.push(L(run.hpCurse.rooms>1?'🪤 -{0} max HP · {1} rooms':'🪤 -{0} max HP · {1} room',pct(run.hpCurse.amount),run.hpCurse.rooms));if(run.dread)c.push(L(run.dread.fights>1?'😱 next {0} fights +{1}':'😱 next {0} fight +{1}',run.dread.fights,pct(run.dread.amount)));
@@ -1260,7 +1273,7 @@ function renderStage(){
     const b=run.bag,free=run.freeBag,bp=free?0:bagPrice(),cw=b.w<maxBW(),chh=b.h<maxBH();
     const bagBtn=(id,lbl,ok)=>`<button class="btn${free?' primary':''}" id="${id}" ${ok?'':'disabled'} style="flex:1;padding:7px 4px;font-size:12px">${lbl} · ${free?L('FREE'):'🪙'+bp}</button>`;
     const owned=new Set([...run.bag.items,...run.stash].filter(i=>!ITEMS[i.t].charges&&!ITEMS[i.t].relic).map(i=>i.t));
-    st.innerHTML=`<div class="stTitle"><span class="big" id="merchAnim" style="font-size:22px">🧙</span> ${L('Merchant')} <small style="margin-left:6px">${L('tap to 🔒 freeze')}</small><button class="btn rr" id="bReroll" ${run.gold<rerollCost(n)?'disabled':''}>${L('🎲 Reroll')} · 🪙${rerollCost(n)}</button></div><div class="shop">`+
+    st.innerHTML=`<div class="stTitle">${L('Merchant')} <small style="margin-left:6px">${L('tap to 🔒 freeze')}</small><button class="btn rr" id="bReroll" ${run.gold<rerollCost(n)?'disabled':''}>${L('🎲 Reroll')} · 🪙${rerollCost(n)}</button></div><div class="shop">`+
       n.shop.map((it,i)=>it?`<div class="stt${run.gold<buyPrice(it)?' poor':''}${it.frozen?' frozen':''}${owned.has(it.t)?' owned':''}" data-shop="${i}" style="--tc:${tcol(it)}"><span class="pips">${pips(it)}</span>${iconHTML(ITEMS[it.t],26)}<div class="price">🪙${buyPrice(it)}</div>${it.frozen?'<div class="frz">🔒</div>':''}${owned.has(it.t)?'<div class="own">▲</div>':''}</div>`:``).join('')+
       `</div><div class="row" style="margin-top:6px;gap:5px">${bagBtn('bRow',L('🎒 +1 row'),chh)}${pbtn}</div>`;
     const buyBag=dim=>{const c=run.freeBag?0:bagPrice();if(run.gold<c){toast(L('Not enough gold'));return}run.gold-=c;run.freeBag=false;
@@ -1269,7 +1282,7 @@ function renderStage(){
     $('#bReroll').onclick=()=>{const c=rerollCost(n);if(run.gold<c){toast(L('Not enough gold'));return}run.gold-=c;n.rerolls=(n.rerolls||0)+1;
       n.shop=n.shop.map((it,i)=>it&&it.frozen?it:i===n.potSlot?newPotion():rollItem(0));closeSheet();saveRun();renderGame();toast(L('🎲 New wares!'))};
     const r=$('#bRefill');if(r)r.onclick=()=>{if(run.gold<rc){toast(L('Not enough gold'));return}run.gold-=rc;for(const i of allItems())if(ITEMS[i.t].charges)i.charges=maxCharges(i);saveRun();renderGame()};
-    setFighter('#merchAnim',n.merchant,false,'🧙',44);
+    setFighter('#merchAnim',MERCHANT_SPRITE,true,'',340);   // always the backpack trader, big behind the shop, facing your hero
   }else{
     const t=L({campfire:'🔥 Campfire',blessing:'✨ Blessing',curse:'⚠️ Misfortune',sacred:'⛪ Sacred Shrine',cursed:'🛐 Curse Altar'}[n.type]);
     st.innerHTML=`<div class="stTitle">${sigilImg(n.type,40)}${t}</div><div class="howto">${n.done?L('Done here. Rearrange your bag, then continue.'):L('Tap ✨ Open below.')}</div>`;
@@ -1325,7 +1338,7 @@ function renderArenaPrep(){
   $('#eHp').style.width=n.cleared?'0':'100%';$('#eHpT').textContent=n.cleared?L('Defeated'):e.hp+' HP';
   $('#eSt').innerHTML=enemyTags(e);
   $('#hHp').style.width=(run.hp/mh*100)+'%';$('#hHpT').textContent=Math.ceil(run.hp)+' / '+Math.round(mh);
-  $('#hArmor').style.width='0';
+  $('#hArmor').style.width='0';heroOrb(run.hp,mh,0);
   const hs=heroStartStatus();
   $('#hSt').innerHTML=n.cleared?'':Object.entries(hs).map(([k,v])=>`<span class="chip warn">${ST[k].icon}${fmt(v)}</span>`).join('');
 }
@@ -2097,7 +2110,7 @@ function updateBars(){
   $('#eHp').style.width=Math.max(0,E.hp/E.max*100)+'%';$('#eHpT').textContent=Math.max(0,Math.ceil(E.hp))+' / '+E.max;
   $('#hHp').style.width=Math.max(0,H.hp/H.max*100)+'%';$('#hHpT').textContent=Math.max(0,Math.ceil(H.hp))+' / '+Math.round(H.max);
   $('#gHp').textContent=Math.max(0,Math.ceil(H.hp))+'/'+Math.round(H.max);
-  $('#hArmor').style.width=Math.min(100,H.armor/H.max*100)+'%';
+  $('#hArmor').style.width=Math.min(100,H.armor/H.max*100)+'%';heroOrb(H.hp,H.max,H.armor);
   const hs=stChips(H),es=stChips(E)+(E.armor>=1?`<span class="chip st" style="color:var(--armor)">🛡${Math.round(E.armor)}</span>`:"");
   if(hs!==B.hs){$('#hSt').innerHTML=hs;B.hs=hs}
   if(es!==B.es){$('#eSt').innerHTML=es;B.es=es}
