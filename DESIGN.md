@@ -228,3 +228,8 @@ Cleanse item removes debuffs.
 - **Hero portrait strip:** in landscape `#heroF` moves into `#side` (`applyOrient`): the hero sprite zoomed 3×, cropped to head and chest, with name, HP / armor bars and statuses beside it; it always shows (HP from the run outside fights). Hit / heal numbers float over it. The arena shows only the monster (2× zoom, no "VS").
 - **Turned bag:** landscape draws the bag a quarter turn counter-clockwise, so it is always 6 cells tall and grows to the right as rows are added. Only drawing and drag mapping turn (`toD` / `toL` / `dRot` / `bagDims`); positions, rotations and adjacency stay the same, so switching orientation never moves items. Bag cells may grow to 100 px.
 - Choice popups (Boons, Shrine, Curse Altar) put their options in one row in landscape; a single popup button spans the full width.
+
+## Round 19: Fists and outfit armor
+- **Fists:** if the bag holds no damage-dealing item when a fight starts (e.g. a thief took your weapon), the hero punches: `fist_damage` 4 every `fist_cooldown` 1.0 s, × `monster_hp_growth` per floor. A "👊 Fists" note shows at the start. Vs the Sneak Thief on floor 1 a 0-armor hero wins losing ~10 HP (20/20 wins in a test); ~14 HP on floor 3, ~22 on floor 6.
+- **Outfit armor:** each hero has `armor` (start-of-fight armor, same system as armor items): Rogue 1, Assassin 1, Reaver 2, Pyromancer 0, Lancer 3, Ranger 1, Sentinel 3, Champion 3. Shown on the hero card and in the ✨ list.
+- The game has no flat damage-reduction stat; defence is armor (absorbs damage until used up) plus percentage "damage taken" effects.

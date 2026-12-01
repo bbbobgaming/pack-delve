@@ -356,7 +356,7 @@ body.land .mbtns>.btn:only-child{grid-column:1/-1}
     <div class="bar"><span data-i="howT">How to play</span></div>
     <div class="scroll panel howto" data-i="howBody">
       <p><b>🎒 Your gear fights for you.</b> Items in your bag act on their own in battle. Your job is packing the bag well.</p>
-      <p><b>🛡️ Heroes.</b> Pick a hero when you start a run. Each starts with their own weapon and has a small passive; heroes with a strong weapon have a downside.</p>
+      <p><b>🛡️ Heroes.</b> Pick a hero when you start a run. Each starts with their own weapon and has a small passive; heroes with a strong weapon have a downside. Their outfit gives armor at the start of every fight, and with no weapon in the bag they fight with bare fists.</p>
       <p><b>🗺️ The dungeon.</b> Each floor is one path of 3–7 rooms. At each fork, pick a path: the colored bar shows the odds of each room type (tap a path to see what the colors mean). What you pick changes the odds at the next fork. The same special room never comes twice in a row.</p>
       <p><b>✨ Shrines.</b> A Blessing gives a small random power-up for the rest of the run (they stack). ⚠️ <b>Misfortune</b> rooms are bad luck: traps, thieves, a suspicious chest or a toll troll. Rarely you find a ⛪ <b>Sacred Shrine</b> (a strong permanent gift) or a 🛐 <b>Curse Altar</b> (a pact: a <b>relic</b> with a strong blessing and a curse; both only work while the relic is in your bag).</p>
       <p><b>🧩 Shapes.</b> Every item has a shape. Bigger items are stronger. <b>Drag</b> to move. <b>Rotate:</b> tap an item → Rotate, or while dragging tap with a second finger (R key / right-click on PC). Drop an item onto other items to push them to free space or the inventory.</p>
@@ -550,7 +550,7 @@ const SN=k=>L(k); // status name (poison, burn, ...)
 
 /* =================== DATA LOADING =================== */
 const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max_bag_height:8,stash_cells:60,lives:10,
-  life_loss:[[1,1],[3,2],[6,3]],hero_hp:40,heal_after_fight:0,start_gold:0,start_items:['potion'],start_weapons:['dagger','venom_dagger','serrated_blade','ember_wand','spear'],enrage_after:25,enrage_per_second:.15,
+  life_loss:[[1,1],[3,2],[6,3]],hero_hp:40,fist_damage:4,fist_cooldown:1,heal_after_fight:0,start_gold:0,start_items:['potion'],start_weapons:['dagger','venom_dagger','serrated_blade','ember_wand','spear'],enrage_after:25,enrage_per_second:.15,
   tier_mult:[1,2.2,4.5,9,18],passive_tier_mult:[1,2,3,4,5],monster_hp_growth:1.25,monster_dmg_growth:1.18,boss_floors:[3,5,8],boss_hp_mult:2.6,boss_dmg_mult:1.3,
   win_gold_base:10,win_gold_per_room:2,boss_gold:20,embers_per_win:0,embers_per_crawler:2,embers_boss_per_floor:2,sell_fraction:.5,
   tier_odds_floor1:[94,5.8,.18,.03,.002],tier_odds_growth:[1,1.65,2.3,2.55,3.1],monster_room_growth:.04,
@@ -680,7 +680,7 @@ function loadData(){
     if(!s.weapon||!D.ITEMS[s.weapon]){errors.push(`${w}: no item called "${s.weapon}"`);continue}
     if(ef.some(e=>!BOON_EFFECTS.includes(e))){errors.push(`${w}: effect must be among ${BOON_EFFECTS.join(', ')}`);continue}
     if(am.length!==ef.length){errors.push(`${w}: needs one amount per effect`);continue}
-    D.HEROES.push({id,name:s.name||id,sprite:s.sprite||'',weapon:s.weapon,fx:ef.map((k,i)=>[k,am[i]])});
+    D.HEROES.push({id,name:s.name||id,sprite:s.sprite||'',weapon:s.weapon,armor:s.armor?num(s.armor,w+' → armor'):0,fx:ef.map((k,i)=>[k,am[i]])});
   }
   for(const t of D.S.start_items)if(!D.ITEMS[t])errors.push(`settings → start_items: no item called "${t}"`);
   for(const t of D.S.start_weapons)if(!D.ITEMS[t])errors.push(`settings → start_weapons: no item called "${t}"`);
@@ -1736,7 +1736,7 @@ function takeBoon(b){
 }
 /* ---- Heroes: picked at the start of a run; each brings a weapon and a passive ---- */
 const heroFx=h=>{const g=h.fx.filter(([k,a])=>a>=0).map(([k,a])=>BOON_TEXT[k](a)),b=h.fx.filter(([k,a])=>a<0).map(([k,a])=>BOON_TEXT[k](a));
-  return (g.length?`<small class="relic-b">${g.join(' · ')}</small>`:'')+(b.length?`<small class="relic-c">${b.join(' · ')}</small>`:'')};
+  return `<small class="hw">🛡 ${h.armor?L('{0} armor from outfit',h.armor):L('no armor')}</small>`+(g.length?`<small class="relic-b">${g.join(' · ')}</small>`:'')+(b.length?`<small class="relic-c">${b.join(' · ')}</small>`:'')};
 function heroSprite(h,sc){const a=ANIMS[h.sprite],fr=a&&a.idle?a.idle:[5,144,112,8],w=Math.round(fr[1]*sc),hh=Math.round(fr[2]*sc);
   return `<div class="hspr" style="width:${w}px;height:${hh}px;background-image:url(${ANIM_BASE}${h.sprite}/idle.png);background-size:${w*fr[0]}px ${hh}px;--tw:${w*fr[0]}px;animation-timing-function:steps(${fr[0]})"></div>`}
 function heroModal(cb){
@@ -1968,6 +1968,12 @@ function startBattle(){
     if(s.armor)B.H.armor+=s.armor;
     if(s.cd)B.acts.push({it,s,timer:s.cd*bn('quick_start'),el:$(`[data-uid="${it.uid}"] .ic.icon`)});
   }
+  // the hero's outfit armor
+  const hero=heroOf();if(hero&&hero.armor)B.H.armor+=hero.armor;
+  // no damage item in the bag (e.g. a thief took your weapon): fight with bare fists, as strong as the floor
+  if(!B.acts.some(a=>a.s.damage||a.s.poison||a.s.burn||a.s.bleed)){
+    B.acts.push({it:null,fist:true,s:{cd:S.fist_cooldown,damage:+(S.fist_damage*Math.pow(S.monster_hp_growth,run.floor-1)).toFixed(1)},timer:0,el:null});
+    setTimeout(()=>{if(B&&phase==='battle')floatTxt('h','👊 '+L('Fists'),'#ffd27a')},250)}
   B.potions=run.bag.items.filter(isPotion);
   B.cures=run.bag.items.filter(i=>ITEMS[i.t].cures);checkCures();
   if(e.crawler)for(const it of e.items){const s=crawlerStats(e,it);if(s.armor)B.E.armor+=s.armor;if(s.cd)B.cacts.push({it,s,timer:Math.random()*s.cd*.3})}

@@ -21,6 +21,8 @@ stash_cells       = 60          # stash limit, counted in item cells
 lives             = 10
 life_loss         = 1:1, 3:2, 6:3    # floor:lives lost per defeat (from that floor on)
 hero_hp           = 40
+fist_damage       = 4           # bare-fist punch when your bag holds no damage item (grows like monster HP per floor)
+fist_cooldown     = 1.0         # seconds between punches
 heal_after_fight  = 0           # heal this fraction of max HP after a win (0 = none; potions do the healing)
 start_gold        = 0
 start_items       = potion
@@ -1596,6 +1598,7 @@ weight = 6
 #  HEROES - picked when you start a new run.
 #  sprite: a LootStrike character (characters/char_XX)
 #  weapon: the item you start with (plus start_items)
+#  armor:  armor from the outfit at the start of every fight (like armor items)
 #  effect / amount: a passive for the whole run, same effects as boons.
 #          Negative amounts are downsides (shown in red).
 #====================================================================
@@ -1604,6 +1607,7 @@ weight = 6
 name   = Rogue
 sprite = characters/char_06
 weapon = dagger
+armor  = 1
 effect = haste_pct
 amount = 0.06
 
@@ -1611,6 +1615,7 @@ amount = 0.06
 name   = Assassin
 sprite = characters/char_22
 weapon = venom_dagger
+armor  = 1
 effect = poison_plus, max_hp_pct
 amount = 1, -0.10
 
@@ -1618,6 +1623,7 @@ amount = 1, -0.10
 name   = Reaver
 sprite = characters/char_48
 weapon = serrated_blade
+armor  = 2
 effect = bleed_plus
 amount = 1
 
@@ -1625,6 +1631,7 @@ amount = 1
 name   = Pyromancer
 sprite = characters/char_18
 weapon = ember_wand
+armor  = 0
 effect = burn_plus
 amount = 1
 
@@ -1632,6 +1639,7 @@ amount = 1
 name   = Lancer
 sprite = characters/char_40
 weapon = spear
+armor  = 3
 effect = armor_flat
 amount = 5
 
@@ -1639,6 +1647,7 @@ amount = 5
 name   = Ranger
 sprite = characters/char_01
 weapon = golden_bow
+armor  = 1
 effect = gold_pct
 amount = 0.10
 
@@ -1646,6 +1655,7 @@ amount = 0.10
 name   = Sentinel
 sprite = characters/char_16
 weapon = war_axe
+armor  = 3
 effect = max_hp_pct, haste_pct
 amount = 0.10, -0.10
 
@@ -1653,6 +1663,7 @@ amount = 0.10, -0.10
 name   = Champion
 sprite = characters/char_41
 weapon = greatsword
+armor  = 3
 effect = boss_dmg_pct, max_hp_pct
 amount = 0.20, -0.20
 `;
