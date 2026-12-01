@@ -278,13 +278,22 @@ body.th h1{font-family:var(--serif)}
 #side,#scene{display:contents}
 body.land #app{max-width:none;padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(10px + env(safe-area-inset-right))}
 body.land .screen:not(#game){width:100%;max-width:440px;margin:0 auto}
-body.land #game.on{display:grid;grid-template-columns:minmax(250px,40%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px 10px}
-body.land #side{display:flex;flex-direction:column;gap:6px;grid-column:1;grid-row:1/4;min-height:0;min-width:0}
-body.land #game>.bar{grid-column:2;grid-row:1}
+body.land #game.on{display:grid;grid-template-columns:minmax(300px,50%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px 10px}
+body.land #side{display:flex;flex-direction:column;gap:6px;grid-column:1;grid-row:2/4;min-height:0;min-width:0}
+body.land #game>.bar{grid-column:1/3;grid-row:1}
 body.land #scene{display:flex;flex-direction:column;justify-content:center;gap:8px;grid-column:2;grid-row:2;min-height:0;overflow-y:auto;touch-action:pan-y}
 body.land #prepBtns,body.land #battleBtns{grid-column:2;grid-row:3}
 body.land #arena{padding:18px 24px;align-items:center}
-body.land .fighter .big{zoom:1.5}
+body.land #enemyF .big{zoom:2}
+/* hero portrait strip above the bag: sprite zoomed 2x, cropped to head and chest; bars on the right */
+body.land #side>#heroF{flex:0 0 auto;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto auto auto 1fr;column-gap:12px;row-gap:4px;align-items:center;background:var(--panel);border-radius:12px;padding:0 14px 0 4px;height:140px;overflow:hidden}
+body.land #side>#heroF>.big{grid-column:1;grid-row:1/6;zoom:3;height:46px;width:54px;overflow:hidden;align-items:flex-start;justify-content:center}
+body.land #side>#heroF>.big>.anim{flex:0 0 auto;margin-top:-16px}
+body.land #side>#heroF>.fname{grid-column:2;grid-row:2;text-align:left}
+body.land #side>#heroF>.hpbar{grid-column:2;grid-row:3}
+body.land #side>#heroF>.armorbar{grid-column:2;grid-row:4}
+body.land #side>#heroF>.sts{grid-column:2;grid-row:5;justify-content:flex-start;align-self:start}
+body.land #arena .vs{display:none}
 body.land .fname{font-size:14px}
 body.land #stashWrap{flex:0 0 auto;max-height:36%;display:flex;flex-direction:column}
 body.land #stash{flex-wrap:wrap;align-content:flex-start;overflow-x:hidden;overflow-y:auto;flex:1 1 auto;min-height:72px}
@@ -293,6 +302,8 @@ body.land #modal{padding-top:calc(56px + env(safe-area-inset-top))}
 body.land #modal .panel{max-width:640px;padding:12px 16px}
 body.land #modal h2{margin-bottom:4px;font-size:20px}
 body.land .mbtns{display:grid;grid-template-columns:1fr 1fr}
+body.land .mbtns:has(.choice){grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+body.land .mbtns>.btn:only-child{grid-column:1/-1}
 @media (min-height:600px){body.land #scene>.panel{zoom:1.3}body.land #game>.bar,body.land #prepBtns,body.land #battleBtns{zoom:1.2}}
 </style>
 </head>
@@ -899,9 +910,9 @@ function shapeHTML(it,rot,sz,opt={}){
   return h;
 }
 function miniHTML(it,maxPx=64){
-  const cells=shapeCells(it.t,it.rot||0),w=Math.max(...cells.map(c=>c[0]))+1,h=Math.max(...cells.map(c=>c[1]))+1;
+  const r=dRot(it.rot),cells=shapeCells(it.t,r),w=Math.max(...cells.map(c=>c[0]))+1,h=Math.max(...cells.map(c=>c[1]))+1;
   const sz=Math.min(22,Math.floor((maxPx-G*(Math.max(w,h)-1))/Math.max(w,h)));
-  return `<div class="mini it" style="--tc:${tcol(it)};filter:${outlineF(it)};position:relative;width:${w*(sz+G)-G}px;height:${h*(sz+G)-G}px">${shapeHTML(it,it.rot||0,sz)}</div>`;
+  return `<div class="mini it" style="--tc:${tcol(it)};filter:${outlineF(it)};position:relative;width:${w*(sz+G)-G}px;height:${h*(sz+G)-G}px">${shapeHTML(it,r,sz)}</div>`;
 }
 const tileInner=it=>`<span class="pips">${pips(it)}</span>${iconHTML(ITEMS[it.t],30)}<small>${it.charges!=null?'⚗️'+it.charges:(it.sealed?'🔒':'')+cellsOf(it.t)+'▦'}</small>`;
 
@@ -1226,6 +1237,7 @@ function renderGame(){
   else if(isEnemy)bm.textContent=n.cleared?L('➡️ Continue'):L('⚔️ Fight');
   else if(n.type==='merchant')bm.textContent=L('🚪 Leave shop');
   else bm.textContent=n.done?L('➡️ Continue'):L('✨ Open');
+  if(bagTurn()&&phase!=='battle'&&!isEnemy){setFighter('#heroIcon',run.hero,false,'🎒');$('#hHp').style.width=(run.hp/mh*100)+'%';$('#hHpT').textContent=Math.ceil(run.hp)+' / '+Math.round(mh);$('#hArmor').style.width='0';$('#hSt').innerHTML=''}
   computeAdj();renderBag();renderStash();
 }
 const curseChips=()=>{const c=[];if(run.hpCurse)c.push(L(run.hpCurse.rooms>1?'🪤 -{0} max HP · {1} rooms':'🪤 -{0} max HP · {1} room',pct(run.hpCurse.amount),run.hpCurse.rooms));if(run.dread)c.push(L(run.dread.fights>1?'😱 next {0} fights +{1}':'😱 next {0} fight +{1}',run.dread.fights,pct(run.dread.amount)));
@@ -1263,16 +1275,24 @@ function renderStage(){
     st.innerHTML=`<div class="stTitle">${sigilImg(n.type,40)}${t}</div><div class="howto">${n.done?L('Done here. Rearrange your bag, then continue.'):L('Tap ✨ Open below.')}</div>`;
   }
 }
+/* landscape: the bag is drawn turned a quarter (counter-clockwise), so it is always 6 cells tall and grows to the right.
+   The bag itself (positions, rotations, adjacency) is unchanged; only the drawing and the drag mapping turn. */
+const bagTurn=()=>document.body.classList.contains('land');
+const toD=(x,y)=>bagTurn()?[y,run.bag.w-1-x]:[x,y];          // bag cell -> drawn cell
+const toL=(dx,dy)=>bagTurn()?[run.bag.w-1-dy,dx]:[dx,dy];     // drawn cell -> bag cell
+const dRot=r=>bagTurn()?((r||0)+3)%4:(r||0);                 // item rotation as drawn
+const bagDims=()=>bagTurn()?{dw:run.bag.h,dh:run.bag.w}:{dw:run.bag.w,dh:run.bag.h};
+function itemDPos(it){let mx=1e9,my=1e9;for(const [cx,cy] of shapeCells(it.t,it.rot)){const [dx,dy]=toD(it.x+cx,it.y+cy);if(dx<mx)mx=dx;if(dy<my)my=dy}return [mx,my]}
 function renderBag(){
-  const {w,h,items}=run.bag,wrap=$('#bagWrap');
+  const {w,h,items}=run.bag,{dw,dh}=bagDims(),wrap=$('#bagWrap');
   const aw=wrap.clientWidth-14,ah=wrap.clientHeight-14;
-  CS=Math.max(16,Math.floor(Math.min((aw-G*(w-1))/w,(ah-G*(h-1))/h,document.body.classList.contains("land")?76:58)));
-  const bi=$('#bagIn');bi.style.width=(w*(CS+G)-G)+'px';bi.style.height=(h*(CS+G)-G)+'px';
+  CS=Math.max(16,Math.floor(Math.min((aw-G*(dw-1))/dw,(ah-G*(dh-1))/dh,bagTurn()?100:58)));
+  const bi=$('#bagIn');bi.style.width=(dw*(CS+G)-G)+'px';bi.style.height=(dh*(CS+G)-G)+'px';
   let html='';
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++)html+=`<div class="bc" style="left:${x*(CS+G)}px;top:${y*(CS+G)}px;width:${CS}px;height:${CS}px"></div>`;
+  for(let y=0;y<dh;y++)for(let x=0;x<dw;x++)html+=`<div class="bc" style="left:${x*(CS+G)}px;top:${y*(CS+G)}px;width:${CS}px;height:${CS}px"></div>`;
   for(const it of items){
-    const s=stats(it,true);
-    html+=`<div class="it${glowCls(it)}${it.uid===popUid?' pop':''}" data-uid="${it.uid}" style="left:${it.x*(CS+G)}px;top:${it.y*(CS+G)}px;--tc:${tcol(it)};filter:${outlineF(it)}">${shapeHTML(it,it.rot,CS,{boost:s.dmul>1||s.spd>1})}</div>`;
+    const s=stats(it,true),[px,py]=itemDPos(it);
+    html+=`<div class="it${glowCls(it)}${it.uid===popUid?' pop':''}" data-uid="${it.uid}" style="left:${px*(CS+G)}px;top:${py*(CS+G)}px;--tc:${tcol(it)};filter:${outlineF(it)}">${shapeHTML(it,dRot(it.rot),CS,{boost:s.dmul>1||s.spd>1})}</div>`;
   }
   html+='<div id="pvLayer"></div>';
   bi.innerHTML=html;popUid=-1;
@@ -1779,7 +1799,7 @@ document.addEventListener('pointerdown',e=>{
   }
   drag={...src,t:src.ref.t,tier:src.ref.tier,el,pid:e.pointerId,x0:e.clientX,y0:e.clientY,started:false,lift:e.pointerType==='touch'?60:0};
 });
-function ghostHTML(){return `<div class="it${glowCls(drag.ref)}" style="position:relative;--tc:${tcol(drag.ref)};filter:${outlineF(drag.ref)}">${shapeHTML(drag.ref,drag.rot,CS)}</div>`}
+function ghostHTML(){return `<div class="it${glowCls(drag.ref)}" style="position:relative;--tc:${tcol(drag.ref)};filter:${outlineF(drag.ref)}">${shapeHTML(drag.ref,dRot(drag.rot),CS)}</div>`}
 function startGhost(){
   closeSheet();drag.started=true;
   drag.ghost=document.createElement('div');drag.ghost.className='ghost';drag.ghost.innerHTML=ghostHTML();
@@ -1824,14 +1844,15 @@ function planPush(t,rot,ox,oy,self,kind){
   if(toInv.length&&inv>stashCap())return {bad:true};
   return {moves,toInv};
 }
-function pvCell(x,y,cls){return `<div class="pv ${cls}" style="left:${x*(CS+G)}px;top:${y*(CS+G)}px;width:${CS}px;height:${CS}px"></div>`}
+function pvCell(x,y,cls){[x,y]=toD(x,y);return `<div class="pv ${cls}" style="left:${x*(CS+G)}px;top:${y*(CS+G)}px;width:${CS}px;height:${CS}px"></div>`}
 function updateDrag(){
   const cells=shapeCells(drag.t,drag.rot),[kx,ky]=cells[drag.k],gx=drag.px,gy=drag.py-drag.lift;
-  drag.ghost.style.left=(gx-kx*(CS+G)-CS/2)+'px';drag.ghost.style.top=(gy-ky*(CS+G)-CS/2)+'px';
+  const [gkx,gky]=shapeCells(drag.t,dRot(drag.rot))[drag.k];   // the held cell as drawn (the bag is turned in landscape)
+  drag.ghost.style.left=(gx-gkx*(CS+G)-CS/2)+'px';drag.ghost.style.top=(gy-gky*(CS+G)-CS/2)+'px';
   clearOver();drag.target=null;
   const br=$('#bagIn').getBoundingClientRect(),{w,h}=run.bag;
   if(gx>=br.left-CS/2&&gx<br.right+CS/2&&gy>=br.top-CS/2&&gy<br.bottom+CS/2){
-    const bx=Math.floor((gx-br.left)/(CS+G)),by=Math.floor((gy-br.top)/(CS+G));
+    const [bx,by]=toL(Math.floor((gx-br.left)/(CS+G)),Math.floor((gy-br.top)/(CS+G)));
     const owner=bx>=0&&by>=0&&bx<w&&by<h?occMap()[by*w+bx]:null;
     let pv='';
     if(owner&&owner!==drag.ref&&canMerge(owner,drag.ref)){
@@ -1922,7 +1943,10 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('dragstart',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&drag&&drag.started)rotateDrag()});
 // landscape layout when the screen is clearly wider than tall (phone turned sideways, PC window)
-function applyOrient(){const l=innerWidth>=600&&innerWidth>innerHeight*1.2;if(document.body.classList.contains('land')===l)return false;document.body.classList.toggle('land',l);return true}
+function applyOrient(){const l=innerWidth>=600&&innerWidth>innerHeight*1.2;
+  // landscape: your hero sits above the bag (portrait strip); portrait: back in the arena next to the enemy
+  const hf=$('#heroF');if(hf){if(l&&hf.parentNode!==$('#side'))$('#side').prepend(hf);else if(!l&&hf.parentNode!==$('#arena'))$('#arena').prepend(hf)}
+  if(document.body.classList.contains('land')===l)return false;document.body.classList.toggle('land',l);return true}
 applyOrient();
 window.addEventListener('resize',()=>{applyOrient();if(phase==='prep'&&run)renderGame()});
 
