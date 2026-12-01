@@ -125,6 +125,39 @@ crawler_bag_snatch   = 0.30     # (unused: bags now only grow at merchants and f
 final_boss_hp_mult   = 2.0
 final_boss_items_mult = 1.5
 
+# --- Dungeon Bound Rip Off Mode (sandbox, landscape only) ---
+rip_bag_width     = 8          # starting bag: 8 wide x 4 tall (drawn 4 x 8 in landscape)
+rip_bag_height    = 4
+rip_hands         = 2          # weapons + shield items held (at most 1 shield item); Extra Arm boon adds more
+rip_xp_kill       = 10         # XP for a normal kill on floor 1
+rip_xp_floor      = 0.25       # +25% kill XP per floor deeper
+rip_xp_crawler    = 2          # crawler kills give x2 XP
+rip_xp_boss       = 3          # boss kills give x3 XP
+rip_xp_base       = 20         # XP needed for level 2
+rip_xp_step       = 7          # each level needs this much more XP than the last
+rip_lv_min        = 0.01       # each level up: one random stat x(1 + 1-2%)
+rip_lv_max        = 0.02
+rip_trait_every   = 5          # the hero's trait gets one step stronger every 5 levels
+crit_base         = 0.05       # crit chance of weapon hits
+crit_dmg_base     = 0.50       # a crit deals +50% damage
+crit_soft         = 0.50       # crit chance past this counts half...
+crit_cap          = 0.70       # ...up to this cap
+dodge_soft        = 0.35       # dodge past this counts half...
+dodge_cap         = 0.50       # ...up to this cap
+rip_q_min         = 0.80       # every item rolls a quality between these: all its numbers x quality
+rip_q_max         = 1.20
+rip_extra_chance  = 0.25       # chance an item also rolls one bonus stat that suits it
+rip_random_mult   = 2.5        # Amulet: its random stat is this many times the normal bonus-stat size
+# Hellsmith (Rip Off Mode only): each visit is one of Forge (2 items) / Upgrade / Triple forge (3 items)
+hs_rate_mult      = 1.5        # appears this many times as often as the merchant on a path
+hs_pity_fights    = 10         # this many fights without a Hellsmith -> the next room is one
+hs_upgrades_min   = 3          # Upgrade visit: 3-5 upgrades, the first one free
+hs_upgrades_max   = 5
+hs_upgrade_price  = 0.6        # upgrade cost = item cost (forged: all parts) x tier_price of the new tier x this
+hs_pen_min        = 0.05       # Forge: base smaller than the material -> stats -5% (1 cell smaller) ...
+hs_pen_step       = 0.025      # ... -2.5% more per extra cell ...
+hs_pen_max        = 0.15       # ... at most -15%
+
 
 #====================================================================
 #  STATUS EFFECTS
@@ -444,6 +477,7 @@ cost     = 8
 weight   = 11
 cooldown = 3.5
 armor    = 6.7
+hand     = shield     # Rip Off Mode: takes a hand like a weapon (2 weapons, or 1 weapon + 1 shield)
 shape    =
   XX
   XX
@@ -577,6 +611,255 @@ weight   = 5
 charm_blind_vuln = 0.06
 shape    =
   XX
+#====================================================================
+#  RIP OFF MODE ITEMS (rip_only = yes: only found in Dungeon Bound Rip Off Mode)
+#  rip_crit / rip_dodge / rip_speed / rip_critdmg / rip_timed: hero stats while in the bag
+#     (x the tier's passive multiplier: T2 x2 ... T5 x5).  rip_atk / rip_hp: flat, x tier_mult.
+#  rip_timed: items that are not weapons act this much faster.
+#  rip_random = yes: rolls one random hero stat (Amulet).
+#  Weapons are items with a cooldown that deal damage / poison / burn / bleed: they take a hand.
+#  hand = shield: a shield item, also takes a hand (2 weapons, or 1 weapon + 1 shield).
+#====================================================================
+
+[item.throwing_knives]
+name     = Throwing Knives
+icon     = 🔪
+rip_only = yes
+cost     = 6
+weight   = 10
+cooldown = 0.9
+damage   = 1.0
+shape    =
+  X
+
+[item.short_sword]
+name     = Short Sword
+icon     = 🗡️
+rip_only = yes
+cost     = 7
+weight   = 12
+cooldown = 1.6
+damage   = 3.8
+shape    =
+  X
+  X
+
+[item.rapier]
+name     = Rapier
+icon     = 🤺
+rip_only = yes
+cost     = 10
+weight   = 9
+cooldown = 1.3
+damage   = 4.4
+rip_crit = 0.05
+shape    =
+  X
+  X
+  X
+
+[item.mace]
+name     = Mace
+icon     = 🔨
+rip_only = yes
+cost     = 12
+weight   = 9
+cooldown = 2.8
+damage   = 14
+shape    =
+  .X
+  XX
+  .X
+
+[item.crossbow]
+name     = Crossbow
+icon     = 🏹
+rip_only = yes
+cost     = 14
+weight   = 8
+cooldown = 3.0
+damage   = 16
+rip_crit = 0.05
+shape    =
+  XXX
+  .X.
+
+[item.staff]
+name     = Staff
+icon     = 🦯
+rip_only = yes
+cost     = 12
+weight   = 8
+cooldown = 2.5
+damage   = 1.5
+burn     = 2
+poison   = 2
+shape    =
+  X
+  X
+  X
+  X
+
+[item.scythe]
+name     = Scythe
+icon     = 🌾
+rip_only = yes
+cost     = 13
+weight   = 7
+cooldown = 2.6
+damage   = 9
+bleed    = 3
+shape    =
+  XX
+  .X
+  .X
+
+[item.warhammer]
+name     = Warhammer
+icon     = ⚒️
+rip_only = yes
+cost     = 20
+weight   = 5
+cooldown = 4.8
+damage   = 36
+shape    =
+  XXX
+  .X.
+  .X.
+
+[item.kite_shield]
+name     = Kite Shield
+icon     = 🛡️
+rip_only = yes
+hand     = shield
+cost     = 11
+weight   = 8
+cooldown = 3.5
+armor    = 8.5
+shape    =
+  XX
+  XX
+  .X
+
+[item.tower_shield]
+name     = Tower Shield
+icon     = 🧱
+rip_only = yes
+hand     = shield
+cost     = 16
+weight   = 5
+cooldown = 4
+armor    = 12
+max_hp   = 6
+shape    =
+  XX
+  XX
+  XX
+
+[item.leather_vest]
+name      = Leather Vest
+icon      = 🦺
+rip_only  = yes
+cost      = 10
+weight    = 9
+armor     = 8
+rip_dodge = 0.03
+shape     =
+  X.X
+  XXX
+
+[item.chainmail]
+name     = Chainmail
+icon     = 🥋
+rip_only = yes
+cost     = 18
+weight   = 6
+armor    = 16
+max_hp   = 10
+shape    =
+  XXX
+  XXX
+  .X.
+
+[item.helmet]
+name     = Helmet
+icon     = ⛑️
+rip_only = yes
+cost     = 7
+weight   = 11
+max_hp   = 8
+armor    = 3
+shape    =
+  XX
+
+[item.gauntlets]
+name      = Gauntlets
+icon      = 🧤
+rip_only  = yes
+cost      = 9
+weight    = 9
+rip_atk   = 1
+rip_speed = 0.03
+shape     =
+  XX
+
+[item.boots]
+name      = Boots
+icon      = 🥾
+rip_only  = yes
+cost      = 9
+weight    = 9
+rip_speed = 0.06
+rip_dodge = 0.02
+shape     =
+  X.
+  XX
+
+[item.cloak]
+name      = Cloak
+icon      = 🧣
+rip_only  = yes
+cost      = 12
+weight    = 7
+rip_dodge = 0.06
+shape     =
+  .X.
+  XXX
+  X.X
+
+[item.ring]
+name     = Ring
+icon     = 💍
+rip_only = yes
+cost     = 9
+weight   = 9
+rip_crit = 0.04
+shape    =
+  X
+
+[item.amulet]
+name       = Amulet
+icon       = 📿
+rip_only   = yes
+rip_random = yes
+cost       = 12
+weight     = 6
+shape      =
+  .X.
+  XXX
+  .X.
+
+[item.hourglass]
+name      = Hourglass
+icon      = ⏳
+rip_only  = yes
+cost      = 10
+weight    = 6
+rip_timed = 0.10
+shape     =
+  X
+  X
+
 [item.coin_pouch]
 name     = Coin Pouch
 icon     = 💰
@@ -1696,11 +1979,125 @@ effect = gold_pct, shop_discount
 amount = 0.40, -0.15
 weight = 6
 
+#--------------------------------------------------------------------
+#  RIP OFF MODE BOONS (rip_only = yes: offered only in Dungeon Bound Rip Off Mode;
+#  all the boons above are offered there too)
+#   extra_arm     +x weapon hands          crit / crit_dmg  +x crit rate / crit damage
+#   riposte       after a dodge your next weapon hit is a crit
+#   xp_pct        +x XP from kills         shield_pct       +x shield from everything
+#   shield_heal   shield left after a won fight heals x of it
+#   timed_pct     non-weapon items act x faster
+#   twin_speed    with 2+ weapons, weapons act x faster
+#   board_shield  with a weapon and a shield item, +x shield
+#   smith_free    +x free upgrades at each Hellsmith upgrade visit
+#   forgemaster   forging never loses stats; forged items upgrade x cheaper
+#--------------------------------------------------------------------
+
+[boon.extra_arm]
+name     = Extra Arm
+icon     = fight
+rip_only = yes
+effect   = extra_arm
+amount   = 1
+max      = 2
+
+[boon.brutal_crits]
+name     = Brutal Crits
+icon     = rage
+rip_only = yes
+effect   = crit_dmg
+amount   = 0.25
+max      = 2
+
+[boon.keen_eye]
+name     = Keen Eye
+icon     = eye
+rip_only = yes
+effect   = crit
+amount   = 0.05
+max      = 2
+
+[boon.fleet_foot]
+name     = Fleet Foot
+icon     = cloud
+rip_only = yes
+effect   = dodge
+amount   = 0.05
+max      = 2
+
+[boon.riposte]
+name     = Riposte
+icon     = mask
+rip_only = yes
+effect   = riposte
+amount   = 1
+
+[boon.fast_learner]
+name     = Fast Learner
+icon     = crown
+rip_only = yes
+effect   = xp_pct
+amount   = 0.25
+max      = 2
+
+[boon.shield_wall]
+name     = Shield Wall
+icon     = shield
+rip_only = yes
+effect   = shield_pct
+amount   = 0.25
+max      = 2
+
+[boon.overflow]
+name     = Overflow
+icon     = regen
+rip_only = yes
+effect   = shield_heal
+amount   = 0.5
+
+[boon.clockwork]
+name     = Clockwork
+icon     = speed
+rip_only = yes
+effect   = timed_pct
+amount   = 0.15
+max      = 2
+
+[boon.twin_fangs]
+name     = Twin Fangs
+icon     = fight
+rip_only = yes
+effect   = twin_speed
+amount   = 0.10
+
+[boon.sword_board]
+name     = Sword and Board
+icon     = shield
+rip_only = yes
+effect   = board_shield
+amount   = 0.30
+
+[boon.smith_favor]
+name     = Hellsmith's Favor
+icon     = hammer
+rip_only = yes
+effect   = smith_free
+amount   = 1
+
+[boon.forgemaster]
+name     = Forgemaster
+icon     = hammer
+rip_only = yes
+effect   = forgemaster
+amount   = 0.25
+
 #====================================================================
 #  HEROES - picked when you start a new run.
 #  sprite: a LootStrike character (characters/char_XX)
 #  weapon: the item(s) you start with, comma-separated (plus start_items)
 #  armor:  armor from the outfit at the start of every fight (like armor items)
+#  rip_atk / rip_speed / rip_crit / rip_dodge: Rip Off Mode only. Atk is added to every weapon hit,
+#          speed multiplies how fast every item acts (1 = normal), crit / dodge add to the base chances.
 #  effect / amount: a passive for the whole run, same effects as boons.
 #          Negative amounts are downsides (shown in red).
 #====================================================================
@@ -1710,6 +2107,10 @@ name   = Rogue
 sprite = characters/char_06
 weapon = dagger, dagger
 armor  = 1
+rip_atk   = 1
+rip_speed = 1.1
+rip_crit  = 0.08
+rip_dodge = 0.05
 effect = haste_pct
 amount = 0.06
 
@@ -1718,6 +2119,10 @@ name   = Assassin
 sprite = characters/char_22
 weapon = venom_dagger
 armor  = 1
+rip_atk   = 1
+rip_speed = 1.05
+rip_crit  = 0.1
+rip_dodge = 0.05
 effect = poison_plus, max_hp_pct
 amount = 1, -0.10
 
@@ -1726,6 +2131,10 @@ name   = Reaver
 sprite = characters/char_48
 weapon = serrated_blade
 armor  = 2
+rip_atk   = 1
+rip_speed = 1
+rip_crit  = 0.05
+rip_dodge = 0
 effect = bleed_plus
 amount = 1
 
@@ -1734,6 +2143,10 @@ name   = Pyromancer
 sprite = characters/char_18
 weapon = ember_wand
 armor  = 0
+rip_atk   = 1
+rip_speed = 1
+rip_crit  = 0
+rip_dodge = 0
 effect = burn_plus
 amount = 1
 
@@ -1742,6 +2155,10 @@ name   = Lancer
 sprite = characters/char_40
 weapon = spear
 armor  = 3
+rip_atk   = 2
+rip_speed = 0.95
+rip_crit  = 0
+rip_dodge = 0
 effect = armor_flat
 amount = 5
 
@@ -1750,6 +2167,10 @@ name   = Ranger
 sprite = characters/char_01
 weapon = golden_bow
 armor  = 1
+rip_atk   = 1
+rip_speed = 1.05
+rip_crit  = 0.08
+rip_dodge = 0
 effect = gold_pct
 amount = 0.10
 
@@ -1758,6 +2179,10 @@ name   = Sentinel
 sprite = characters/char_16
 weapon = war_axe
 armor  = 3
+rip_atk   = 3
+rip_speed = 0.9
+rip_crit  = 0
+rip_dodge = 0
 effect = max_hp_pct, haste_pct
 amount = 0.10, -0.10
 
@@ -1766,6 +2191,10 @@ name   = Champion
 sprite = characters/char_41
 weapon = greatsword
 armor  = 3
+rip_atk   = 3
+rip_speed = 0.9
+rip_crit  = 0.05
+rip_dodge = 0
 effect = boss_dmg_pct, max_hp_pct
 amount = 0.20, -0.20
 `;

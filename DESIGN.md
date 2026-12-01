@@ -260,3 +260,94 @@ Cleanse item removes debuffs.
   Ember (1 cell) +1 burn stack per application · Cinder (2) burn damage +12% · Toxin (1) +1 poison stack · Venom (2) poison damage +12% · Barbed (1) +1 bleed stack · Razor (2) bleed damage +12% · Snare (2) your hits +6% vs a hindered enemy · Dazzle (2) your hits +6% vs a blinded enemy.
 - Fields: `charm_burn_plus/pct`, `charm_poison_plus/pct`, `charm_bleed_plus/pct`, `charm_hinder_vuln`, `charm_blind_vuln`. Cost 10–12, weight 5–6. Placeholder RavenTale art (Razor uses its emoji). Crawlers can carry charms (better loot) but don't use them.
 - Warlord's Armor renamed back to **Warlord's Banner** (🚩); effect unchanged.
+
+## Dungeon Bound Rip Off Mode (sandbox, agreed 2026-12-02 — not built yet)
+A separate mode with its own save, combat and item stats. It reuses the dungeon map, rooms, bag grid, merchant, campfire, potions and status effects (poison / burn / bleed work exactly as in the main game). **Landscape only** (portrait shows a "rotate your phone" screen). Tier 0 only, with Endless mode. Embers and permanent upgrades from the main game apply.
+
+**Hero stats**
+- HP, Atk, Shield, Speed, Crit rate (base 5%), Crit damage (base +50%), Dodge (base 0%). Starting values differ per hero.
+- **Shield** = the main game's armor idea: a temporary pool that soaks damage before HP. Resets every fight, or when an item's effect says so.
+- **Caps:** Crit rate counts fully to 50%, each point past that counts half, hard cap 70%. Dodge counts fully to 35%, half past that, hard cap 50%.
+- **Levels:** XP per kill (bosses give more), tuned to reach level ~20 by floor 10. A level-up restores HP to full and gives a small separate +1–2% boost to one random stat (about +25% over a whole run). The bag stays the main source of power.
+- **Trait growth:** the hero's trait number goes up one step every 5 levels (e.g. Assassin poison +1, +2 at lv 5, +3 at lv 10 ...).
+
+**Items**
+- Same shapes and tier system as the main game. Each item rolls random stats, most likely ones that match its kind (weapon → Atk, armor → Shield, boots → Speed ...). Only items roll crit rate.
+- Items can also have timed effects: "every X s: gain shield / apply poison / apply burn ...".
+- **Weapons:** each weapon attacks on its own timer; damage = hero Atk + weapon damage. Bigger weapons swing slower. Speed shortens every timer. With no weapon the hero punches once per second.
+- **Hands:** at most 2 weapons, or 1 weapon + 1 shield item (buckler-type). Body armor and other items that give shield don't take a hand. Boon "Extra Arm" raises the weapon limit by 1 per step (2 steps).
+- **Bag:** starts 8 wide x 4 tall (drawn 4 wide x 8 tall in landscape) and grows with the same rules as the main game.
+
+**Hellsmith (NPC)**
+- Appears 1.5x as often as the merchant, with the same 10-room pity. Each visit is one of three types:
+  1. **Merge:** two temporary 5x5 bags (left = base, right = material). The result is "Forge <base name>": the base's shape with both items' stats added together, minus 5–15% if the left item is smaller (more for a bigger size gap). Its tier becomes the average of the two. Two identical forged items can be merged again.
+  2. **Upgrade:** 3–5 upgrades per visit; the first is free, later ones cost gold based on the item's tier. Each upgrade raises every stat on the item by one stage (linear: T1 5 Atk → T2 10 → T3 15).
+  3. **Triple merge:** three items, the largest is the base, no size penalty.
+- Merging isn't made harder on purpose: compact bags and costly tier upgrades already make strong forged items rare.
+
+**Boons for this mode** (proposed, on top of the main-game boons that still make sense here):
+Extra Arm (+1 weapon, 2 steps) · Brutal Crits (+25% crit damage, 2 steps) · Keen Eye (+5% crit rate, 2 steps) · Fleet Foot (+5% dodge, 2 steps) · Riposte (after a dodge your next hit is a crit) · Fast Learner (+25% XP, 2 steps) · Shield Wall (+25% shield gained, 2 steps) · Overflow (shield left after a fight heals half of it) · Clockwork (timed item effects trigger 15% faster, 2 steps) · Twin Fangs (holding 2 weapons: both attack 10% faster) · Sword and Board (weapon + shield item: shield gained +30%) · Hellsmith's Favor (+1 free upgrade per Hellsmith visit) · Forgemaster (merging loses no stats; forged items upgrade 25% cheaper)
+
+**Build phases:** 1) landscape layout, hero stats, levels, new combat · 2) random item stats and timed effects · 3) Hellsmith · 4) boons.
+
+**New base items (proposed 2026-12-02).** Each item always rolls its main stat; higher tiers add 0–2 random extra stats. Odd shapes (L, T, plus, Z) are welcome where they suit the item. Emoji pictures until art is found. Shapes use the game-data `X` / `.` grid:
+| Item | Shape | Main stat | Notes |
+|---|---|---|---|
+| Throwing Knives | `X` | Atk | very fast, low damage |
+| Short Sword | `X / X` | Atk | medium speed |
+| Rapier | `X / X / X` | Atk | fast, leans Crit |
+| Mace | `.X / XX / .X` (T) | Atk | slow, heavy |
+| Crossbow | `XXX / .X.` (T) | Atk | slow, leans Crit |
+| Staff | `X / X / X / X` | Atk | timed burn / poison |
+| Scythe | `XX / .X / .X` (L) | Atk | leans bleed |
+| Warhammer | `XXX / .X. / .X.` (big T) | Atk | very slow, huge hits |
+| Kite Shield | `XX / XX / .X` | Shield | takes a hand |
+| Tower Shield | `XX / XX / XX` | Shield | takes a hand, more Shield |
+| Leather Vest | `X.X / XXX` | Shield | leans Dodge |
+| Chainmail | `XXX / XXX / .X.` | Shield | leans HP |
+| Helmet | `XX` | HP | leans Shield |
+| Gauntlets | `XX` | Atk | leans Speed |
+| Boots | `X. / XX` (L) | Speed | leans Dodge |
+| Cloak | `.X. / XXX / X.X` | Dodge | |
+| Ring | `X` | Crit rate | |
+| Amulet | `.X. / XXX / .X.` (plus) | random stat | rolls 1 extra stat |
+| Hourglass | `X / X` | timed effects faster | |
+
+**Item stat rolls (agreed):** main stat always; an uncommon 2nd stat that suits the base (bleed / burn / poison on hit, or "enemy takes more damage from ..."). **Potions:** only the Healing Potion exists in this mode.
+
+**Merchant (both modes, agreed):** the stock is packed with real shapes into one big shop bag (~12 x 6, fits the landscape screen). Each roll tries for 15 items; if they don't fit, drop items one at a time down to a minimum of 10. Potion slot and frozen items are placed first.
+
+**Phase 1 built (2026-12-02):**
+- Home screen button **⚔️ Dungeon Bound Rip Off Mode** → Continue / New run / Back. Own save `pdr_run` (main game keeps `pd4_run`); `run.mode = 'rip'`, `RIP()`, `useMode(m)` switches saves (Home always returns to the main save). In portrait the game is covered by a "Turn your phone sideways" screen.
+- Hero stats per hero in game-data (`rip_atk`, `rip_speed`, `rip_crit`, `rip_dodge`): Rogue 1 / 110% / +3% / 5% · Assassin 1 / 105% / +5% / 5% · Reaver 1 / 100% · Pyromancer 1 / 100% · Lancer 2 / 95% · Ranger 1 / 105% / +3% · Sentinel 3 / 90% · Champion 3 / 90%. Crit base 5% (+50% damage), soft caps as agreed (`crit_*`, `dodge_*` settings). Shield = armor in code.
+- Speed divides every item's cooldown; Atk adds to every weapon hit (and fists); crits only on weapon hits (💥 yellow number). Dodge uses the hero's dodge instead of the 25%-capped Nimble dodge.
+- **XP:** `rip_xp_kill` 10 × (1 + 25% per floor), crawlers ×2, bosses ×3; level N needs 20 + 7 × (N−1). Estimated ~level 20 at floor 10 assuming ~4 kills per floor (check in play). Level-up: full HP and a random stat ×(1 + 1–2%) (Max HP, Atk, Speed, Crit rate, Crit damage, Dodge, Shield). Positive hero trait amounts × (1 + floor(level / 5)).
+- **Hands:** weapons = items with a cooldown that deal damage / poison / burn / bleed; shield items have `hand = shield` (Buckler for now). Placing past the limit shows "Your hands are full". Bag starts 8 × 4. Loot / shop skip every consumable except the Healing Potion.
+- Phase 1 still uses the main game's items and fixed stats; random item stats come in phase 2. Thai text for the new lines is not added yet.
+
+**Phase 2 built (2026-12-02):**
+- Every item found in Rip Off Mode (not potions or relics) rolls a **quality** of 80–120% (`rip_q_min` / `rip_q_max`): all its numbers x quality. 25% of items (`rip_extra_chance`) also roll one **bonus stat** that suits the base:
+  - weapons: crit rate, poison / burn / bleed on hit, or "enemy takes more poison / burn / bleed damage" (picks the status the weapon already applies)
+  - armor / shields / max-HP items: max HP or dodge
+  - hero-stat items: crit rate, crit damage, dodge, speed, Atk or max HP
+  Tier-1 sizes: crit 4%, crit damage 10%, dodge 3%, speed 3%, Atk 1, HP 6, status 1 stack, vulnerability 10% (each ±20%). Flat numbers grow with `tier_mult`, percentages with `passive_tier_mult`.
+- Saved on the item as `q`, `bs` / `bv` (bonus stat and its tier-1 size), `am` (Amulet's random stat). The item popup shows "Hero: +X ..." lines, the quality and "✨ bonus stat".
+- **19 new base items** (`rip_only = yes`, emoji pictures, never appear in the main game): weapons Throwing Knives, Short Sword, Rapier, Mace, Crossbow, Staff (timed burn + poison), Scythe (bleed), Warhammer · shield items Kite Shield, Tower Shield · armor Leather Vest, Chainmail, Helmet · hero-stat items Gauntlets (Atk + speed), Boots (speed + dodge), Cloak (dodge), Ring (crit), Amulet (one random stat, x2.5 size), Hourglass (non-weapon items act 10% faster). Stats in game-data.js.
+- New item fields: `rip_crit`, `rip_dodge`, `rip_speed`, `rip_atk`, `rip_hp`, `rip_critdmg`, `rip_timed`, `rip_only`, `rip_random`.
+- Items without a cooldown that give armor (Leather Vest, Chainmail, Helmet) give it at battle start; the popup now says so.
+- **No free twin-merge** in Rip Off Mode: tiers only go up at the Hellsmith (phase 3).
+
+**In-bag merge (Rip Off Mode, agreed 2026-12-02):** two copies of the same base item, same tier and the same bonus stat (or both none; forged items need the same parts) still merge in the bag. The result is one tier higher, with the average quality, and the bonus stats add up (`mergeInto`).
+
+**Phase 3 built (2026-12-02): Hellsmith**
+- New room type `hellsmith` (Rip Off Mode only): its path rate = the merchant's x `hs_rate_mult` (1.5), from `merchant_from_floor`. Own pity: `hs_pity_fights` (10) fights without one -> the next room is a Hellsmith (`run.noSmith`). Sprite `characters/char_33`, standing where the merchant stands. Each visit is randomly one of:
+  - **Forge:** tap the two 5x5 grids to choose a base (kept) and a material from the bag or inventory (no potions, relics or charms). The result is "Forge <base>": the base's shape, the material's stats added (all parts count at the new tier), x(1 − penalty) if the base has fewer cells: 5% for 1 cell, +2.5% per extra cell, at most 15% (`hs_pen_*`). Tier = rounded average. Forging onto a forged item keeps its earlier parts. One forge per visit. "🔍 Result" previews it first.
+  - **Triple forge:** three items, the one with the most cells is the base, no penalty.
+  - **Upgrade:** 3–5 upgrades this visit (`hs_upgrades_min/max`); the first is free, the rest cost item cost (forged items: all parts added) x `tier_price` of the new tier x `hs_upgrade_price` (0.6). Each raises one item by a tier.
+- Forged items are saved as `forge: {mats: [...], pen}`; the popup shows "⚒️ Forged with ...". Sell value and upgrade price count all parts.
+- **Forged swing time (agreed 2026-12-02):** parts add their full per-hit damage (intended: forged weapons hit very hard), but a forged weapon swings at the **average swing time of its weapon parts** (items with a cooldown that deal damage). Non-weapon parts (Ring, Buckler ...) don't change it. Tier 2 examples: Dagger 1.4 s / 6.8 dmg, Warhammer 4.8 s / 79 dmg, Forge Dagger + Warhammer 3.1 s / 77 dmg (25 damage per second vs the Warhammer's 16.5).
+
+**Phase 4 built (2026-12-02): Rip Off boons**
+- 13 boons with `rip_only = yes` (offered only in Rip Off Mode; every main-game boon is still offered there too): Extra Arm (+1 weapon hand, 2 steps) · Brutal Crits (+25% crit damage, 2) · Keen Eye (+5% crit rate, 2) · Fleet Foot (+5% dodge, 2) · Riposte (after a dodge the next weapon hit crits) · Fast Learner (+25% XP, 2) · Shield Wall (+25% shield from everything, 2) · Overflow (shield left after a won fight heals 50% of it) · Clockwork (non-weapon items 15% faster, 2) · Twin Fangs (2+ weapons: weapons 10% faster) · Sword and Board (weapon + shield item: +30% shield) · Hellsmith's Favor (+1 free upgrade per upgrade visit) · Forgemaster (no forge penalty, forged items upgrade 25% cheaper).
+- New boon effects: `extra_arm`, `crit`, `crit_dmg`, `riposte`, `xp_pct`, `shield_pct`, `shield_heal`, `timed_pct`, `twin_speed`, `board_shield`, `smith_free`, `forgemaster`.
+- Hero Speed (and Twin Fangs / Hourglass / Clockwork) is now part of an item's stats in the bag, so the item popup shows the real in-fight swing time (Rogue's Dagger: 1.2 s).
