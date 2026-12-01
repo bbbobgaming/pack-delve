@@ -439,7 +439,7 @@ icon     = 🛡️
 cost     = 8
 weight   = 11
 cooldown = 3.5
-armor    = 6
+armor    = 6.7
 shape    =
   XX
   XX
@@ -451,7 +451,7 @@ sprite   = assets/sprites/raventale/berry04red.png
 cost     = 8
 weight   = 10
 cooldown = 4
-regen    = 1.5
+regen    = 1.7
 shape    =
   XX
 
@@ -461,7 +461,7 @@ icon     = 💗
 sprite   = assets/sprites/raventale/magic06necklace.png
 cost     = 8
 weight   = 9
-max_hp   = 8
+max_hp   = 8.8
 shape    =
   X
 
@@ -535,7 +535,7 @@ sprite   = assets/sprites/raventale/magic07scroll.png
 cost     = 10
 weight   = 7
 cooldown = 5
-heal     = 5
+heal     = 5.5
 cleanse  = 0.2
 shape    =
   X
@@ -558,8 +558,8 @@ sprite   = assets/sprites/raventale/armour05platemail.png
 cost     = 28
 weight   = 4
 cooldown = 4
-armor    = 18
-max_hp   = 15
+armor    = 20.7
+max_hp   = 17.3
 shape    =
   XXX
   XXX
@@ -573,7 +573,7 @@ cost     = 16
 weight   = 5
 cooldown = 5
 cleanse  = 0.5
-max_hp   = 12
+max_hp   = 13.6
 shape    =
   XX
   XX
@@ -586,8 +586,8 @@ sprite   = assets/sprites/raventale/armour05monksrobe.png
 cost     = 16
 weight   = 5
 cooldown = 4
-regen    = 3
-max_hp   = 12
+regen    = 3.4
+max_hp   = 13.6
 shape    =
   XX
   XX
