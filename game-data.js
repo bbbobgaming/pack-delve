@@ -40,6 +40,11 @@ passive_tier_mult = 1, 2, 3, 4, 5
 monster_strength   = 1.6        # all monsters and crawlers: HP and damage x this (tuned 2026-12-01: a weak bot fails ~80% of runs by floor 5)
 monster_hp_growth  = 1.45       # per FLOOR (all monsters on one floor are the same level)
 monster_dmg_growth = 1.32       # per FLOOR (also monster status strength)
+late_growth_from   = 8          # from this floor on, monsters grow by the late rates below instead (keeps deep floors / endless beatable)
+late_hp_growth     = 1.45       # per floor from late_growth_from (same as normal for now)
+late_dmg_growth    = 1.32       # per floor from late_growth_from (same as normal for now)
+late_crawler_power = 0.89, 0.82, 0.75   # Tier 0 crawler item power on floors late_growth_from, +1, +2 (8, 9, 10; deeper floors keep the last value).
+                                       # It moves evenly to full power (x1) by the top difficulty tier.
 monster_room_growth = 0.04      # +4% HP and damage for each room deeper into a floor
 boss_floors        = 3, 5, 8    # a boss monster waits in the last room of these floors (the final floor always has the final boss)
 boss_hp_mult       = 2.6

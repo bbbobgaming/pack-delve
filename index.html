@@ -560,14 +560,14 @@ const SN=k=>L(k); // status name (poison, burn, ...)
 /* =================== DATA LOADING =================== */
 const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max_bag_height:8,stash_cells:60,lives:10,
   life_loss:[[1,1],[3,2],[6,3]],hero_hp:40,fist_damage:4,fist_cooldown:1,heal_after_fight:0,start_gold:0,start_items:['potion'],start_weapons:['dagger','venom_dagger','serrated_blade','ember_wand','spear'],enrage_after:25,enrage_per_second:.15,
-  tier_mult:[1,2.2,4.5,9,18],passive_tier_mult:[1,2,3,4,5],monster_strength:1,monster_hp_growth:1.25,monster_dmg_growth:1.18,boss_floors:[3,5,8],boss_hp_mult:2.6,boss_dmg_mult:1.3,
+  tier_mult:[1,2.2,4.5,9,18],passive_tier_mult:[1,2,3,4,5],monster_strength:1,late_growth_from:8,late_hp_growth:1.25,late_dmg_growth:1.18,late_crawler_power:[1],monster_hp_growth:1.25,monster_dmg_growth:1.18,boss_floors:[3,5,8],boss_hp_mult:2.6,boss_dmg_mult:1.3,
   win_gold_base:10,win_gold_per_room:2,boss_gold:20,embers_per_win:0,embers_per_crawler:2,embers_boss_per_floor:2,sell_fraction:.5,
   tier_odds_floor1:[94,5.8,.18,.03,.002],tier_odds_growth:[1,1.65,2.3,2.55,3.1],monster_room_growth:.04,
   double_drop_chance:.2,bag_price_fights:3,merchant_from_floor:2,
   path_min_length:3,path_max_length:7,fork_options:3,guaranteed_merchant_floors:[2],guaranteed_merchant_items:10,merchant_items_min:5,merchant_items_max:15,
   campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:12,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:30,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_best_chance:.1,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
   reroll_cost_per_floor:4,reroll_cost_growth:1.5,merchant_pity_fights:10,difficulty_levels:4,difficulty_monster_step:.1,difficulty_rarity_step:.1,difficulty_embers_step:.2,tier_rate_mult:1,tier_price:[1,2.2,4.7,10.3,24]};
-const LIST_SETTINGS=['guaranteed_merchant_floors','boss_floors'];
+const LIST_SETTINGS=['guaranteed_merchant_floors','boss_floors','late_crawler_power'];
 const DEFAULT_STATUS={poison:{icon:'🧪',damage_per_stack:.5,decay:.05},burn:{icon:'🔥',damage_per_stack:1,decay:.3},
   bleed:{icon:'🩸',damage_per_stack:.6,decay:.15},blind:{icon:'🙈',miss_chance:.35,max:6},hinder:{icon:'🐌',slow:.35,max:6},regen:{icon:'💚',heal_per_stack:1,decay:.1}};
 const RELIC_FIELDS=['enemy_dmg_pct','dmg_taken_pct','shop_price_pct','all_damage','all_speed','start_armor_pct','gold_pct','max_hp_pct','self_bleed','self_poison','self_burn','self_blind','self_hinder','enemy_power'];
@@ -1056,6 +1056,11 @@ function advance(){
   else startNode(true);
 }
 function pickDistinct(list,n){const pool=[...list],out=[];while(out.length<n&&pool.length){const x=weighted(pool,o=>o.weight||10);pool.splice(pool.indexOf(x),1);out.push(x)}return out}
+// per-floor growth: monster_*_growth up to floor late_growth_from-1, then the (slower) late_*_growth for every floor after
+const growTo=(base,late,f)=>{const L=S.late_growth_from||999;return Math.pow(base,Math.min(f,L-1)-1)*Math.pow(late,Math.max(0,f-(L-1)))};
+const hpGrow=f=>growTo(S.monster_hp_growth,S.late_hp_growth,f),dmgGrow=f=>growTo(S.monster_dmg_growth,S.late_dmg_growth,f);
+// crawler item power on deep floors: the list value for this floor at Tier 0, rising evenly to x1 at the top tier
+const lateCrawler=f=>{const L=S.late_growth_from||999,list=S.late_crawler_power||[1];if(f<L||!list.length)return 1;const v=list[Math.min(list.length-1,f-L)],t=Math.min(1,diffLv()/Math.max(1,S.difficulty_levels));return v+(1-v)*t};
 function makeEnemy(boss){
   const f=run.floor;
   let pool=D.MONSTERS.filter(m=>m.boss===boss&&f>=m.min&&f<=m.max);
@@ -1068,7 +1073,7 @@ function makeEnemy(boss){
 }
 function enemyFrom(m,boss,mult=1){
   const g=run.floor-1;
-  const rg=(1+S.monster_room_growth*(boss?bossRoom():run.path?cidx():0))*diffMon()*mult*S.monster_strength,hg=Math.pow(S.monster_hp_growth,g)*rg,dg=Math.pow(S.monster_dmg_growth,g)*rg;
+  const rg=(1+S.monster_room_growth*(boss?bossRoom():run.path?cidx():0))*diffMon()*mult*S.monster_strength,hg=hpGrow(run.floor)*rg,dg=dmgGrow(run.floor)*rg;
   const e={id:m.id,icon:m.icon,sprite:m.sprite,flip:m.flip,name:m.name+(boss?' (Boss)':''),boss,cd:m.cooldown,
     hp:Math.round(m.hp*hg*(boss?S.boss_hp_mult:1)),dmg:+(m.damage*dg*(boss?S.boss_dmg_mult:1)).toFixed(1),
     armor:Math.round((m.armor||0)*dg),regen_pct:m.regen_pct||0};
@@ -1087,9 +1092,9 @@ function makeCrawler(final){
   const count=Math.max(1,Math.round((S.crawler_items_base+S.crawler_items_per_floor*f)*(final?S.final_boss_items_mult:1)));
   const pool=Object.values(ITEMS).filter(i=>i.weight>0&&!i.relic&&!i.charges);
   const items=[];for(let k=0;k<count;k++)items.push({t:weighted(pool,i=>i.weight).id,tier:rollTier(f,final?.15:0)});
-  const power=S.crawler_power*rg;
+  const power=S.crawler_power*lateCrawler(f)*rg;   // deep floors: crawler items hit softer (less so on higher difficulty tiers)
   const bonusHp=items.reduce((a,it)=>a+(ITEMS[it.t].max_hp||0)*S.tier_mult[it.tier-1],0)*power;
-  const hp=Math.round(S.crawler_hp*Math.pow(S.monster_hp_growth,g)*rg*(final?S.final_boss_hp_mult:1)+bonusHp);
+  const hp=Math.round(S.crawler_hp*hpGrow(f)*rg*(final?S.final_boss_hp_mult:1)+bonusHp);
   const bag={w:maxBW(),h:Math.min(maxBH()+2,S.start_bag_height+Math.floor(f/2)+(final?1:0))};
   const name=CRAWLER_NAMES[Math.floor(Math.random()*CRAWLER_NAMES.length)];
   return {crawler:true,final,boss:final,icon:'🗡️',sprite:randomChar(run.hero),flip:true,name:final?name+' (Final Boss)':name,
@@ -1987,7 +1992,7 @@ function startBattle(){
   const hero=heroOf();if(hero&&hero.armor)B.H.armor+=hero.armor;
   // no damage item in the bag (e.g. a thief took your weapon): fight with bare fists, as strong as the floor
   if(!B.acts.some(a=>a.s.damage||a.s.poison||a.s.burn||a.s.bleed)){
-    B.acts.push({it:null,fist:true,s:{cd:S.fist_cooldown,damage:+(S.fist_damage*S.monster_strength*Math.pow(S.monster_hp_growth,run.floor-1)).toFixed(1)},timer:0,el:null});
+    B.acts.push({it:null,fist:true,s:{cd:S.fist_cooldown,damage:+(S.fist_damage*S.monster_strength*hpGrow(run.floor)).toFixed(1)},timer:0,el:null});
     setTimeout(()=>{if(B&&phase==='battle')floatTxt('h','👊 '+L('Fists'),'#ffd27a')},250)}
   B.potions=run.bag.items.filter(isPotion);
   B.cures=run.bag.items.filter(i=>ITEMS[i.t].cures);checkCures();
