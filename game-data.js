@@ -273,6 +273,7 @@ shape    =
 
 #--------------------------------------------------------------------
 #  RELICS (from the Curse Altar). relic = yes. Never drop, can't merge.
+#  Only ONE relic fits in the bag at a time (the others wait in the inventory).
 #  Blessing AND curse only work while the relic is in your BAG.
 #  Extra fields (any item may use them):
 #   all_damage       +% damage for ALL your items that deal damage
@@ -299,8 +300,7 @@ weight      = 0
 all_damage  = 0.40
 dmg_taken_pct = 0.20
 shape       =
-  XX
-  XX
+  X
 
 [item.demon_heart]
 name        = Demon Heart
@@ -313,7 +313,6 @@ max_hp_pct  = 0.30
 enemy_dmg_pct = 0.10
 shape       =
   X
-  X
 
 [item.clockwork_core]
 name        = Clockwork Core
@@ -324,10 +323,10 @@ weight      = 0
 all_speed   = 0.25
 max_hp_pct  = -0.20
 shape       =
-  XX
+  X
 
 [item.midas_idol]
-name        = Midas Idol
+name        = GreedIsGood
 icon        = 🏺
 sprite   = assets/sprites/raventale/gem03yellow.png
 relic       = yes
@@ -336,7 +335,6 @@ weight      = 0
 gold_pct    = 1.00
 shop_price_pct = 0.40
 shape       =
-  X
   X
 
 [item.warlord_banner]
@@ -348,8 +346,6 @@ weight      = 0
 start_armor_pct = 0.25
 all_damage  = -0.15
 shape       =
-  X
-  X
   X
 
 [item.dagger]
@@ -1703,7 +1699,7 @@ weight = 6
 #====================================================================
 #  HEROES - picked when you start a new run.
 #  sprite: a LootStrike character (characters/char_XX)
-#  weapon: the item you start with (plus start_items)
+#  weapon: the item(s) you start with, comma-separated (plus start_items)
 #  armor:  armor from the outfit at the start of every fight (like armor items)
 #  effect / amount: a passive for the whole run, same effects as boons.
 #          Negative amounts are downsides (shown in red).
@@ -1712,7 +1708,7 @@ weight = 6
 [hero.rogue]
 name   = Rogue
 sprite = characters/char_06
-weapon = dagger
+weapon = dagger, dagger
 armor  = 1
 effect = haste_pct
 amount = 0.06

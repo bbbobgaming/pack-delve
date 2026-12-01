@@ -1,7 +1,8 @@
 /* Pack Delve — Thai text (ภาษาไทย)
    Key = the English text used in the game, value = Thai.
    {0}, {1} ... are numbers or names the game fills in. Keep them, and keep <b>...</b> tags.
-   Item, monster, blessing and curse NAMES stay English on purpose (they come from game-data.js).
+   Monster, blessing and curse NAMES stay English on purpose (they come from game-data.js).
+   Item names can be translated in _items below (key = item id from game-data.js); others stay English.
    If a line is missing here, the game simply shows the English text. */
 window.LANG_TH = {
   /* ---------- status effects ---------- */
@@ -102,6 +103,7 @@ window.LANG_TH = {
   "bag +{0} row": "กระเป๋า +{0} แถว",
   "campfires heal {0} more": "กองไฟฟื้น HP เพิ่ม {0}",
   "Only one {0} fits in the bag": "ใส่ {0} ในกระเป๋าได้แค่ชิ้นเดียว",
+  "Only one relic fits in the bag": "ใส่วัตถุต้องสาปในกระเป๋าได้แค่ชิ้นเดียว",
   "Danger": "อันตราย",
   "Safe": "ปลอดภัย",
   "⚠️ Misfortune": "⚠️ เคราะห์ร้าย",
@@ -172,6 +174,7 @@ window.LANG_TH = {
   "{0} cells · can't merge": "{0} ช่อง · รวมไม่ได้",
   "Both only work while it's in your <b>bag</b>.": "ทั้งสองอย่างทำงานเฉพาะตอนอยู่ใน<b>กระเป๋า</b>",
   "Both only work while it's in your bag.": "ทั้งสองอย่างทำงานเฉพาะตอนอยู่ในกระเป๋า",
+  "Both only work while it's in your bag. Only one relic fits in the bag.": "ทั้งสองอย่างทำงานเฉพาะตอนอยู่ในกระเป๋า และใส่วัตถุต้องสาปในกระเป๋าได้แค่ชิ้นเดียว",
   "{0} cells · relic · can't merge": "{0} ช่อง · วัตถุต้องสาป · รวมไม่ได้",
   "all damage items <b>+{0}</b>": "ไอเทมโจมตีทั้งหมด <b>+{0}</b>",
   "all items act <b>+{0}</b> faster": "ไอเทมทั้งหมดทำงานเร็วขึ้น <b>+{0}</b>",
@@ -281,6 +284,7 @@ window.LANG_TH = {
   "Merged! {0} tier {1}": "รวมแล้ว! {0} ระดับ {1}",
   "HP is already full": "HP เต็มแล้ว",
   "Inventory is full": "คลังของเต็มแล้ว",
+  "{0} refuses to move.": "{0} ไม่ยอมขยับ",
   "No room in bag": "กระเป๋าไม่มีที่ว่าง",
   "Sold for {0} gold": "ขายได้ {0} ทอง",
   "Rotated and moved to a free spot": "หมุนแล้วย้ายไปช่องว่าง",
@@ -401,6 +405,15 @@ window.LANG_TH = {
   "Difficulty: ☠️ Tier {0}": "ความยาก: ☠️ ระดับ {0}",
   "Your run is saved automatically.": "บันทึกการเดินทางอัตโนมัติ",
   "Resume": "เล่นต่อ",
+
+  /* ---------- item names (key = item id in game-data.js) ---------- */
+  _items: {
+    crown_of_thorns: "มงกุฏต้องสาป",
+    demon_heart:     "หัวใจอสูร",
+    clockwork_core:  "กาลแก่น",
+    midas_idol:      "โลภะ",
+    warlord_banner:  "ธงเจ้าชีวิต"
+  },
 
   /* ---------- static screen text (HTML) ---------- */
   _static: {

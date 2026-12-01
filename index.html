@@ -92,6 +92,8 @@ body.land #stage{position:relative;z-index:1}
 .it{position:absolute;touch-action:none}
 img{-webkit-user-drag:none;user-select:none}
 .it.pop{animation:pop .35s}
+@keyframes refuse{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.refuse{animation:refuse .35s;filter:drop-shadow(0 0 6px #c0392b)}
 @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .ic{position:absolute;overflow:hidden;box-sizing:border-box;border:0 solid var(--tc);background-origin:border-box}
 .ic.icon{display:flex;align-items:center;justify-content:center;line-height:1}
@@ -689,13 +691,17 @@ function loadData(){
   for(const id in sec.hero){
     const s=sec.hero[id],w=`hero.${id} (line ${s._line})`;
     const ef=(s.effect||'').split(',').map(x=>x.trim()).filter(Boolean),am=(s.amount||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>num(x,w+' → amount'));
-    if(!s.weapon||!D.ITEMS[s.weapon]){errors.push(`${w}: no item called "${s.weapon}"`);continue}
+    const wl=(s.weapon||'').split(',').map(x=>x.trim()).filter(Boolean),bad=wl.find(t=>!D.ITEMS[t]);
+    if(!wl.length||bad){errors.push(`${w}: no item called "${bad||''}"`);continue}
     if(ef.some(e=>!BOON_EFFECTS.includes(e))){errors.push(`${w}: effect must be among ${BOON_EFFECTS.join(', ')}`);continue}
     if(am.length!==ef.length){errors.push(`${w}: needs one amount per effect`);continue}
-    D.HEROES.push({id,name:s.name||id,sprite:s.sprite||'',weapon:s.weapon,armor:s.armor?num(s.armor,w+' → armor'):0,fx:ef.map((k,i)=>[k,am[i]])});
+    D.HEROES.push({id,name:s.name||id,sprite:s.sprite||'',weapon:wl[0],weapons:wl,armor:s.armor?num(s.armor,w+' → armor'):0,fx:ef.map((k,i)=>[k,am[i]])});
   }
   for(const t of D.S.start_items)if(!D.ITEMS[t])errors.push(`settings → start_items: no item called "${t}"`);
   for(const t of D.S.start_weapons)if(!D.ITEMS[t])errors.push(`settings → start_weapons: no item called "${t}"`);
+  // item names can be translated: LANG_TH._items maps an item id to its Thai name (missing = English)
+  for(const id in D.ITEMS){const it=D.ITEMS[id],en=it.name;it.en=en;
+    Object.defineProperty(it,'name',{get:()=>(isTH()&&window.LANG_TH&&LANG_TH._items&&LANG_TH._items[id])||en,enumerable:true})}
   if(!Object.keys(D.ITEMS).length)errors.push('No valid items found.');
   if(!D.MONSTERS.some(m=>!m.boss))errors.push('No normal monsters found.');
   if(!D.PATHS.length)errors.push('No paths found.');
@@ -780,8 +786,9 @@ const potionItem=()=>allItems().find(i=>ITEMS[i.t].heal_pct&&ITEMS[i.t].charges)
 const maxCharges=it=>{const d=ITEMS[it.t];return (d.charges||0)+(d.heal_pct?(it.tier||1)-1+bn('potion_charge'):0)+(d.heal_pct&&run?run.mods.potion_max:0)};
 const isPotion=it=>!!(ITEMS[it.t].heal_pct&&ITEMS[it.t].charges);
 // consumables (anything with charges): only one of each kind in the bag, so two never drink at once; the inventory can hold more
-const bagDupe=(t,self)=>!!ITEMS[t].charges&&run.bag.items.some(o=>o.t===t&&o!==self);
-const dupeMsg=t=>L('Only one {0} fits in the bag',ITEMS[t].name);
+// only one copy of a consumable, and only one relic of any kind, fits in the bag
+const bagDupe=(t,self)=>{const d=ITEMS[t];return d.charges?run.bag.items.some(o=>o.t===t&&o!==self):d.relic?run.bag.items.some(o=>o!==self&&ITEMS[o.t]&&ITEMS[o.t].relic):false};
+const dupeMsg=t=>ITEMS[t].relic?L('Only one relic fits in the bag'):L('Only one {0} fits in the bag',ITEMS[t].name);
 const newPotion=()=>POTION?newItem(POTION.id,rollTier(run.floor)):null;
 const potionMax=()=>(POTION?POTION.charges:2)+(run?run.mods.potion_max:0);
 
@@ -950,7 +957,7 @@ function newRun(heroId){
     hp:0,fork:null,path:null,node:null,nextMod:{},boons:{},minors:{},boonsDue:1,boonOffer:null,diff:Math.min(meta.diff||0,meta.diffUnlocked||0),noMerch:0,frozen:[]};
   // the hero brings their own weapon and passive (no heroes in the data: random sprite + random start_weapons weapon)
   run.heroId=hero?hero.id:null;run.hero=hero&&ANIMS[hero.sprite]?hero.sprite:randomChar();
-  const sw=S.start_weapons.filter(t=>ITEMS[t]),first=hero?[hero.weapon]:sw.length?[sw[Math.floor(Math.random()*sw.length)]]:[];
+  const sw=S.start_weapons.filter(t=>ITEMS[t]),first=hero?hero.weapons:sw.length?[sw[Math.floor(Math.random()*sw.length)]]:[];
   calcBoons();
   for(const t of [...first,...S.start_items]){if(!ITEMS[t])continue;const sp=findSpot(t);const it=newItem(t,1);if(sp)run.bag.items.push({...it,...sp});else run.stash.push(it)}
   calcBoons();run.hp=maxHp();
@@ -1479,7 +1486,7 @@ function openSheet(src){
   $('#sheet').classList.add('on');
   const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
   on('#sClose',closeSheet);
-  on('#sTurn',()=>{it.rot=((it.rot||0)+1)%4;saveRun();renderGame();openSheet(src)});
+  on('#sTurn',()=>{if(refuseMove(it))return;it.rot=((it.rot||0)+1)%4;saveRun();renderGame();openSheet(src)});
   on('#sRot',()=>{if(rotateInPlace(it))openSheet(src);else closeSheet()});
   on('#sToStash',()=>{closeSheet();moveToStash(src)});
   on('#sToBag',()=>{closeSheet();moveToBag(src)});
@@ -1517,6 +1524,7 @@ function payShop(src){
   run.gold-=c;return true;
 }
 function moveToStash(src){
+  if(refuseMove(src.ref))return false;
   if(stashUsed()+cellsOf(src.ref.t)>stashCap()){toast(L('Inventory is full'));return false}
   if(!payShop(src))return false;
   removeSrc(src);run.stash.push(strip(src.ref));saveRun();renderGame();return true;
@@ -1531,6 +1539,7 @@ function autoPlace(o){
   run.loot.unshift(o);saveRun();renderGame();openDrop(0,true);
 }
 function moveToBag(src){
+  if(refuseMove(src.ref))return false;
   const it=src.ref,m=run.bag.items.find(o=>canMerge(o,it));
   if(m){if(!payShop(src))return false;removeSrc(src);m.tier++;popUid=m.uid;toast(L('Merged! {0} tier {1}',ITEMS[m.t].name,m.tier));saveRun();renderGame();return true}
   if(bagDupe(it.t,src.kind==='bag'?it:null)){toast(dupeMsg(it.t));return false}
@@ -1539,8 +1548,13 @@ function moveToBag(src){
   if(!payShop(src))return false;
   removeSrc(src);run.bag.items.push({...strip(it),...sp});saveRun();renderGame();return true;
 }
-function sellSrc(src){const v=sellValue(src.ref);removeSrc(src);run.gold+=v;toast(L('Sold for {0} gold',v));saveRun();renderGame()}
+// Greed Is Good (any relic with a shop price curse) clings to you at a merchant: it won't move, stash, sell or rotate
+function shopLocked(it){const n=run&&node();return !!(it&&n&&n.type==='merchant'&&ITEMS[it.t].relic&&ITEMS[it.t].shop_price_pct)}
+function refuseMove(it){if(!shopLocked(it))return false;toast(L('{0} refuses to move.',ITEMS[it.t].name),2200);
+  const el=run.bag.items.includes(it)?$(`[data-uid="${it.uid}"]`):null;if(el){el.classList.remove('refuse');void el.offsetWidth;el.classList.add('refuse')}return true}
+function sellSrc(src){if(refuseMove(src.ref))return;const v=sellValue(src.ref);removeSrc(src);run.gold+=v;toast(L('Sold for {0} gold',v));saveRun();renderGame()}
 function rotateInPlace(it){
+  if(refuseMove(it))return false;
   if(!run.bag.items.includes(it))return false;   // already moved (e.g. into your hands)
   const nr=(it.rot+1)%4;
   for(const [dx,dy] of [[0,0],[-1,0],[0,-1],[-1,-1],[1,0],[0,1],[-2,0],[0,-2],[-2,-1],[-1,-2]])
@@ -1774,13 +1788,15 @@ function takeBoon(b){
   toast(L('Boon: {0}',b.name));saveRun();renderGame();setTimeout(openNodeModal,150);
 }
 /* ---- Heroes: picked at the start of a run; each brings a weapon and a passive ---- */
+// "Dagger" or "2× Dagger" (a hero can start with the same weapon more than once)
+function heroWeaponName(h){const ws=h.weapons||[h.weapon];return ws.filter((t,i)=>ws.indexOf(t)===i).map(t=>{const n=ws.filter(x=>x===t).length;return (n>1?n+'× ':'')+esc(ITEMS[t].name)}).join(', ')}
 const heroFx=h=>{const g=h.fx.filter(([k,a])=>a>=0).map(([k,a])=>BOON_TEXT[k](a)),b=h.fx.filter(([k,a])=>a<0).map(([k,a])=>BOON_TEXT[k](a));
   return `<small class="hw">🛡 ${h.armor?L('{0} armor from outfit',h.armor):L('no armor')}</small>`+(g.length?`<small class="relic-b">${g.join(' · ')}</small>`:'')+(b.length?`<small class="relic-c">${b.join(' · ')}</small>`:'')};
 function heroSprite(h,sc){const a=ANIMS[h.sprite],fr=a&&a.idle?a.idle:[5,144,112,8],w=Math.round(fr[1]*sc),hh=Math.round(fr[2]*sc);
   return `<div class="hspr" style="width:${w}px;height:${hh}px;background-image:url(${ANIM_BASE}${h.sprite}/idle.png);background-size:${w*fr[0]}px ${hh}px;--tw:${w*fr[0]}px;animation-timing-function:steps(${fr[0]})"></div>`}
 function heroModal(cb){
   if(!D.HEROES.length){cb(null);return}
-  const card=h=>`<div class="hcard${meta.lastHero===h.id?' last':''}" data-h="${h.id}">${heroSprite(h,.55)}<b>${esc(h.name)}</b><small class="hw">${iconHTML(ITEMS[h.weapon],16)} ${esc(ITEMS[h.weapon].name)}</small>${heroFx(h)}</div>`;
+  const card=h=>`<div class="hcard${meta.lastHero===h.id?' last':''}" data-h="${h.id}">${heroSprite(h,.55)}<b>${esc(h.name)}</b><small class="hw">${iconHTML(ITEMS[h.weapon],16)} ${heroWeaponName(h)}</small>${heroFx(h)}</div>`;
   modal(`<h2>${L('Choose your hero')}</h2><div class="hgrid">${D.HEROES.map(card).join('')}</div>`,[{t:L('Cancel'),f:()=>{}}]);
   $('#modalBox').querySelectorAll('.hcard').forEach(el=>el.onclick=()=>{$('#modal').classList.remove('on');meta.lastHero=el.dataset.h;saveMeta();cb(el.dataset.h)});
 }
@@ -1788,7 +1804,7 @@ function showBoons(){
   if(!run)return;
   const row=(b,n)=>`<div class="citem" style="--tc:var(--line)">${PI(b.pix,24)}<span><b>${esc(b.name)}</b>${n>1?' ×'+n:''}<br><small>${boonDesc(b,n)}</small></span></div>`;
   const list=D.BOONS.filter(b=>run.boons&&run.boons[b.id]),minor=D.MINOR.filter(b=>run.minors&&run.minors[b.id]);
-  const h=heroOf(),hero=h?`<div class="citem hrow" style="--tc:var(--gold);margin-bottom:8px">${heroSprite(h,.32)}<span><b>${esc(h.name)}</b> <small style="color:var(--dim)">${esc(ITEMS[h.weapon].name)}</small><br>${heroFx(h)}</span></div>`:'';
+  const h=heroOf(),hero=h?`<div class="citem hrow" style="--tc:var(--gold);margin-bottom:8px">${heroSprite(h,.32)}<span><b>${esc(h.name)}</b> <small style="color:var(--dim)">${heroWeaponName(h)}</small><br>${heroFx(h)}</span></div>`:'';
   modal(`<h2>${PI('sparkle',24)} ${L('Boons')}</h2>`+hero+(list.length?`<div class="clist">${list.map(b=>row(b,run.boons[b.id])).join('')}</div>`:`<p class="c">${L('No boons yet. You choose one at the start of a run and after each boss.')}</p>`)+
     (minor.length?`<h3 style="margin:4px 0 6px">${L('Blessings')}</h3><div class="clist">${minor.map(b=>row(b,run.minors[b.id])).join('')}</div>`:''),
     [{t:L('Close'),f:()=>{}}]);
@@ -1814,7 +1830,7 @@ function chooseUpgradeModal(){
 function relicModal(){
   const n=node(),opts=n.choices.map(id=>ITEMS[id]).filter(Boolean);
   if(!opts.length){finishNode();return}
-  choiceModal(sigilImg('cursed',96)+L('🛐 Curse Altar'),L('A voice offers a pact. Take one relic: great power, with a price.')+'<br><small>'+L("Both only work while it's in your bag.")+'</small>',
+  choiceModal(sigilImg('cursed',96)+L('🛐 Curse Altar'),L('A voice offers a pact. Take one relic: great power, with a price.')+'<br><small>'+L("Both only work while it's in your bag. Only one relic fits in the bag.")+'</small>',
     opts.map(d=>{const r=relicText(d);return {icon:iconHTML(d,32),name:esc(d.name),desc:`<span class="relic-b">✨ ${r.b.join(', ')}</span><br><span class="relic-c">💀 ${r.c.join(', ')}</span>`}}),
     k=>{n.done=true;run.loot.unshift({uid:nid(),t:opts[k].id,tier:1});saveRun();renderGame();openDrop(0)});
 }
@@ -1898,7 +1914,7 @@ function updateDrag(){
       drag.target={type:'merge',it:owner};
       for(const [x,y] of shapeCells(owner.t,owner.rot))pv+=pvCell(owner.x+x,owner.y+y,'merge');
     }else if(drag.kind!=="bag"&&bagDupe(drag.t)){
-      // a second copy of this consumable: not allowed in the bag
+      // a second copy of this consumable, or a second relic: not allowed in the bag
       drag.target={type:"dupe"};const [kx0,ky0]=cells[drag.k];
       for(const [x,y] of cells){const X=bx-kx0+x,Y=by-ky0+y;if(X>=0&&Y>=0&&X<w&&Y<h)pv+=pvCell(X,Y,"bad")}
     }else{
@@ -1942,7 +1958,7 @@ document.addEventListener('pointermove',e=>{
   if(drag.started&&e.button===2&&(e.buttons&2)){rotateDrag();return}
   if(!drag.started&&!stLand()&&(drag.kind==='stash'||drag.kind==='loot')){const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
     if(Math.hypot(dx,dy)>=8&&Math.abs(dx)>Math.abs(dy)){startStashScroll(drag.pid,drag.x0,drag.y0);drag=null;return}}
-  if(!drag.started){if(phase!=='prep'||PEEK||Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;startGhost()}
+  if(!drag.started){if(phase!=='prep'||PEEK||Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;if(refuseMove(drag.ref)){drag=null;return}startGhost()}
   drag.px=e.clientX;drag.py=e.clientY;updateDrag();
 });
 function endDrag(e,cancel){
