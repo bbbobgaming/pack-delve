@@ -376,7 +376,7 @@ body.land .mbtns>.btn:only-child{grid-column:1/-1}
       <p><b>☠️ Difficulty.</b> Beat floor 10 to unlock the next tier (up to Tier 4). Each tier: monsters +10%, better loot +10%, embers +20%.</p>
       <p><b>❤️ HP & lives.</b> HP does not refill after a win: it carries over, so use your potion. 🔥 The Dark Tunnel always ends at a campfire that heals 50%. A defeat costs lives (more deeper down): you go back to the last fork, heal fully, and that path is blocked.</p>
       <p><b>Statuses:</b> 🧪 Poison (long, weak DoT) · 🔥 Burn (short, strong DoT) · 🩸 Bleed (hurts each time the target acts) · 🙈 Blind (attacks may miss) · 🐌 Hinder (slower recharge) · 💚 Regen (heal over time).</p>
-      <p><b>🗡️ Crawlers.</b> From floor 3, rival adventurers start to appear instead of monsters (almost all enemies by floor 10). They carry a real bag of items that fight like yours. Tap one before the fight to inspect its bag. Beat it to take 2 of its items; its best one usually among them.</p>
+      <p><b>🗡️ Crawlers.</b> From floor 3, rival adventurers start to appear instead of monsters (almost all enemies by floor 10). They carry a real bag of items that fight like yours. Tap one before the fight to inspect its bag. Beat it to take 2 random items from its bag.</p>
       <p><b>👑 Bosses.</b> A boss monster waits at the end of floors 3, 5 and 8. Beat one to choose a Boon. The <b>final boss</b>, the strongest crawler of all, waits at the end of floor 10. Beat it to conquer the dungeon. Fights longer than 25s make the enemy <b>enraged</b>.</p>
       <p><b>✨ Boons.</b> At the start of a run and after each boss, choose 1 of 3 Boons: power-ups that last the whole run. Tap ✨ in the top bar to see yours.</p>
     </div>
@@ -565,7 +565,7 @@ const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max
   tier_odds_floor1:[94,5.8,.18,.03,.002],tier_odds_growth:[1,1.65,2.3,2.55,3.1],monster_room_growth:.04,
   double_drop_chance:.2,bag_price_fights:3,merchant_from_floor:2,
   path_min_length:3,path_max_length:7,fork_options:3,guaranteed_merchant_floors:[2],guaranteed_merchant_items:10,merchant_items_min:5,merchant_items_max:15,
-  campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:12,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:30,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_best_chance:.65,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
+  campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:12,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:30,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_best_chance:.1,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
   reroll_cost_per_floor:4,reroll_cost_growth:1.5,merchant_pity_fights:10,difficulty_levels:4,difficulty_monster_step:.1,difficulty_rarity_step:.1,difficulty_embers_step:.2,tier_rate_mult:1,tier_price:[1,2.2,4.7,10.3,24]};
 const LIST_SETTINGS=['guaranteed_merchant_floors','boss_floors'];
 const DEFAULT_STATUS={poison:{icon:'🧪',damage_per_stack:.5,decay:.05},burn:{icon:'🔥',damage_per_stack:1,decay:.3},
@@ -1347,7 +1347,7 @@ function renderArenaPrep(){
 function inspectCrawler(){
   const n=node();if(!n||!n.enemy||!n.enemy.crawler)return;const e=effEnemy();
   const list=[...e.items].sort((a,b)=>b.tier-a.tier).map(it=>`<div class="citem" style="--tc:${tcol(it)}">${iconHTML(ITEMS[it.t],28)}<span>${esc(ITEMS[it.t].name)}</span><b style="color:${tcol(it)}">${'◆'.repeat(it.tier)}</b></div>`).join('');
-  modal(`<h2>🗡️ ${esc(e.name)}</h2><p class="c">${L('A rival crawler · {0} HP · bag {1}×{2}',e.hp,e.bag.w,e.bag.h)}<br><small>${e.final?L('Win to conquer the dungeon.'):L('Win to take {0} items from this bag. Its best item drops {1} of the time.',S.crawler_drops,pct(S.crawler_best_chance))}</small></p><div class="clist">${list}</div>`,[{t:L('Close'),f:()=>{}}]);
+  modal(`<h2>🗡️ ${esc(e.name)}</h2><p class="c">${L('A rival crawler · {0} HP · bag {1}×{2}',e.hp,e.bag.w,e.bag.h)}<br><small>${e.final?L('Win to conquer the dungeon.'):L('Win to take {0} random items from this bag ({1} chance one is its best).',S.crawler_drops,pct(S.crawler_best_chance))}</small></p><div class="clist">${list}</div>`,[{t:L('Close'),f:()=>{}}]);
 }
 $('#enemyF').addEventListener('click',()=>{if(phase==='prep')inspectCrawler()});
 
@@ -2150,10 +2150,10 @@ function endBattle(win){
     const luck=run.path?run.path.luck:0;let drops=Math.random()<S.double_drop_chance+bn("double_drop")?2:1,snatch="";
     let broke='';
     if(e.crawler){
-      // its best (highest tier) item drops crawler_best_chance of the time; otherwise it broke in the fight. The rest are random.
+      // crawler_best_chance of the time its best (highest tier) item is one of the drops; otherwise every drop is plain random from its bag
       const bag=[...e.items];drops=Math.min(bag.length,S.crawler_drops+bn("crawler_drop"));
-      if(bag.length){const top=Math.max(...bag.map(i=>i.tier)),best=bag.filter(i=>i.tier===top),b=best[Math.floor(Math.random()*best.length)];bag.splice(bag.indexOf(b),1);
-        if(Math.random()<S.crawler_best_chance){run.loot.push(newItem(b.t,b.tier));drops--}else broke=L('💔 Its {0} (tier {1}) broke in the fight',ITEMS[b.t].name,b.tier)}
+      if(bag.length&&Math.random()<S.crawler_best_chance){const top=Math.max(...bag.map(i=>i.tier)),best=bag.filter(i=>i.tier===top),b=best[Math.floor(Math.random()*best.length)];
+        bag.splice(bag.indexOf(b),1);run.loot.push(newItem(b.t,b.tier));drops--}
       for(let k=0;k<drops&&bag.length;k++){const it=bag.splice(Math.floor(Math.random()*bag.length),1)[0];run.loot.push(newItem(it.t,it.tier))}
 
     }else if(e.reward){for(const it of e.reward)run.loot.push({...it})}            // mishap: your stolen item back

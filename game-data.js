@@ -111,7 +111,7 @@ crawler_items_base   = 2        # items in its bag = base + per_floor x floor
 crawler_items_per_floor = 1.2
 crawler_power        = 0.85     # its items hit this hard compared to yours
 crawler_drops        = 2        # items you get from its bag
-crawler_best_chance  = 0.65     # chance its best (highest tier) item is one of the drops; otherwise it broke in the fight
+crawler_best_chance  = 0.10     # chance its best (highest tier) item is one of the drops; otherwise all drops are plain random
 crawler_bag_snatch   = 0.30     # (unused: bags now only grow at merchants and from power-ups)
 final_boss_hp_mult   = 2.0
 final_boss_items_mult = 1.5
