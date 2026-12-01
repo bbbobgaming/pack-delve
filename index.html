@@ -1878,6 +1878,8 @@ $('#stPrev').onclick=()=>stashPage(-1);$('#stNext').onclick=()=>stashPage(1);
 document.addEventListener('pointermove',e=>{
   if(stSc&&e.pointerId===stSc.pid){const s=$('#stash');if(stLand())s.scrollTop=stSc.st-(e.clientY-stSc.y0);else s.scrollLeft=stSc.sl-(e.clientX-stSc.x0);return}
   if(!drag||e.pointerId!==drag.pid)return;
+  // right button pressed while the left one holds an item: browsers report it as a move, not a new press
+  if(drag.started&&e.button===2&&(e.buttons&2)){rotateDrag();return}
   if(!drag.started&&!stLand()&&(drag.kind==='stash'||drag.kind==='loot')){const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
     if(Math.hypot(dx,dy)>=8&&Math.abs(dx)>Math.abs(dy)){startStashScroll(drag.pid,drag.x0,drag.y0);drag=null;return}}
   if(!drag.started){if(phase!=='prep'||PEEK||Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;startGhost()}
