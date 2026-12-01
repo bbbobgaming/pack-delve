@@ -239,3 +239,9 @@ Cleanse item removes debuffs.
 - **Still poses outside fights:** the hero (`#heroIcon`) and the enemy (`#eIcon`) show their first idle frame unless a fight is running; attack / hurt / death animations still play. The merchant always stands still; the home-screen hero keeps its idle animation.
 - **Daggers are 2 cells** (were 3), power × 2/3: Dagger 3.1 damage, Venom Dagger 1.3 damage + 1.3 poison. Costs unchanged.
 - **Crawler loot revised (too strong late):** `crawler_best_chance` = 0.10. 10% of the time its best item is one of your drops; otherwise both drops are plain random from its bag (the best item can still come up by chance). No more "broke in the fight" note. E.g. 4 tier-1 + 1 tier-3 item: the tier-3 drops ~46% of the time (was 65%).
+- **Tier dots removed** from items in the bag, Inventory and shop (`.pips` hidden); the coloured tier outline / glow shows the tier.
+
+## Round 20: harder enemies (2026-12-01)
+- New setting `monster_strength` = 1.6 (HP and damage of every monster and crawler); `monster_hp_growth` 1.25 → 1.45 and `monster_dmg_growth` 1.18 → 1.32 per floor (steeper, ready for an endless mode).
+- Tuned with a bot with poor bag management (random hero / boons / shop buys, items placed as they come, no rearranging), 600 runs on Tier 0 with no upgrades: 79% of runs end by floor 5 (deaths: F3 18%, F4 19%, F5 43%, F6 15%, F7+ 6%). Before: 13% ended by floor 5, most bots died on floors 6–8. Sim script lives outside the repo (scratchpad sim2.js).
+- Fists scale with `monster_strength` too, so beating the Sneak Thief takes the same time as before; it hits 1.6x harder, so expect ~16 HP lost on floor 1 instead of ~10.

@@ -97,7 +97,7 @@ img{-webkit-user-drag:none;user-select:none}
 .ic.icon{display:flex;align-items:center;justify-content:center;line-height:1}
 .ic.fire{animation:fire .2s}
 @keyframes fire{50%{filter:brightness(1.9)}}
-.pips{position:absolute;top:1px;left:0;right:0;text-align:center;font-size:7px;letter-spacing:1px;line-height:8px}
+.pips{display:none;position:absolute;top:1px;left:0;right:0;text-align:center;font-size:7px;letter-spacing:1px;line-height:8px}
 .cdf{position:absolute;left:0;bottom:0;width:0;height:3px;border-radius:2px;background:#fff;box-shadow:0 0 3px #fff;pointer-events:none}
 .boost{position:absolute;bottom:0;right:2px;font-size:9px;color:var(--good);font-weight:800}
 .chg{position:absolute;top:0;right:2px;font-size:10px;font-weight:800;color:#fff;text-shadow:0 0 3px #000}
@@ -560,7 +560,7 @@ const SN=k=>L(k); // status name (poison, burn, ...)
 /* =================== DATA LOADING =================== */
 const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max_bag_height:8,stash_cells:60,lives:10,
   life_loss:[[1,1],[3,2],[6,3]],hero_hp:40,fist_damage:4,fist_cooldown:1,heal_after_fight:0,start_gold:0,start_items:['potion'],start_weapons:['dagger','venom_dagger','serrated_blade','ember_wand','spear'],enrage_after:25,enrage_per_second:.15,
-  tier_mult:[1,2.2,4.5,9,18],passive_tier_mult:[1,2,3,4,5],monster_hp_growth:1.25,monster_dmg_growth:1.18,boss_floors:[3,5,8],boss_hp_mult:2.6,boss_dmg_mult:1.3,
+  tier_mult:[1,2.2,4.5,9,18],passive_tier_mult:[1,2,3,4,5],monster_strength:1,monster_hp_growth:1.25,monster_dmg_growth:1.18,boss_floors:[3,5,8],boss_hp_mult:2.6,boss_dmg_mult:1.3,
   win_gold_base:10,win_gold_per_room:2,boss_gold:20,embers_per_win:0,embers_per_crawler:2,embers_boss_per_floor:2,sell_fraction:.5,
   tier_odds_floor1:[94,5.8,.18,.03,.002],tier_odds_growth:[1,1.65,2.3,2.55,3.1],monster_room_growth:.04,
   double_drop_chance:.2,bag_price_fights:3,merchant_from_floor:2,
@@ -1068,7 +1068,7 @@ function makeEnemy(boss){
 }
 function enemyFrom(m,boss,mult=1){
   const g=run.floor-1;
-  const rg=(1+S.monster_room_growth*(boss?bossRoom():run.path?cidx():0))*diffMon()*mult,hg=Math.pow(S.monster_hp_growth,g)*rg,dg=Math.pow(S.monster_dmg_growth,g)*rg;
+  const rg=(1+S.monster_room_growth*(boss?bossRoom():run.path?cidx():0))*diffMon()*mult*S.monster_strength,hg=Math.pow(S.monster_hp_growth,g)*rg,dg=Math.pow(S.monster_dmg_growth,g)*rg;
   const e={id:m.id,icon:m.icon,sprite:m.sprite,flip:m.flip,name:m.name+(boss?' (Boss)':''),boss,cd:m.cooldown,
     hp:Math.round(m.hp*hg*(boss?S.boss_hp_mult:1)),dmg:+(m.damage*dg*(boss?S.boss_dmg_mult:1)).toFixed(1),
     armor:Math.round((m.armor||0)*dg),regen_pct:m.regen_pct||0};
@@ -1083,7 +1083,7 @@ function crawlerShare(f){
 }
 const CRAWLER_NAMES=['Varn the Grim','Sister Hollow','Old Mordecai','Ash-Eyed Kael','Brannoch','Ysolde Thorn','Grisk Halfhand','The Pale Knight','Morwen Ashe','Dregan Coldhand','Hesk the Lost','Ilsa Rookwood','Corvin Blight','Maelis Dusk'];
 function makeCrawler(final){
-  const f=run.floor,g=f-1,rg=(1+S.monster_room_growth*(final?bossRoom():cidx()))*diffMon();
+  const f=run.floor,g=f-1,rg=(1+S.monster_room_growth*(final?bossRoom():cidx()))*diffMon()*S.monster_strength;
   const count=Math.max(1,Math.round((S.crawler_items_base+S.crawler_items_per_floor*f)*(final?S.final_boss_items_mult:1)));
   const pool=Object.values(ITEMS).filter(i=>i.weight>0&&!i.relic&&!i.charges);
   const items=[];for(let k=0;k<count;k++)items.push({t:weighted(pool,i=>i.weight).id,tier:rollTier(f,final?.15:0)});
@@ -1987,7 +1987,7 @@ function startBattle(){
   const hero=heroOf();if(hero&&hero.armor)B.H.armor+=hero.armor;
   // no damage item in the bag (e.g. a thief took your weapon): fight with bare fists, as strong as the floor
   if(!B.acts.some(a=>a.s.damage||a.s.poison||a.s.burn||a.s.bleed)){
-    B.acts.push({it:null,fist:true,s:{cd:S.fist_cooldown,damage:+(S.fist_damage*Math.pow(S.monster_hp_growth,run.floor-1)).toFixed(1)},timer:0,el:null});
+    B.acts.push({it:null,fist:true,s:{cd:S.fist_cooldown,damage:+(S.fist_damage*S.monster_strength*Math.pow(S.monster_hp_growth,run.floor-1)).toFixed(1)},timer:0,el:null});
     setTimeout(()=>{if(B&&phase==='battle')floatTxt('h','👊 '+L('Fists'),'#ffd27a')},250)}
   B.potions=run.bag.items.filter(isPotion);
   B.cures=run.bag.items.filter(i=>ITEMS[i.t].cures);checkCures();

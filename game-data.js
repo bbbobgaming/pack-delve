@@ -21,7 +21,7 @@ stash_cells       = 60          # stash limit, counted in item cells
 lives             = 10
 life_loss         = 1:1, 3:2, 6:3    # floor:lives lost per defeat (from that floor on)
 hero_hp           = 40
-fist_damage       = 4           # bare-fist punch when your bag holds no damage item (grows like monster HP per floor)
+fist_damage       = 4           # bare-fist punch when your bag holds no damage item (x monster_strength, grows like monster HP per floor)
 fist_cooldown     = 1.0         # seconds between punches
 heal_after_fight  = 0           # heal this fraction of max HP after a win (0 = none; potions do the healing)
 start_gold        = 0
@@ -37,8 +37,9 @@ tier_mult         = 1, 2.2, 4.5, 9, 18
 # multiplier for percentage passives (sharpen, haste, cleanse) by tier
 passive_tier_mult = 1, 2, 3, 4, 5
 
-monster_hp_growth  = 1.25       # per FLOOR (all monsters on one floor are the same level)
-monster_dmg_growth = 1.18       # per FLOOR (also monster status strength)
+monster_strength   = 1.6        # all monsters and crawlers: HP and damage x this (tuned 2026-12-01: a weak bot fails ~80% of runs by floor 5)
+monster_hp_growth  = 1.45       # per FLOOR (all monsters on one floor are the same level)
+monster_dmg_growth = 1.32       # per FLOOR (also monster status strength)
 monster_room_growth = 0.04      # +4% HP and damage for each room deeper into a floor
 boss_floors        = 3, 5, 8    # a boss monster waits in the last room of these floors (the final floor always has the final boss)
 boss_hp_mult       = 2.6
