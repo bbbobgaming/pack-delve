@@ -1195,7 +1195,7 @@ setInterval(()=>{
   const now=performance.now(),dt=Math.min(.2,(now-animLast)/1000);animLast=now;
   for(const sel in FIGHTERS){const f=FIGHTERS[sel];if(!f.cur||f.hold||!f.el.isConnected)continue;
     // hero and enemy stand still outside a fight (first idle frame); attacks, hurts and deaths still play
-    if((sel==='#heroIcon'||sel==='#eIcon')&&phase!=='battle'&&f.cur==='idle'&&!f.once){if(f.frame){f.frame=0;f.t=0;f.el.style.backgroundPositionX='0px'}continue}
+    if((sel==='#merchAnim'||((sel==='#heroIcon'||sel==='#eIcon')&&phase!=='battle'))&&f.cur==='idle'&&!f.once){if(f.frame){f.frame=0;f.t=0;f.el.style.backgroundPositionX='0px'}continue}
     f.t+=dt*(phase==='battle'?Math.min(2,meta.speed):1);const step=1/f.fps;
     while(f.t>=step){f.t-=step;f.frame++;
       if(f.frame>=f.n){if(f.once){if(f.holdAfter){f.frame=f.n-1;f.hold=true;break}f.once=false;playAnim(sel,'idle');break}f.frame=0}}
