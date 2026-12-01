@@ -351,9 +351,8 @@ sprite_angle = -90
 cost     = 6
 weight   = 14
 cooldown = 1.4
-damage   = 4.6
+damage   = 3.1          # 2 cells (was 3 cells / 4.6)
 shape    =
-  X
   X
   X
 
@@ -365,10 +364,9 @@ sprite_angle = -90
 cost     = 8
 weight   = 9
 cooldown = 1.5
-damage   = 2
-poison   = 2
+damage   = 1.3          # 2 cells (was 3 cells / 2 + 2 poison)
+poison   = 1.3
 shape    =
-  X
   X
   X
 
