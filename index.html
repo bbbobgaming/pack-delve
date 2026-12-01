@@ -379,6 +379,7 @@ body.land .mbtns>.btn:only-child{grid-column:1/-1}
       <p><b>🗡️ Crawlers.</b> From floor 3, rival adventurers start to appear instead of monsters (almost all enemies by floor 10). They carry a real bag of items that fight like yours. Tap one before the fight to inspect its bag. Beat it to take 2 random items from its bag.</p>
       <p><b>👑 Bosses.</b> A boss monster waits at the end of floors 3, 5 and 8. Beat one to choose a Boon. The <b>final boss</b>, the strongest crawler of all, waits at the end of floor 10. Beat it to conquer the dungeon. Fights longer than 25s make the enemy <b>enraged</b>.</p>
       <p><b>✨ Boons.</b> At the start of a run and after each boss, choose 1 of 3 Boons: power-ups that last the whole run. Tap ✨ in the top bar to see yours.</p>
+      <p><b>∞ Endless.</b> Beat the final boss on difficulty Tier 2 or higher and you can keep going: floor 11 and deeper, a boss every 2 floors, a crawler boss on every floor from floor 16, tier 6 and 7 items, and embers for every floor you clear.</p>
     </div>
     <button class="btn" id="bHowBack" data-i="back">Back</button>
   </div>
@@ -545,8 +546,8 @@ const HINT_ARROW=(()=>{const R=['...YYY...','...YYY...','...YYY...','...YYY...',
   return c.toDataURL()})();
 const ENC_NAME={enemy:'Enemy',merchant:'Merchant',campfire:'Campfire',blessing:'Blessing',curse:'Misfortune',sacred:'Sacred Shrine',cursed:'Curse Altar'};
 const MODAL_NODES=['campfire','blessing','curse','sacred','cursed'];
-const TIERCOL=['#9a96a8','#5fbf6f','#4f97e6','#b06ee6','#f0a040'];
-const TIERBG=['#3b3846','#24432c','#1f3a5c','#3f2a57','#5a3d1c'];
+const TIERCOL=['#9a96a8','#5fbf6f','#4f97e6','#b06ee6','#f0a040','#ff4a3d','#fff6e8'];
+const TIERBG=['#3b3846','#24432c','#1f3a5c','#3f2a57','#5a3d1c','#5c1814','#6a6070'];
 const RELIC_COL='#e0507a',RELIC_BG='#4a1a2c';
 const fmt=n=>Math.abs(n)>=100?Math.round(n):Math.round(n*10)/10;
 const pct=n=>Math.round(n*100)+'%';
@@ -560,13 +561,13 @@ const SN=k=>L(k); // status name (poison, burn, ...)
 /* =================== DATA LOADING =================== */
 const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max_bag_height:8,stash_cells:60,lives:10,
   life_loss:[[1,1],[3,2],[6,3]],hero_hp:40,fist_damage:4,fist_cooldown:1,heal_after_fight:0,start_gold:0,start_items:['potion'],start_weapons:['dagger','venom_dagger','serrated_blade','ember_wand','spear'],enrage_after:25,enrage_per_second:.15,
-  tier_mult:[1,2.2,4.5,9,18],passive_tier_mult:[1,2,3,4,5],monster_strength:1,late_growth_from:8,late_hp_growth:1.25,late_dmg_growth:1.18,late_crawler_power:[1],monster_hp_growth:1.25,monster_dmg_growth:1.18,boss_floors:[3,5,8],boss_hp_mult:2.6,boss_dmg_mult:1.3,
+  tier_mult:[1,2.2,4.5,9,18,36,72],passive_tier_mult:[1,2,3,4,5,6,7],monster_strength:1,late_growth_from:8,late_hp_growth:1.25,late_dmg_growth:1.18,late_crawler_power:[1],monster_hp_growth:1.25,monster_dmg_growth:1.18,boss_floors:[3,5,8],boss_hp_mult:2.6,boss_dmg_mult:1.3,
   win_gold_base:10,win_gold_per_room:2,boss_gold:20,embers_per_win:0,embers_per_crawler:2,embers_boss_per_floor:2,sell_fraction:.5,
-  tier_odds_floor1:[94,5.8,.18,.03,.002],tier_odds_growth:[1,1.65,2.3,2.55,3.1],monster_room_growth:.04,
+  tier_odds_floor1:[94,5.8,.18,.03,.002,.000008,.00000004],tier_odds_growth:[1,1.65,2.3,2.55,3.1,4.2,5.5],monster_room_growth:.04,
   double_drop_chance:.2,bag_price_fights:3,merchant_from_floor:2,
   path_min_length:3,path_max_length:7,fork_options:3,guaranteed_merchant_floors:[2],guaranteed_merchant_items:10,merchant_items_min:5,merchant_items_max:15,
-  campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:12,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:30,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_best_chance:.1,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
-  reroll_cost_per_floor:4,reroll_cost_growth:1.5,merchant_pity_fights:10,difficulty_levels:4,difficulty_monster_step:.1,difficulty_rarity_step:.1,difficulty_embers_step:.2,tier_rate_mult:1,tier_price:[1,2.2,4.7,10.3,24]};
+  campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:12,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:30,endless_min_tier:2,endless_floor_embers:3,endless_crawler_boss_from:16,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_best_chance:.1,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
+  reroll_cost_per_floor:4,reroll_cost_growth:1.5,merchant_pity_fights:10,difficulty_levels:4,difficulty_monster_step:.1,difficulty_rarity_step:.1,difficulty_embers_step:.2,tier_rate_mult:1,tier_price:[1,2.2,4.7,10.3,24,52,115]};
 const LIST_SETTINGS=['guaranteed_merchant_floors','boss_floors','late_crawler_power'];
 const DEFAULT_STATUS={poison:{icon:'🧪',damage_per_stack:.5,decay:.05},burn:{icon:'🔥',damage_per_stack:1,decay:.3},
   bleed:{icon:'🩸',damage_per_stack:.6,decay:.15},blind:{icon:'🙈',miss_chance:.35,max:6},hinder:{icon:'🐌',slow:.35,max:6},regen:{icon:'💚',heal_per_stack:1,decay:.1}};
@@ -610,7 +611,7 @@ function loadData(){
     if(k==='life_loss')D.S[k]=v.split(',').map(p=>p.split(':').map(x=>num(x.trim(),w))).sort((a,b)=>a[0]-b[0]);
     else if(k==='start_items'||k==='start_weapons')D.S[k]=v.split(',').map(s=>s.trim()).filter(Boolean);
     else if(LIST_SETTINGS.includes(k))D.S[k]=v.split(',').map(s=>s.trim()).filter(Boolean).map(x=>num(x,w));
-    else if(Array.isArray(def)){const a=v.split(',').map(x=>num(x.trim(),w));if(a.length!==5)errors.push(`${w}: needs 5 values (tier 1-5)`);else D.S[k]=a}
+    else if(Array.isArray(def)){const a=v.split(',').map(x=>num(x.trim(),w));if(a.length!==def.length)errors.push(`${w}: needs ${def.length} values (tier 1-${def.length})`);else D.S[k]=a}
     else D.S[k]=num(v,w);
   }
   for(const id in sec.status){
@@ -739,10 +740,10 @@ const tcol=it=>ITEMS[it.t].relic?RELIC_COL:TIERCOL[it.tier-1];
 const tbg=it=>ITEMS[it.t].relic?RELIC_BG:TIERBG[it.tier-1];
 // tier outline: grows with tier; T4+ and relics glow
 // outline hugs the item art (no boxes): thicker by tier, T4/T5/relics glow
-const OUTLINE_W=[1,1.5,1.5,2,2.5];
+const OUTLINE_W=[1,1.5,1.5,2,2.5,3,3];
 const outW=it=>ITEMS[it.t].relic?2:OUTLINE_W[it.tier-1];
 const outlineF=it=>{const w=outW(it),c=tcol(it),R=ITEMS[it.t].relic;let s=`drop-shadow(${w}px 0 0 ${c}) drop-shadow(-${w}px 0 0 ${c}) drop-shadow(0 ${w}px 0 ${c}) drop-shadow(0 -${w}px 0 ${c})`;
-  if(R||it.tier>=4)s+=` drop-shadow(0 0 3px ${c})`;if(it.tier>=5&&!R)s+=` drop-shadow(0 0 6px ${c})`;return s};
+  if(R||it.tier>=4)s+=` drop-shadow(0 0 3px ${c})`;if(it.tier>=5&&!R)s+=` drop-shadow(0 0 6px ${c})`;if(it.tier>=7&&!R)s+=` drop-shadow(0 0 10px ${c})`;return s};
 const glowCls=()=>'';
 const pips=it=>ITEMS[it.t].relic?'':'◆'.repeat(it.tier);
 const strip=it=>{const o={uid:it.uid,t:it.t,tier:it.tier};if(it.rot)o.rot=it.rot;if(it.charges!=null)o.charges=it.charges;if(it.sealed)o.sealed=it.sealed;return o};
@@ -763,7 +764,9 @@ function findSpot(t,pref=0){
     for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(c.every(([a,b])=>x+a<w&&y+b<h&&!m[(y+b)*w+x+a]))return {x,y,rot}}
   return null;
 }
-const canMerge=(a,b)=>a&&b&&a!==b&&a.t===b.t&&a.tier===b.tier&&a.tier<5&&!ITEMS[a.t].charges&&!ITEMS[a.t].relic&&!a.sealed&&!b.sealed;
+// highest item tier: 5 normally, 7 in Endless
+const maxTier=()=>run&&run.endless?7:5;
+const canMerge=(a,b)=>a&&b&&a!==b&&a.t===b.t&&a.tier===b.tier&&a.tier<maxTier()&&!ITEMS[a.t].charges&&!ITEMS[a.t].relic&&!a.sealed&&!b.sealed;
 const stashUsed=()=>run.stash.reduce((a,it)=>a+cellsOf(it.t),0);
 const stashCap=()=>S.stash_cells+upAmt('stash_cells')+bn('stash_plus');
 const value=it=>ITEMS[it.t].cost*Math.pow(2,it.tier-1);
@@ -855,7 +858,7 @@ function describe(it,inBag){
   if(s.gold)parts.push(L('Passive: <b>+{0}</b> gold after each win.',s.gold));
   if(inBag&&(s.dmul>1||s.spd>1))parts.push(`<span style="color:var(--good)">${L('Boosted:')}${s.dmul>1?' '+L('damage')+' ×'+fmt(s.dmul):''}${s.spd>1?' '+L('speed')+' ×'+fmt(s.spd):''}</span>`);
   if(it.sealed)parts.push(`<span class="relic-c">${L(it.sealed>1?"🔒 Sealed: can't merge for {0} more rooms.":"🔒 Sealed: can't merge for {0} more room.",it.sealed)}</span>`);
-  parts.push(`<small>${L('{0} cells · value 🪙{1}',d.n,value(it))}${it.tier<5?L(' · merge two tier {0} to upgrade',it.tier):L(' · max tier')}</small>`);
+  parts.push(`<small>${L('{0} cells · value 🪙{1}',d.n,value(it))}${it.tier<maxTier()?L(' · merge two tier {0} to upgrade',it.tier):L(' · max tier')}</small>`);
   return parts.join('<br>');
 }
 const maxHp=()=>{computeAdj();const base=S.hero_hp+upAmt('max_hp')+bn('max_hp_flat')+run.hpMod+run.bag.items.reduce((a,it)=>a+(stats(it,true).max_hp||0)+(ITEMS[it.t].relic?0:0),0);
@@ -963,11 +966,14 @@ function validateRun(){
     if(!run.hero)run.hero=randomChar();
     if(!run.boons)run.boons={};if(!run.minors)run.minors={};calcBoons();
     // older saves: the boss used to replace the last room; now it is its own room at the end
-    if(run.path&&!run.path.camp&&isBossFloor(run.floor)&&!run.path.types.some(t=>t==='boss'||t==='final')){const P=run.path;P.extra=P.types.map((t,i)=>!!(P.extra&&P.extra[i]));P.types.push(run.floor===S.final_floor?'final':'boss');P.extra.push(true)}
+    if(run.path&&!run.path.camp&&isBossFloor(run.floor)&&!run.path.types.some(t=>t==='boss'||t==='final'||t==='cboss')){const P=run.path;P.extra=P.types.map((t,i)=>!!(P.extra&&P.extra[i]));for(const b of bossRooms(run.floor)){P.types.push(b);P.extra.push(true)}}
   }catch(e){run=null;store.del('pd4_run')}
 }
 function weighted(list,wf){const tot=list.reduce((a,x)=>a+Math.max(0,wf(x)),0);if(tot<=0)return list[0];let r=Math.random()*tot;for(const x of list){r-=Math.max(0,wf(x));if(r<=0)return x}return list[list.length-1]}
-const isBossFloor=f=>f===S.final_floor||S.boss_floors.includes(f);
+// boss rooms at the end of a floor: listed boss floors, the final boss, and in Endless a monster boss on even floors
+// plus a crawler boss on every floor from endless_crawler_boss_from
+const bossRooms=f=>{if(f===S.final_floor)return ['final'];if(f<S.final_floor)return S.boss_floors.includes(f)?['boss']:[];const r=[];if(f%2===0)r.push('boss');if(f>=S.endless_crawler_boss_from)r.push('cboss');return r};
+const isBossFloor=f=>bossRooms(f).length>0;
 function pathRates(p){const r={};let tot=0;for(const e of ENC){r[e]=Math.max(0,p[e]+(run.nextMod[e]||0));if(e==='merchant'&&run.floor<S.merchant_from_floor)r[e]=0;tot+=r[e]}for(const e of ENC)r[e]=tot?r[e]/tot:0;return r}
 function makeFork(){
   const pool=[...D.PATHS],opts=[];
@@ -986,7 +992,7 @@ function choosePath(i){
     types.push(t);extra.push(false);recent.push(t);
   }
   if(p.end_campfire){types.push('campfire');extra.push(true)}
-  if(isBossFloor(run.floor)){types.push(run.floor===S.final_floor?'final':'boss');extra.push(true)}
+  for(const b of bossRooms(run.floor)){types.push(b);extra.push(true)}
   run.path={theme:o.theme,types,extra,len:o.len,idx:0,opt:i,luck:p.loot_luck};
   run.nextMod=p.next;
   startNode(true);
@@ -995,8 +1001,8 @@ const pathExtra=(i=run.path.idx)=>!!(run.path.extra&&run.path.extra[i]);
 function cidx(){const P=run.path;if(!P)return 0;let c=0;for(let i=0;i<P.idx;i++)if(!(P.extra&&P.extra[i]))c++;return c}
 const pathLen=()=>run.path.len||run.path.types.length;
 function lastCounted(){const P=run.path;for(let i=P.types.length-1;i>=0;i--)if(!(P.extra&&P.extra[i]))return i;return P.types.length-1}
-function roomLabel(){if(pathExtra()){const t=run.path.types[run.path.idx];return t==='merchant'?L("Merchant's camp"):t==='boss'?L('👑 Boss'):t==='final'?L('👑 Final boss'):L('Resting spot')}return L('Room {0} of {1}',cidx()+1,pathLen())}
-function roomShort(){const t=run.path.types[run.path.idx];return pathExtra()?(t==='boss'||t==='final'?'👑':'★'):`${cidx()+1}/${pathLen()}`}
+function roomLabel(){if(pathExtra()){const t=run.path.types[run.path.idx];return t==='merchant'?L("Merchant's camp"):t==='boss'||t==='cboss'?L('👑 Boss'):t==='final'?L('👑 Final boss'):L('Resting spot')}return L('Room {0} of {1}',cidx()+1,pathLen())}
+function roomShort(){const t=run.path.types[run.path.idx];return pathExtra()?(t==='boss'||t==='final'||t==='cboss'?'👑':'★'):`${cidx()+1}/${pathLen()}`}
 // bosses scale as if they were in room N of an average-length path, so a retry is just as strong
 const bossRoom=()=>Math.round((S.path_min_length+S.path_max_length)/2);
 function startNode(walk){
@@ -1008,7 +1014,7 @@ function startNode(walk){
   if(!extraRoom&&type!=='merchant'&&f>=S.merchant_from_floor&&S.merchant_pity_fights>0&&(run.noMerch||0)>=S.merchant_pity_fights){type='merchant';run.path.types[run.path.idx]='merchant';pity=true}
   const n={type};if(pity)n.pity=true;
   if(type==='enemy'||type==='boss'){n.type='enemy';n.enemy=makeEnemy(type==='boss')}
-  if(type==='crawler'||type==='final'){n.type='enemy';n.enemy=makeCrawler(type==='final')}
+  if(type==='crawler'||type==='final'||type==='cboss'){n.type='enemy';n.enemy=makeCrawler(type==='final',type==='cboss')}
   if(type==='merchant'){
     // frozen items from the last merchant come first
     const fr=(run.frozen||[]).slice(0,S.merchant_items_max),cnt=Math.max(fr.length,(items||rnd(S.merchant_items_min,S.merchant_items_max))+bn('shop_slot'));
@@ -1048,6 +1054,8 @@ function advance(){
   run.path.idx++;
   if(run.path.idx>=run.path.types.length){
     const camp=run.path.camp;
+    // Endless: embers for every floor cleared past the final floor
+    if(!camp&&run.endless&&run.floor>S.final_floor){const b=diffEmb(S.endless_floor_embers*run.floor);run.embers+=b;meta.embers+=b;meta.best=Math.max(meta.best,run.floor);saveMeta();toast(L('Floor {0} cleared: +{1} embers',run.floor,b)+' 🔥')}
     if(!camp)run.floor++;
     // guaranteed merchant floors: a merchant stop of its own before this floor's path choice
     if(!camp&&S.guaranteed_merchant_floors.includes(run.floor)){
@@ -1087,17 +1095,18 @@ function crawlerShare(f){
   return Math.min(S.crawler_share_end,S.crawler_share_start+(S.crawler_share_end-S.crawler_share_start)*(f-S.crawler_from_floor)/span);
 }
 const CRAWLER_NAMES=['Varn the Grim','Sister Hollow','Old Mordecai','Ash-Eyed Kael','Brannoch','Ysolde Thorn','Grisk Halfhand','The Pale Knight','Morwen Ashe','Dregan Coldhand','Hesk the Lost','Ilsa Rookwood','Corvin Blight','Maelis Dusk'];
-function makeCrawler(final){
-  const f=run.floor,g=f-1,rg=(1+S.monster_room_growth*(final?bossRoom():cidx()))*diffMon()*S.monster_strength;
-  const count=Math.max(1,Math.round((S.crawler_items_base+S.crawler_items_per_floor*f)*(final?S.final_boss_items_mult:1)));
+function makeCrawler(final,cboss=false){
+  const big=final||cboss;   // the final boss and Endless crawler bosses: more HP, more items, bigger bag
+  const f=run.floor,g=f-1,rg=(1+S.monster_room_growth*(big?bossRoom():cidx()))*diffMon()*S.monster_strength;
+  const count=Math.max(1,Math.round((S.crawler_items_base+S.crawler_items_per_floor*f)*(big?S.final_boss_items_mult:1)));
   const pool=Object.values(ITEMS).filter(i=>i.weight>0&&!i.relic&&!i.charges);
-  const items=[];for(let k=0;k<count;k++)items.push({t:weighted(pool,i=>i.weight).id,tier:rollTier(f,final?.15:0)});
+  const items=[];for(let k=0;k<count;k++)items.push({t:weighted(pool,i=>i.weight).id,tier:rollTier(f,big?.15:0)});
   const power=S.crawler_power*lateCrawler(f)*rg;   // deep floors: crawler items hit softer (less so on higher difficulty tiers)
   const bonusHp=items.reduce((a,it)=>a+(ITEMS[it.t].max_hp||0)*S.tier_mult[it.tier-1],0)*power;
-  const hp=Math.round(S.crawler_hp*hpGrow(f)*rg*(final?S.final_boss_hp_mult:1)+bonusHp);
-  const bag={w:maxBW(),h:Math.min(maxBH()+2,S.start_bag_height+Math.floor(f/2)+(final?1:0))};
+  const hp=Math.round(S.crawler_hp*hpGrow(f)*rg*(big?S.final_boss_hp_mult:1)+bonusHp);
+  const bag={w:maxBW(),h:Math.min(maxBH()+2,S.start_bag_height+Math.floor(f/2)+(big?1:0))};
   const name=CRAWLER_NAMES[Math.floor(Math.random()*CRAWLER_NAMES.length)];
-  return {crawler:true,final,boss:final,icon:'🗡️',sprite:randomChar(run.hero),flip:true,name:final?name+' (Final Boss)':name,
+  return {crawler:true,final,boss:big,icon:'🗡️',sprite:randomChar(run.hero),flip:true,name:final?name+' (Final Boss)':cboss?name+' (Boss)':name,
     hp,dmg:0,cd:1,armor:0,regen_pct:0,items,bag,power};
 }
 function crawlerStats(e,it){
@@ -1119,12 +1128,12 @@ function effEnemy(){const e=node().enemy,p=enemyPower(),pd=p*(1+glob('enemy_dmg_
 // tier odds: floor-1 weights x growth^(floor-1); luck (Fortune upgrade, lucky paths) favours higher tiers
 function tierOdds(f,extra=0){
   const luck=upAmt('drop_luck')+extra;
-  const dr=diffRare(),w=S.tier_odds_floor1.map((b,i)=>b*Math.pow(S.tier_odds_growth[i],f-1)*Math.pow(1+3*luck,i)*Math.pow(dr,i/2));
+  const dr=diffRare(),w=S.tier_odds_floor1.slice(0,maxTier()).map((b,i)=>b*Math.pow(S.tier_odds_growth[i],f-1)*Math.pow(1+3*luck,i)*Math.pow(dr,i/2));   // tiers 6-7 only in Endless
   const tot=w.reduce((a,b)=>a+b,0),p=w.map((x,i)=>i?x/tot*S.tier_rate_mult:0);p[0]=1-p.reduce((a,b)=>a+b,0);return p;
 }
 function rollTier(f,extra=0){
   const p=tierOdds(f,extra);let x=Math.random();
-  for(let i=0;i<5;i++){x-=p[i];if(x<0)return i+1}return 1;
+  for(let i=0;i<p.length;i++){x-=p[i];if(x<0)return i+1}return 1;
 }
 function rollItem(extra){const pool=Object.values(ITEMS).filter(i=>i.weight>0&&!i.relic);return newItem(weighted(pool,i=>i.weight).id,rollTier(run.floor,(extra||0)+bn('loot_luck')))}
 function rollShop(n){return Array.from({length:n},()=>rollItem(0))}
@@ -1238,7 +1247,7 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.to
 let CS=40,popUid=-1;
 function renderGame(){
   const n=node(),mh=maxHp();run.hp=Math.min(run.hp,mh);
-  $('#gFloor').textContent=run.floor;setGold(run.gold);$('#gLives').textContent=run.lives;
+  $('#gFloor').textContent=run.floor+(run.endless?' ∞':'');setGold(run.gold);$('#gLives').textContent=run.lives;
   $('#gHp').textContent=Math.ceil(run.hp)+'/'+Math.round(mh);
   $('#gPath').textContent=run.path?' · '+roomShort():'';
   $('#gBoons').innerHTML=PI('sparkle',16)+' <b>'+boonCount()+'</b>';
@@ -1603,7 +1612,7 @@ function applyBC(o){
   switch(o.effect){
     case 'heal':{const mh=maxHp(),h=Math.min(mh-run.hp,a*mh);run.hp+=h;msg=`+${Math.round(h)} HP`;break}
     case 'max_hp':run.hpMod+=a;run.hp+=a;msg=`+${a} max HP`;break;
-    case 'upgrade_item':{const c=run.bag.items.filter(i=>i.tier<5&&!ITEMS[i.t].charges&&!ITEMS[i.t].relic);if(!c.length){run.gold+=20;msg=L('Nothing to upgrade: +20 gold');break}const it=c[Math.floor(Math.random()*c.length)];it.tier++;popUid=it.uid;msg=L('{0} → tier {1}',ITEMS[it.t].name,it.tier);break}
+    case 'upgrade_item':{const c=run.bag.items.filter(i=>i.tier<maxTier()&&!ITEMS[i.t].charges&&!ITEMS[i.t].relic);if(!c.length){run.gold+=20;msg=L('Nothing to upgrade: +20 gold');break}const it=c[Math.floor(Math.random()*c.length)];it.tier++;popUid=it.uid;msg=L('{0} → tier {1}',ITEMS[it.t].name,it.tier);break}
     case 'choose_upgrade':chooseUpgradeModal();return;
     case 'bag_grow':msg=growBag()||L('Bag is already max size');break;
     case 'bag_grow_both':{const b=run.bag;b.w=Math.min(maxBW(),b.w+1);b.h=Math.min(maxBH(),b.h+1);msg=L('Bag is now {0}×{1}',b.w,b.h);break}
@@ -1787,7 +1796,7 @@ function blessingModal(){
       toast(L('Blessing: {0}',b.name));finishNode()}}]);
 }
 function chooseUpgradeModal(){
-  const c=allItems().filter(i=>i.tier<5&&!ITEMS[i.t].charges&&!ITEMS[i.t].relic);
+  const c=allItems().filter(i=>i.tier<maxTier()&&!ITEMS[i.t].charges&&!ITEMS[i.t].relic);
   if(!c.length){run.gold+=50;toast(L('Nothing to upgrade: +50 gold'));finishNode();return}
   choiceModal(sigilImg('sacred',80)+L('⚒️ Blessed Forge'),L('Choose an item to raise by one tier.'),c.map(it=>({icon:iconHTML(ITEMS[it.t],32),name:esc(ITEMS[it.t].name),desc:L('Tier {0} → {1}',it.tier,it.tier+1)})),
     k=>{const it=c[k];it.tier++;popUid=it.uid;toast(L('{0} → tier {1}',ITEMS[it.t].name,it.tier));finishNode()});
@@ -2137,8 +2146,18 @@ function endBattle(win){
   if(win&&e.final){
     const fe=diffEmb(S.final_embers),em=fe+run.embers,dl=diffLv();meta.embers+=fe;meta.best=Math.max(meta.best,run.floor);meta.wins=(meta.wins||0)+1;
     let unl="";if(dl>=(meta.diffUnlocked||0)&&dl<S.difficulty_levels){meta.diffUnlocked=dl+1;meta.diff=dl+1;unl='<br>'+L('☠️ <b>Difficulty Tier {0} unlocked!</b> (pick it on the home screen)',dl+1)}saveMeta();
-    const lives=run.lives;run=null;store.del("pd4_run");
-    setTimeout(()=>modal(`<h2>${L('🏆 Dungeon Conquered!')}</h2><p class="c">${L('You defeated <b>{0}</b> on floor {1}.',esc(e.name.replace(" (Final Boss)","")),S.final_floor)}<br>${L('Lives left: {0} ❤️',lives)}<br>${L('Difficulty: Tier {0}',dl)}<br>${L('Embers earned this run: <b>{0}</b> 🔥',em)}${unl}<br><small>${L('Deeper floors are coming in a later update.')}</small></p>`,[{t:L("Upgrades"),cls:"primary",f:openUpgrades},{t:L("Home"),f:goHome}]),600);
+    const lives=run.lives,body=`<p class="c">${L('You defeated <b>{0}</b> on floor {1}.',esc(e.name.replace(" (Final Boss)","")),S.final_floor)}<br>${L('Lives left: {0} ❤️',lives)}<br>${L('Difficulty: Tier {0}',dl)}<br>${L('Embers earned this run: <b>{0}</b> 🔥',em)}${unl}</p>`;
+    const claim=()=>{run=null;store.del("pd4_run");modal(`<h2>${L('🏆 Dungeon Conquered!')}</h2>`+body,[{t:L("Upgrades"),cls:"primary",f:openUpgrades},{t:L("Home"),f:goHome}])};
+    // Tier 2+: you may keep this run going into Endless mode (floor 11 and deeper)
+    if(dl>=S.endless_min_tier&&!run.endless){
+      run.hp=Math.max(1,B.H.hp);n.cleared=true;phase='prep';saveRun();
+      setTimeout(()=>modal(`<h2>${L('🏆 Dungeon Conquered!')}</h2>`+body+`<p class="c"><b>${L('∞ Endless mode')}</b><br><small>${L('Keep this run and go deeper: floor 11 and beyond, bosses every 2 floors, crawler bosses from floor {0}, tier 6 and 7 items, embers for every floor.',S.endless_crawler_boss_from)}</small></p>`,
+        [{t:L('∞ Go deeper (Endless)'),cls:'primary',f:()=>{run.endless=true;run.boonsDue=(run.boonsDue||0)+1;saveRun();renderGame();toast(L('∞ Endless mode: the dungeon goes on'));setTimeout(openNodeModal,200)}},
+         {t:L('🏆 Claim victory'),f:claim}]),600);
+      return;
+    }
+    run=null;store.del("pd4_run");
+    setTimeout(()=>modal(`<h2>${L('🏆 Dungeon Conquered!')}</h2>`+body,[{t:L("Upgrades"),cls:"primary",f:openUpgrades},{t:L("Home"),f:goHome}]),600);
     return;
   }
   if(win){

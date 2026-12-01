@@ -33,9 +33,9 @@ enrage_per_second = 0.15        # +15% enemy damage per second after that
 
 # power multiplier for tier 1..5
 # (damage, statuses, armor, heal, regen, max HP, gold)
-tier_mult         = 1, 2.2, 4.5, 9, 18
+tier_mult         = 1, 2.2, 4.5, 9, 18, 36, 72          # tiers 6-7 only exist in Endless
 # multiplier for percentage passives (sharpen, haste, cleanse) by tier
-passive_tier_mult = 1, 2, 3, 4, 5
+passive_tier_mult = 1, 2, 3, 4, 5, 6, 7
 
 monster_strength   = 1.6        # all monsters and crawlers: HP and damage x this (tuned 2026-12-01: a weak bot fails ~80% of runs by floor 5)
 monster_hp_growth  = 1.45       # per FLOOR (all monsters on one floor are the same level)
@@ -67,8 +67,8 @@ sell_fraction      = 0.5        # sell price = cost x 2^(tier-1) x this
 #   Tuned 2026-11-27 by simulating 10-floor runs: about 2-4 T5 items per run
 #   (found + merged, with Fortune level 3), at least 2 in ~89% of runs.
 #   Difficulty tiers add more.
-tier_odds_floor1  = 94, 5.8, 0.18, 0.03, 0.002
-tier_odds_growth  = 1, 1.65, 2.3, 2.55, 3.1
+tier_odds_floor1  = 94, 5.8, 0.18, 0.03, 0.002, 0.000008, 0.00000004   # tiers 6-7: Endless only (~1% T6 on floor 11, ~1% T7 on floor 14)
+tier_odds_growth  = 1, 1.65, 2.3, 2.55, 3.1, 4.2, 5.5
 tier_rate_mult    = 0.9         # final chance of tier 2-5 x this (0.9 = 10% rarer, e.g. 10% becomes 9%)
 
 double_drop_chance     = 0.20   # chance of a 2nd item after a win
@@ -89,7 +89,7 @@ merchant_items_min = 5
 merchant_items_max = 15
 campfire_heal     = 0.50        # fraction of max HP
 merchant_price_mult = 1.0       # buy price = cost x tier_price x this
-tier_price          = 1, 2.2, 4.7, 10.3, 24   # buy price multiplier per tier (sell price stays cost x 2^(tier-1) x sell_fraction)
+tier_price          = 1, 2.2, 4.7, 10.3, 24, 52, 115   # buy price multiplier per tier (sell price stays cost x 2^(tier-1) x sell_fraction)
 reroll_cost_per_floor = 4       # merchant reroll price = this x floor (first reroll)
 reroll_cost_growth  = 1.5       # each further reroll at the same merchant costs x this
 merchant_pity_fights = 10       # after this many fights without a merchant, the next room is one
@@ -106,6 +106,9 @@ difficulty_embers_step = 0.20   # +20% embers per tier
 # --- end of the dungeon (for now) ---
 final_floor       = 10          # last room of this floor = final boss (a crawler). Win = run complete
 final_embers      = 30          # embers for beating the final boss
+endless_min_tier  = 2           # beat the final boss on this difficulty tier or higher to be offered Endless mode
+endless_floor_embers = 3        # Endless: embers for each floor cleared = this x floor number (x difficulty bonus)
+endless_crawler_boss_from = 16  # Endless: from this floor every floor ends with a crawler boss (monster bosses on even floors 12, 14, ...)
 
 # --- crawlers (rival adventurers with their own bag) ---
 # share of enemy rooms that are crawlers instead of monsters
