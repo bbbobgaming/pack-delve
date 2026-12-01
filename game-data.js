@@ -340,8 +340,8 @@ shape       =
   X
 
 [item.warlord_banner]
-name        = Warlord's Armor
-icon        = 🛡️
+name        = Warlord's Banner
+icon        = 🚩
 relic       = yes
 cost        = 40
 weight      = 0
@@ -482,6 +482,105 @@ sharpen  = 0.075
 shape    =
   XX
 
+
+#--------------------------------------------------------------------
+#  CHARMS (charm = yes): never attack; while in your bag they boost one
+#  status. Every value x passive_tier_mult (tier 2 = x2 ... tier 5 = x5).
+#   charm_burn_plus / charm_poison_plus / charm_bleed_plus
+#                     +x stacks each time you apply that status
+#   charm_burn_pct / charm_poison_pct / charm_bleed_pct
+#                     your burn / poison / bleed deals +x damage
+#   charm_hinder_vuln / charm_blind_vuln
+#                     your hits deal +x damage to a hindered / blinded enemy
+#  Art is placeholder (RavenTale gems / berries / ring).
+#--------------------------------------------------------------------
+
+[item.ember_charm]
+name     = Ember Charm
+icon     = 🔥
+sprite   = assets/sprites/raventale/gem01orange.png
+charm    = yes
+cost     = 10
+weight   = 6
+charm_burn_plus = 1
+shape    =
+  X
+
+[item.cinder_charm]
+name     = Cinder Charm
+icon     = 🔥
+sprite   = assets/sprites/raventale/berry02yellow.png
+charm    = yes
+cost     = 12
+weight   = 6
+charm_burn_pct = 0.12
+shape    =
+  XX
+
+[item.toxin_charm]
+name     = Toxin Charm
+icon     = 🧪
+sprite   = assets/sprites/raventale/gem06green.png
+charm    = yes
+cost     = 10
+weight   = 6
+charm_poison_plus = 1
+shape    =
+  X
+
+[item.venom_charm]
+name     = Venom Charm
+icon     = 🧪
+sprite   = assets/sprites/raventale/berry03purple.png
+charm    = yes
+cost     = 12
+weight   = 6
+charm_poison_pct = 0.12
+shape    =
+  XX
+
+[item.barbed_charm]
+name     = Barbed Charm
+icon     = 🩸
+sprite   = assets/sprites/raventale/magic04ring.png
+charm    = yes
+cost     = 10
+weight   = 6
+charm_bleed_plus = 1
+shape    =
+  X
+
+[item.razor_charm]
+name     = Razor Charm
+icon     = 🩸
+charm    = yes
+cost     = 12
+weight   = 6
+charm_bleed_pct = 0.12
+shape    =
+  XX
+
+[item.snare_charm]
+name     = Snare Charm
+icon     = 🐌
+sprite   = assets/sprites/raventale/gem02blue.png
+charm    = yes
+cost     = 12
+weight   = 5
+charm_hinder_vuln = 0.06
+shape    =
+  XX
+
+[item.dazzle_charm]
+name     = Dazzle Charm
+icon     = 🙈
+sprite   = assets/sprites/raventale/berry01blue.png
+charm    = yes
+cost     = 12
+weight   = 5
+charm_blind_vuln = 0.06
+shape    =
+  XX
 [item.coin_pouch]
 name     = Coin Pouch
 icon     = 💰

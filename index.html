@@ -572,7 +572,8 @@ const LIST_SETTINGS=['guaranteed_merchant_floors','boss_floors','late_crawler_po
 const DEFAULT_STATUS={poison:{icon:'🧪',damage_per_stack:.5,decay:.05},burn:{icon:'🔥',damage_per_stack:1,decay:.3},
   bleed:{icon:'🩸',damage_per_stack:.6,decay:.15},blind:{icon:'🙈',miss_chance:.35,max:6},hinder:{icon:'🐌',slow:.35,max:6},regen:{icon:'💚',heal_per_stack:1,decay:.1}};
 const RELIC_FIELDS=['enemy_dmg_pct','dmg_taken_pct','shop_price_pct','all_damage','all_speed','start_armor_pct','gold_pct','max_hp_pct','self_bleed','self_poison','self_burn','self_blind','self_hinder','enemy_power'];
-const ITEM_NUM=['cost','weight','cooldown','damage','poison','burn','bleed','blind','hinder','armor','heal','regen','cleanse','max_hp','sharpen','haste','gold','charges','heal_pct','auto_below','immune','sprite_angle',...RELIC_FIELDS];
+const CHARM_FIELDS=['charm_burn_plus','charm_burn_pct','charm_poison_plus','charm_poison_pct','charm_bleed_plus','charm_bleed_pct','charm_hinder_vuln','charm_blind_vuln'];
+const ITEM_NUM=[...CHARM_FIELDS,'cost','weight','cooldown','damage','poison','burn','bleed','blind','hinder','armor','heal','regen','cleanse','max_hp','sharpen','haste','gold','charges','heal_pct','auto_below','immune','sprite_angle',...RELIC_FIELDS];
 const MON_NUM=['hp','damage','cooldown','armor','regen_pct','poison','burn','bleed','blind','hinder','weight'];
 const UPG_EFFECTS=['max_hp','start_gold','bag_size','bag_max_height','drop_luck','lives','stash_cells'];
 const BC_EFFECTS=['heal','max_hp','upgrade_item','choose_upgrade','bag_grow','bag_grow_both','potion_charge','potion_max','gold','gold_pct','start_armor_pct','remove_curses','damage','gold_loss','seal_item','next_fight_status','enemy_buff','max_hp_temp','damage_current','steal_item','mimic','toll'];
@@ -623,6 +624,7 @@ function loadData(){
     for(const k in s){
       if(k[0]==='_'||k==='name'||k==='icon'||k==='shape')continue;
       if(k==='relic'){it.relic=/^(yes|true|1)$/i.test(s[k]);continue}
+      if(k==='charm'){it.charm=/^(yes|true|1)$/i.test(s[k]);continue}
       if(k==='sprite'){it.sprite=s[k];continue}
       if(k==='cures'){if(!DEBUFFS.includes(s[k]))errors.push(`${w}: cures must be one of ${DEBUFFS.join(', ')}`);else it.cures=s[k];continue}
       if(k==='sprite_fit'){if(!['cover','stretch','contain'].includes(s[k]))errors.push(`${w}: sprite_fit must be cover, stretch or contain`);else it.sprite_fit=s[k];continue}
@@ -789,6 +791,7 @@ function computeAdj(){
   for(const it of run.bag.items){
     const set=new Set(),d=ITEMS[it.t];
     for(const k of RELIC_FIELDS)if(d[k])GLOB[k]=(GLOB[k]||0)+d[k];
+    for(const k of CHARM_FIELDS)if(d[k])GLOB[k]=(GLOB[k]||0)+d[k]*S.passive_tier_mult[it.tier-1];   // charms: bonus grows with tier
     for(const [x,y] of shapeCells(it.t,it.rot)){const X=it.x+x,Y=it.y+y;
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=X+dx,ny=Y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const o=m[ny*w+nx];if(o&&o!==it)set.add(o)}}
     ADJ.set(it,[...set]);
@@ -853,6 +856,13 @@ function describe(it,inBag){
   if(s.cleanse)on.push(L('cleanse <b>{0}</b> of your debuffs',pct(s.cleanse)));
   if(s.cd)parts.push(L('Every <b>{0}s</b>: {1}.',fmt(s.cd),on.join(', '))+(s.armor?L(' Also at battle start.'):''));
   if(s.max_hp)parts.push(L('Passive: <b>+{0}</b> max HP.',fmt(s.max_hp)));
+  // charms: passive status boosts (grow with tier)
+  {const cp=S.passive_tier_mult[it.tier-1],cf=k=>d[k]?d[k]*cp:0;
+   for(const k of ['burn','poison','bleed']){
+     if(cf('charm_'+k+'_plus'))parts.push(L('Charm: <b>+{0}</b> {1} each time you apply it.',fmt(cf('charm_'+k+'_plus')),ST[k].icon+' '+SN(k)));
+     if(cf('charm_'+k+'_pct'))parts.push(L('Charm: your {1} deals <b>+{0}</b> damage.',pct(cf('charm_'+k+'_pct')),ST[k].icon+' '+SN(k)));}
+   if(cf('charm_hinder_vuln'))parts.push(L('Charm: enemies you {1} take <b>+{0}</b> damage from your hits.',pct(cf('charm_hinder_vuln')),ST.hinder.icon+' '+SN('hinder')));
+   if(cf('charm_blind_vuln'))parts.push(L('Charm: enemies you {1} take <b>+{0}</b> damage from your hits.',pct(cf('charm_blind_vuln')),ST.blind.icon+' '+SN('blind')));}
   if(s.sharpen)parts.push(L('Passive: items it touches deal <b>+{0}</b> damage.',pct(s.sharpen)));
   if(s.haste)parts.push(L('Passive: items it touches act <b>+{0}</b> faster.',pct(s.haste)));
   if(s.gold)parts.push(L('Passive: <b>+{0}</b> gold after each win.',s.gold));
@@ -1449,7 +1459,7 @@ function modal(html,buttons){
   $('#modal').classList.add('on');addPeek();
   $('#modalBox').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{$('#modal').classList.remove('on');buttons[+b.dataset.k].f()});
 }
-const itemHead=it=>`<div class="ihead">${miniHTML(it)}<div><h3>${esc(ITEMS[it.t].name)}</h3><span class="tier" style="color:${tcol(it)}">${ITEMS[it.t].cures?L('Cure · Tier {0}',it.tier):ITEMS[it.t].charges?L('Consumable'):ITEMS[it.t].relic?L('Relic'):L('Tier {0}',it.tier)}</span></div></div>`;
+const itemHead=it=>`<div class="ihead">${miniHTML(it)}<div><h3>${esc(ITEMS[it.t].name)}</h3><span class="tier" style="color:${tcol(it)}">${ITEMS[it.t].cures?L('Cure · Tier {0}',it.tier):ITEMS[it.t].charges?L('Consumable'):ITEMS[it.t].relic?L('Relic'):ITEMS[it.t].charm?L('Charm · Tier {0}',it.tier):L('Tier {0}',it.tier)}</span></div></div>`;
 function openSheet(src){
   const it=src.ref,inBag=src.kind==='bag',n=node(),merchant=n&&n.type==='merchant',prep=phase==='prep'&&!PEEK;
   if(src.kind==='loot'){openDrop(src.idx);return}
@@ -2025,7 +2035,9 @@ function heroDown(){const H=B.H;if(H.hp>0)return false;const sw=bn('second_wind'
 function dotTick(U,dt,side){
   // boons: your DoTs on the enemy hit harder / last longer; debuffs on you hurt less / fade faster
   const me=side==='h',fade=me?1+bn('debuff_decay'):1,pd=me?fade:Math.max(.1,1-bn('poison_decay')),bd=me?fade:Math.max(.1,1-bn('burn_decay'));
-  const st=U.st,d=(st.poison*ST.poison.damage_per_stack*dt+st.burn*ST.burn.damage_per_stack*dt)*(me?Math.max(0,1-bn('dot_resist')):1+bn('dot_pct')),hl=st.regen*ST.regen.heal_per_stack*dt;
+  // on the enemy: Virulence boon + Cinder / Venom charms; on you: Antitoxin boon
+  const pm=me?Math.max(0,1-bn('dot_resist')):1+bn('dot_pct')+glob('charm_poison_pct'),bm=me?Math.max(0,1-bn('dot_resist')):1+bn('dot_pct')+glob('charm_burn_pct');
+  const st=U.st,d=st.poison*ST.poison.damage_per_stack*dt*pm+st.burn*ST.burn.damage_per_stack*dt*bm,hl=st.regen*ST.regen.heal_per_stack*dt;
   st.poison*=Math.max(0,1-ST.poison.decay*pd*dt);st.burn*=Math.max(0,1-ST.burn.decay*bd*dt);st.regen*=Math.max(0,1-ST.regen.decay*dt);
   st.blind=Math.max(0,st.blind-dt*fade);st.hinder=Math.max(0,st.hinder-dt*fade);
   if(U.imm)for(const k in U.imm)U.imm[k]=Math.max(0,U.imm[k]-dt);
@@ -2035,7 +2047,7 @@ function dotTick(U,dt,side){
 }
 function bleedOnAct(U,side){
   if(U.st.bleed<=0)return;
-  const d=U.st.bleed*ST.bleed.damage_per_stack*(side==='h'?Math.max(0,1-bn('dot_resist')):1+bn('bleed_pct'));U.hp-=d;U.st.bleed*=1-ST.bleed.decay;
+  const d=U.st.bleed*ST.bleed.damage_per_stack*(side==='h'?Math.max(0,1-bn('dot_resist')):1+bn('bleed_pct')+glob('charm_bleed_pct'));U.hp-=d;U.st.bleed*=1-ST.bleed.decay;
   floatTxt(side,'🩸-'+fmt(d),'#ff6b6b');
 }
 function heroAct(a){
@@ -2046,12 +2058,12 @@ function heroAct(a){
     if(H.st.blind>0&&Math.random()<ST.blind.miss_chance)floatTxt('e',L('miss'),'#aaa');
     else{
       if(s.damage){
-        let raw=s.damage*(1+(e.boss?bn('boss_dmg_pct'):0)+(H.hp>=H.max*.8?bn('high_hp_dmg'):0));
+        let raw=s.damage*(1+(e.boss?bn('boss_dmg_pct'):0)+(H.hp>=H.max*.8?bn('high_hp_dmg'):0)+(E.st.hinder>0?glob('charm_hinder_vuln'):0)+(E.st.blind>0?glob('charm_blind_vuln'):0));
         if(!B.fs){B.fs=true;raw*=1+bn('first_strike')}
         let d=Math.max(1,raw-e.armor);if(E.armor>0){const ab=Math.min(E.armor,d);E.armor-=ab;d-=ab}E.hp-=d;floatTxt('e','-'+fmt(d),'#fff');bump('#eIcon');playAnim('#heroIcon','attack',true);playAnim('#eIcon','hurt',true);
         const ls=bn('lifesteal');if(ls>0&&d>0){const h=Math.min(H.max-H.hp,d*ls);if(h>0)H.hp+=h}
       }
-      for(const k of DEBUFFS)if(s[k]){addSt(E,k,s[k]+bn(k+'_plus'));if(!s.damage)floatTxt('e',ST[k].icon,'#fff')}
+      for(const k of DEBUFFS)if(s[k]){addSt(E,k,s[k]+bn(k+'_plus')+glob('charm_'+k+'_plus'));if(!s.damage)floatTxt('e',ST[k].icon,'#fff')}
     }
   }
   if(s.armor){H.armor+=s.armor;floatTxt('h','+'+fmt(s.armor)+'🛡','#7fb4e6')}

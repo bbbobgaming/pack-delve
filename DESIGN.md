@@ -254,3 +254,9 @@ Cleanse item removes debuffs.
 - Embers: clearing an Endless floor gives `endless_floor_embers` (3) × floor number × difficulty ember bonus (floor 11 at Tier 2: +46).
 - **Tiers 6 and 7** (Endless only, `maxTier()` = 7 when `run.endless`, else 5): tier_mult 36 / 72, passive 6 / 7, price ×52 / ×115, red / white-hot outline (T7 extra glow). Merging goes up to T7. Drop odds (Tier 2): T6 ~1% on floor 11, T7 ~1% on floor 14, rising after. All 7-tier arrays in settings now need 7 values.
 - Endless gets very hard fast on purpose (a floor-16 crawler boss had ~53k HP and 32 items up to T7 in a test) — tune later with `late_*` settings.
+
+## Round 22: Charms
+- New item type **charm** (`charm = yes`): never acts; while in the bag it boosts one status. Values × `passive_tier_mult` (T2 ×2 ... T5 ×5), summed into `GLOB` by `computeAdj`. Popup shows "Charm · Tier N".
+  Ember (1 cell) +1 burn stack per application · Cinder (2) burn damage +12% · Toxin (1) +1 poison stack · Venom (2) poison damage +12% · Barbed (1) +1 bleed stack · Razor (2) bleed damage +12% · Snare (2) your hits +6% vs a hindered enemy · Dazzle (2) your hits +6% vs a blinded enemy.
+- Fields: `charm_burn_plus/pct`, `charm_poison_plus/pct`, `charm_bleed_plus/pct`, `charm_hinder_vuln`, `charm_blind_vuln`. Cost 10–12, weight 5–6. Placeholder RavenTale art (Razor uses its emoji). Crawlers can carry charms (better loot) but don't use them.
+- Warlord's Armor renamed back to **Warlord's Banner** (🚩); effect unchanged.
