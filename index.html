@@ -1347,7 +1347,7 @@ function renderArenaPrep(){
 function inspectCrawler(){
   const n=node();if(!n||!n.enemy||!n.enemy.crawler)return;const e=effEnemy();
   const list=[...e.items].sort((a,b)=>b.tier-a.tier).map(it=>`<div class="citem" style="--tc:${tcol(it)}">${iconHTML(ITEMS[it.t],28)}<span>${esc(ITEMS[it.t].name)}</span><b style="color:${tcol(it)}">${'◆'.repeat(it.tier)}</b></div>`).join('');
-  modal(`<h2>🗡️ ${esc(e.name)}</h2><p class="c">${L('A rival crawler · {0} HP · bag {1}×{2}',e.hp,e.bag.w,e.bag.h)}<br><small>${e.final?L('Win to conquer the dungeon.'):L('Win to take {0} random items from this bag ({1} chance one is its best).',S.crawler_drops,pct(S.crawler_best_chance))}</small></p><div class="clist">${list}</div>`,[{t:L('Close'),f:()=>{}}]);
+  modal(`<h2>🗡️ ${esc(e.name)}</h2><p class="c">${L('A rival crawler · {0} HP · bag {1}×{2}',e.hp,e.bag.w,e.bag.h)}<br><small>${e.final?L('Win to conquer the dungeon.'):L('Win to take {0} random items from this bag.',S.crawler_drops)}</small></p><div class="clist">${list}</div>`,[{t:L('Close'),f:()=>{}}]);
 }
 $('#enemyF').addEventListener('click',()=>{if(phase==='prep')inspectCrawler()});
 

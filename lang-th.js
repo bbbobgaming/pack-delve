@@ -24,7 +24,7 @@ window.LANG_TH = {
   "Fists": "หมัด",
   "Choose your hero": "เลือกฮีโร่",
   "💔 Its {0} (tier {1}) broke in the fight": "💔 {0} (ระดับ {1}) ของมันพังระหว่างการต่อสู้",
-  "Win to take {0} random items from this bag ({1} chance one is its best).": "ชนะเพื่อสุ่มเอาไอเทม {0} ชิ้นจากกระเป๋านี้ (โอกาส {1} ที่จะได้ชิ้นที่ดีที่สุด)",
+  "Win to take {0} random items from this bag.": "ชนะเพื่อสุ่มเอาไอเทม {0} ชิ้นจากกระเป๋านี้",
   "👑 Boss": "👑 บอส",
   "👑 Final boss": "👑 บอสสุดท้าย",
   "🔥 campfire before the boss": "🔥 มีกองไฟก่อนบอส",
