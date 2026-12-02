@@ -460,7 +460,7 @@ shape    =
 [item.ember_wand]
 name     = Ember Wand
 icon     = 🪄
-sprite   = assets/sprites/lootstrike/wand_22.png
+sprite   = assets/sprites/lootstrike/wand_21.png
 sprite_angle = -90
 cost     = 10
 weight   = 9
@@ -626,15 +626,15 @@ shape    =
 [item.throwing_knives]
 name     = Throwing Knives
 icon     = 🔪
-sprite   = assets/sprites/raventale/weapon02dagger.png
-sprite_angle = -45
+sprite   = assets/sprites/lootstrike/dagger_19.png
+sprite_angle = 0
 rip_only = yes
-cost     = 6
+cost     = 6             # 2 cells
 weight   = 10
 cooldown = 0.9
-damage   = 1.0
+damage   = 2.0           # 2 cells (1.0 per cell, like before)
 shape    =
-  X
+  XX
 
 [item.short_sword]
 name     = Short Sword
@@ -682,19 +682,23 @@ shape    =
   .X
 
 [item.crossbow]
-name     = Crossbow
+name     = Long Bow
 icon     = 🏹
-sprite   = assets/sprites/raventale/weapon06bow.png
-sprite_angle = 45
+sprite   = assets/sprites/lootstrike/bow_6.png
+sprite_angle = -90
+sprite_fit = contain
 rip_only = yes
-cost     = 14
+cost     = 18            # 5 cells (was 4 / 14)
 weight   = 8
 cooldown = 3.0
-damage   = 16
+damage   = 20            # was 16 at 4 cells
 rip_crit = 0.05
 shape    =
-  XXX
-  .X.
+  X
+  X
+  X
+  X
+  X
 
 [item.staff]
 name     = Staff
@@ -717,29 +721,35 @@ shape    =
 [item.scythe]
 name     = Scythe
 icon     = 🌾
+sprite   = assets/sprites/lootstrike/legend_spear_6.png
+sprite_angle = -90
+sprite_fit = contain
 rip_only = yes
-cost     = 13
+cost     = 20            # 6 cells (was 4 / 13)
 weight   = 7
 cooldown = 2.6
-damage   = 9
-bleed    = 3
+damage   = 13.5          # was 9 at 4 cells
+bleed    = 4.5
 shape    =
   XX
+  .X
+  .X
   .X
   .X
 
 [item.warhammer]
 name     = Warhammer
 icon     = ⚒️
-sprite   = assets/sprites/lootstrike/mace_1.png
+sprite   = assets/sprites/lootstrike/mace_8.png
 sprite_angle = -90
 rip_only = yes
-cost     = 20
+cost     = 24            # 6 cells (was 5 / 20)
 weight   = 5
 cooldown = 4.8
-damage   = 36
+damage   = 43            # was 36 at 5 cells
 shape    =
   XXX
+  .X.
   .X.
   .X.
 
@@ -813,6 +823,8 @@ shape    =
 [item.gauntlets]
 name      = Gauntlets
 icon      = 🧤
+sprite    = assets/sprites/lootstrike/knuckle_7.png
+sprite_fit = contain
 rip_only  = yes
 cost      = 9
 weight    = 9
