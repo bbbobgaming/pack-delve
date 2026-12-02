@@ -684,6 +684,7 @@ function loadData(){
       if(k==='hand'){if(s[k]!=='shield')errors.push(`${w}: hand must be shield`);else it.hand='shield';continue}
       if(k==='sprite'){it.sprite=s[k];continue}
       if(k==='cures'){if(!DEBUFFS.includes(s[k]))errors.push(`${w}: cures must be one of ${DEBUFFS.join(', ')}`);else it.cures=s[k];continue}
+      if(k==='sprite_flip'){it.sprite_flip=/^(yes|true|1)$/i.test(s[k]);continue}
       if(k==='sprite_fit'){if(!['cover','stretch','contain'].includes(s[k]))errors.push(`${w}: sprite_fit must be cover, stretch or contain`);else it.sprite_fit=s[k];continue}
       if(!ITEM_NUM.includes(k)){errors.push(`${w}: unknown field "${k}"`);continue}
       it[k]=num(s[k],w+' → '+k);
@@ -1026,7 +1027,7 @@ const SPR={},SPRITE_SCALE=.84;
 function buildSprite(img,d,K=4){
   const w=img.naturalWidth*K,h=img.naturalHeight*K,dg=Math.ceil(Math.hypot(w,h))+4;
   const c=document.createElement('canvas');c.width=c.height=dg;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
-  x.translate(dg/2,dg/2);x.rotate((d.sprite_angle||0)*Math.PI/180);x.drawImage(img,-w/2,-h/2,w,h);
+  x.translate(dg/2,dg/2);x.rotate((d.sprite_angle||0)*Math.PI/180);if(d.sprite_flip)x.scale(-1,1);x.drawImage(img,-w/2,-h/2,w,h);   // sprite_flip = mirror the art
   const px=x.getImageData(0,0,dg,dg).data;let x0=dg,y0=dg,x1=-1,y1=-1;
   for(let yy=0;yy<dg;yy++)for(let xx=0;xx<dg;xx++)if(px[(yy*dg+xx)*4+3]>40){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}
   if(x1<0)return null;

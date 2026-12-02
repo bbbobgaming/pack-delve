@@ -41,8 +41,8 @@ strong highlights, gem glows for magic.
 6. Save to `assets/sprites/items/<item_id>.png`, point the item's `sprite =` at it in
    `game-data.js`, add a line to `CREDITS.md`.
 
-Size: about 64 px per cell (e.g. 2×3 item → 128×192). The game scales and rotates as needed
-(`sprite_angle`, `sprite_fit = contain` for odd shapes).
+Size: about 64 px per cell (e.g. 2×3 item → 128×192). The game scales, rotates and mirrors as needed
+(`sprite_angle`, `sprite_flip = yes`, `sprite_fit = contain` for odd shapes).
 
 ## Size guide (cells should match how big the thing feels)
 Pictures are stretched over the item's whole shape, so the cell count is how big it looks.
