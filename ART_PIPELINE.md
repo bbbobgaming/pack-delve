@@ -83,7 +83,7 @@ Shape: `X` = cell, rows separated by `/` (row 1 is the top). Prompt hints in the
 | Monk's Robe (monk_robe) | RavenTale | XX/XX/XX | plain monk robe with rope belt |
 | Short Sword (short_sword) | RavenTale | X/X | short broad sword |
 | Rapier (rapier) | RavenTale | X/X/X | thin duelling rapier, basket guard (must NOT look like a greatsword) |
-| Mace (mace) | RavenTale | .X/XX/.X | flanged iron mace |
+| Flail (mace) | RavenTale | .X/XX/.X | iron flail: wooden handle, chain, spiked ball |
 | Herb Bundle (herb_bundle) | emoji | XX | tied bundle of green herbs |
 | Whetstone (whetstone) | emoji | XX | grey sharpening stone, worn |
 | Coin Pouch (coin_pouch) | emoji | X | leather pouch with gold coins |

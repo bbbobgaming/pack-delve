@@ -667,9 +667,9 @@ shape    =
   X
 
 [item.mace]
-name     = Mace
+name     = Flail
 icon     = 🔨
-sprite   = assets/sprites/raventale/magic05wand.png
+sprite   = assets/sprites/raventale/weapon04rustyflail.png
 sprite_angle = -45
 rip_only = yes
 cost     = 12
