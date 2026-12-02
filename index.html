@@ -425,6 +425,7 @@ body.rip.land.heroOpen #heroTab,body.rip.land.enemyOpen #enemyTab{border-color:v
       <p><b>👑 Bosses.</b> A boss monster waits at the end of floors 3, 5 and 8. Beat one to choose a Boon. The <b>final boss</b>, the strongest crawler of all, waits at the end of floor 10. Beat it to conquer the dungeon. Fights longer than 25s make the enemy <b>enraged</b>.</p>
       <p><b>✨ Boons.</b> At the start of a run and after each boss, choose 1 of 3 Boons: power-ups that last the whole run. Tap ✨ in the top bar to see yours.</p>
       <p><b>∞ Endless.</b> Beat the final boss on difficulty Tier 2 or higher and you can keep going: floor 11 and deeper, a boss every 2 floors, a crawler boss on every floor from floor 16, tier 6 and 7 items, and embers for every floor you clear.</p>
+      <p><b>👤 Shadows.</b> When a run ends, your hero leaves a Shadow on the floor where they fell. In later runs a crawler on that floor may be that Shadow, fighting with your old bag.</p>
     </div>
     <button class="btn" id="bHowBack" data-i="back">Back</button>
   </div>
@@ -616,7 +617,7 @@ const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max
   tier_odds_floor1:[94,5.8,.18,.03,.002,.000008,.00000004],tier_odds_growth:[1,1.65,2.3,2.55,3.1,4.2,5.5],monster_room_growth:.04,
   double_drop_chance:.2,bag_price_fights:3,merchant_from_floor:2,
   path_min_length:3,path_max_length:7,fork_options:3,guaranteed_merchant_floors:[2],guaranteed_merchant_items:10,merchant_items_min:10,merchant_items_max:15,shop_grid_w:10,shop_grid_h:6,size_mult:1.12,
-  campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:12,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:30,endless_min_tier:2,endless_floor_embers:3,endless_crawler_boss_from:16,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_best_chance:.1,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
+  campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:12,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:30,shadow_chance:.3,shadow_max:60,endless_min_tier:2,endless_floor_embers:3,endless_crawler_boss_from:16,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_best_chance:.1,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
   reroll_cost_per_floor:4,reroll_cost_growth:1.5,merchant_pity_fights:10,difficulty_levels:4,difficulty_monster_step:.1,difficulty_rarity_step:.1,difficulty_embers_step:.2,tier_rate_mult:1,tier_price:[1,2.2,4.7,10.3,24,52,115],
   rip_bag_width:7,rip_bag_height:4,rip_hands:2,rip_xp_kill:10,rip_xp_floor:.25,rip_xp_crawler:2,rip_xp_boss:3,rip_xp_base:20,rip_xp_step:7,rip_lv_min:.01,rip_lv_max:.02,rip_trait_every:5,
   crit_base:.05,crit_dmg_base:.5,crit_soft:.5,crit_cap:.7,dodge_soft:.35,dodge_cap:.5,rip_q_min:.8,rip_q_max:1.2,rip_extra_chance:.25,rip_random_mult:2.2,
@@ -1177,7 +1178,8 @@ function startNode(walk){
   const n={type};if(pity)n.pity=true;
   if(type==='hellsmith'){n.kind=['forge','upgrade','triple'][Math.floor(Math.random()*3)];n.ups=rnd(S.hs_upgrades_min,S.hs_upgrades_max);n.used=0;n.pick=[];run.noSmith=0}
   if(type==='enemy'||type==='boss'){n.type='enemy';n.enemy=makeEnemy(type==='boss')}
-  if(type==='crawler'||type==='final'||type==='cboss'){n.type='enemy';n.enemy=makeCrawler(type==='final',type==='cboss')}
+  if(type==='crawler'){const sh=pickShadow(f);if(sh){n.type='enemy';n.enemy=makeShadow(sh);run.shadowsMet=[...(run.shadowsMet||[]),sh.id];bumpShadow(sh.id,'fought')}}
+  if((type==='crawler'&&!n.enemy)||type==='final'||type==='cboss'){n.type='enemy';n.enemy=makeCrawler(type==='final',type==='cboss')}
   if(type==='merchant'){
     // frozen items from the last merchant come first
     const fr=(run.frozen||[]).slice(0,S.merchant_items_max),cnt=Math.max(fr.length,(items||S.merchant_items_max)+bn('shop_slot'));
@@ -1304,6 +1306,42 @@ function makeCrawler(final,cboss=false){
   return {crawler:true,final,boss:big,icon:'🗡️',sprite:randomChar(run.hero),flip:true,name:final?name+' (Final Boss)':cboss?name+' (Boss)':name,
     hp,dmg:0,cd:1,armor:0,regen_pct:0,items,bag,power};
 }
+/* ---- Shadows: a lost run leaves a "Shadow of <name>" that can return as a crawler on the floor where it fell.
+   Stored on this device (store key pd_shadows). Every Shadow keeps synced:false so a future online database can
+   upload them; fought / beaten are counted for tuning ("too strong" Shadows can be spotted and capped later). */
+const SHADOW_KEY='pd_shadows';
+const SHADOW_FIRST=['Varn','Ilsa','Kael','Morwen','Brannoch','Ysolde','Grisk','Dregan','Hesk','Corvin','Maelis','Sorrel','Edda','Torvald','Wren','Fenna','Oswin','Cael','Riva','Bram','Talia','Garrick','Nyx','Rowan'];
+const SHADOW_TITLE=['the Fallen','the Lost','the Unlucky','the Brave','the Hollow','the Restless','of the Deep','the Forgotten','the Bold','the Last','the Stubborn','the Greedy'];
+const loadShadows=()=>{const v=store.get(SHADOW_KEY,[]);return Array.isArray(v)?v:[]};
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+function recordShadow(){
+  if(!run)return null;
+  const items=run.bag.items.filter(i=>ITEMS[i.t]&&!ITEMS[i.t].charges).map(i=>{const o=strip(i);delete o.uid;o.x=i.x;o.y=i.y;return o});
+  if(!items.length)return null;
+  const sh={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,name:pickOne(SHADOW_FIRST)+' '+pickOne(SHADOW_TITLE),
+    floor:run.floor,diff:diffLv(),mode:run.mode||'normal',hero:run.heroId||null,sprite:run.hero,items,bag:{w:run.bag.w,h:run.bag.h},
+    boons:{...(run.boons||{})},when:Date.now(),fought:0,beaten:0,synced:false};
+  const list=loadShadows();list.push(sh);while(list.length>S.shadow_max)list.shift();store.set(SHADOW_KEY,list);
+  return sh;
+}
+function bumpShadow(id,k){const list=loadShadows(),s=list.find(x=>x.id===id);if(s){s[k]=(s[k]||0)+1;store.set(SHADOW_KEY,list)}}
+// a crawler room on floor f: shadow_chance to meet a Shadow that fell on this floor (same mode, not met yet this run)
+function pickShadow(f){
+  if(!(S.shadow_chance>0)||Math.random()>=S.shadow_chance)return null;
+  const met=run.shadowsMet||[],mode=run.mode||'normal';
+  const c=loadShadows().filter(s=>s.floor===f&&(s.mode||'normal')===mode&&!met.includes(s.id)&&s.items&&s.items.some(i=>ITEMS[i.t]));
+  return c.length?pickOne(c):null;
+}
+// a Shadow fights like a crawler of this floor, but with the fallen hero's real bag
+function makeShadow(sh){
+  const f=run.floor,rg=(1+S.monster_room_growth*cidx())*diffMon()*S.monster_strength;
+  const items=sh.items.filter(i=>ITEMS[i.t]).map(i=>({...i,tier:Math.min(i.tier,S.tier_mult.length)}));
+  const power=S.crawler_power*lateCrawler(f)*rg;
+  const bonusHp=items.reduce((a,it)=>a+(ITEMS[it.t].max_hp||0)*S.tier_mult[it.tier-1],0)*power;
+  const hp=Math.round(S.crawler_hp*hpGrow(f)*rg+bonusHp);
+  return {crawler:true,shadow:sh.id,final:false,boss:false,icon:'👤',sprite:ANIMS[sh.sprite]?sh.sprite:randomChar(run.hero),flip:true,
+    name:L('Shadow of {0}',sh.name),hp,dmg:0,cd:1,armor:0,regen_pct:0,items,bag:{w:sh.bag.w||maxBW(),h:sh.bag.h||4},power};
+}
 function crawlerStats(e,it){
   // like the player's items, but no placement bonuses: whetstones / mana orbs count at half, for every item
   const d=ITEMS[it.t],m=S.tier_mult[it.tier-1]*sizeMul(d.n),sh=e.items.reduce((a,o)=>a+(ITEMS[o.t].sharpen||0)*S.passive_tier_mult[o.tier-1],0)*.5,
@@ -1416,7 +1454,7 @@ function resetFighters(){for(const k in FIGHTERS){FIGHTERS[k].hold=false;FIGHTER
 let walkTimer=null,walkDone=null;
 function revealText(n){
   switch(n.type){
-    case 'enemy':return n.enemy.final?L('👑 FINAL BOSS: rival crawler {0}!',esc(n.enemy.name.replace(' (Final Boss)',''))):n.enemy.crawler?L('🗡️ Rival crawler {0} blocks the way!',esc(n.enemy.name)):n.enemy.boss?L('👑 BOSS: {0} {1}!',n.enemy.icon,esc(n.enemy.name.replace(' (Boss)',''))):L('{0} {1} blocks the way!',n.enemy.icon,esc(n.enemy.name));
+    case 'enemy':return n.enemy.shadow?L('👤 {0} rises where they fell!',esc(n.enemy.name)):n.enemy.final?L('👑 FINAL BOSS: rival crawler {0}!',esc(n.enemy.name.replace(' (Final Boss)',''))):n.enemy.crawler?L('🗡️ Rival crawler {0} blocks the way!',esc(n.enemy.name)):n.enemy.boss?L('👑 BOSS: {0} {1}!',n.enemy.icon,esc(n.enemy.name.replace(' (Boss)',''))):L('{0} {1} blocks the way!',n.enemy.icon,esc(n.enemy.name));
     case 'merchant':return n.pity?L('🧙 A merchant, at last!'):L('🧙 A wandering merchant!');
     case 'campfire':return L('🔥 A warm campfire…');
     case 'blessing':return L('✨ A glowing altar');
@@ -2495,7 +2533,7 @@ function endBattle(win){
     return;
   }
   if(win){
-    run.hp=Math.max(1,B.H.hp);
+    run.hp=Math.max(1,B.H.hp);if(e.shadow)bumpShadow(e.shadow,'beaten');
     if(RIP()&&bn('shield_heal')&&B.H.armor>0){const sh=Math.min(maxHp()-run.hp,B.H.armor*bn('shield_heal'));if(sh>=1){run.hp+=sh;setTimeout(()=>popAt('#gHp','+'+Math.round(sh)+'🛡','#7fb4e6'),500)}}
     computeAdj();
     const pouch=run.bag.items.reduce((a,it)=>a+(stats(it,true).gold||0),0);
@@ -2528,8 +2566,10 @@ function endBattle(win){
     // no victory popup: gold pops on the counter, healing floats over HP, the rest is a short note
     setTimeout(()=>{renderGame();if(healed>=1)popAt('#gHp','+'+Math.round(healed),'#7be07b');if(notes.length)toast(notes.join('\n'),2600);openDrop()},450);
   }else{
+    if(e.shadow)bumpShadow(e.shadow,'won');   // a Shadow that beat you
     const loss=lifeLoss(run.floor);run.lives=Math.max(0,run.lives-loss);
     if(run.lives<=0){
+      recordShadow();   // this hero becomes a Shadow that may haunt this floor in later runs
       const fl=run.floor,em=run.embers;run=null;store.del(curKey);
       setTimeout(()=>modal(`<h2>${L('Run over 💀')}</h2><p class="c">${L('You reached floor <b>{0}</b>.',fl)}<br>${L('Embers earned this run: <b>{0}</b> 🔥',em)}</p>`,[{t:L('Upgrades'),cls:'primary',f:openUpgrades},{t:L('Home'),f:goHome}]),400);
     }else{

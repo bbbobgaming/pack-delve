@@ -109,6 +109,8 @@ difficulty_embers_step = 0.20   # +20% embers per tier
 # --- end of the dungeon (for now) ---
 final_floor       = 10          # last room of this floor = final boss (a crawler). Win = run complete
 final_embers      = 30          # embers for beating the final boss
+shadow_chance     = 0.30        # a crawler room has this chance to be a Shadow (a fallen hero of yours) that fell on this floor
+shadow_max        = 60          # Shadows kept on this device (oldest dropped first)
 endless_min_tier  = 2           # beat the final boss on this difficulty tier or higher to be offered Endless mode
 endless_floor_embers = 3        # Endless: embers for each floor cleared = this x floor number (x difficulty bonus)
 endless_crawler_boss_from = 16  # Endless: from this floor every floor ends with a crawler boss (monster bosses on even floors 12, 14, ...)
