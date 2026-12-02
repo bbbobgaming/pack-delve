@@ -856,7 +856,7 @@ const isWeaponD=d=>!!(d&&d.cooldown&&(d.damage||d.poison||d.burn||d.bleed)),isSh
 const handsMax=()=>S.rip_hands+bn('extra_arm');
 function handsFull(t,self){if(!RIP())return false;const d=ITEMS[t];if(!isWeaponD(d)&&!isShieldD(d))return false;
   const o=run.bag.items.filter(x=>x!==self&&ITEMS[x.t]),w=o.filter(x=>isWeaponD(ITEMS[x.t])).length+(isWeaponD(d)?1:0),sh=o.filter(x=>isShieldD(ITEMS[x.t])).length+(isShieldD(d)?1:0);
-  return sh>1||w+sh>handsMax()}
+  return sh>1+bn('extra_arm')||w+sh>handsMax()}   // Extra Arm: the extra hand can hold a weapon or a shield
 const bagDupe=(t,self)=>{const d=ITEMS[t];return d.charges?run.bag.items.some(o=>o.t===t&&o!==self):d.relic?run.bag.items.some(o=>o!==self&&ITEMS[o.t]&&ITEMS[o.t].relic):handsFull(t,self)};
 const dupeMsg=t=>ITEMS[t].relic?L('Only one relic fits in the bag'):ITEMS[t].charges?L('Only one {0} fits in the bag',ITEMS[t].name):L('Your hands are full: {0} weapons, or 1 weapon + 1 shield',handsMax());
 const newPotion=()=>POTION?newItem(POTION.id,rollTier(run.floor)):null;

@@ -328,7 +328,6 @@ shape    =
 [item.crown_of_thorns]
 name        = Cursed Crown
 icon        = 👑
-sprite   = assets/sprites/raventale/gem05red.png
 relic       = yes
 cost        = 40
 weight      = 0
@@ -340,7 +339,6 @@ shape       =
 [item.demon_heart]
 name        = Demon Heart
 icon        = 🫀
-sprite   = assets/sprites/raventale/gem04purple.png
 relic       = yes
 cost        = 40
 weight      = 0
@@ -363,7 +361,6 @@ shape       =
 [item.midas_idol]
 name        = GreedIsGood
 icon        = 🏺
-sprite   = assets/sprites/raventale/gem03yellow.png
 relic       = yes
 cost        = 40
 weight      = 0
@@ -487,7 +484,6 @@ shape    =
 [item.herb_bundle]
 name     = Herb Bundle
 icon     = 🌿
-sprite   = assets/sprites/raventale/berry04red.png
 cost     = 8
 weight   = 10
 cooldown = 4
@@ -498,7 +494,7 @@ shape    =
 [item.heart_charm]
 name     = Heart Charm
 icon     = 💗
-sprite   = assets/sprites/raventale/magic06necklace.png
+sprite   = assets/sprites/raventale/gem06green.png
 cost     = 8
 weight   = 9
 max_hp   = 8.8
@@ -530,7 +526,7 @@ shape    =
 [item.ember_charm]
 name     = Ember Charm
 icon     = 🔥
-sprite   = assets/sprites/raventale/gem01orange.png
+sprite   = assets/sprites/raventale/berry02yellow.png
 charm    = yes
 cost     = 10
 weight   = 6
@@ -541,7 +537,7 @@ shape    =
 [item.cinder_charm]
 name     = Cinder Charm
 icon     = 🔥
-sprite   = assets/sprites/raventale/berry02yellow.png
+sprite   = assets/sprites/raventale/gem03yellow.png
 charm    = yes
 cost     = 12
 weight   = 6
@@ -552,7 +548,7 @@ shape    =
 [item.toxin_charm]
 name     = Toxin Charm
 icon     = 🧪
-sprite   = assets/sprites/raventale/gem06green.png
+sprite   = assets/sprites/raventale/berry03purple.png
 charm    = yes
 cost     = 10
 weight   = 6
@@ -563,7 +559,7 @@ shape    =
 [item.venom_charm]
 name     = Venom Charm
 icon     = 🧪
-sprite   = assets/sprites/raventale/berry03purple.png
+sprite   = assets/sprites/raventale/gem04purple.png
 charm    = yes
 cost     = 12
 weight   = 6
@@ -574,7 +570,7 @@ shape    =
 [item.barbed_charm]
 name     = Barbed Charm
 icon     = 🩸
-sprite   = assets/sprites/raventale/magic04ring.png
+sprite   = assets/sprites/raventale/berry04red.png
 charm    = yes
 cost     = 10
 weight   = 6
@@ -585,6 +581,7 @@ shape    =
 [item.razor_charm]
 name     = Razor Charm
 icon     = 🩸
+sprite   = assets/sprites/raventale/gem05red.png
 charm    = yes
 cost     = 12
 weight   = 6
@@ -606,7 +603,7 @@ shape    =
 [item.dazzle_charm]
 name     = Dazzle Charm
 icon     = 🙈
-sprite   = assets/sprites/raventale/berry01blue.png
+sprite   = assets/sprites/raventale/gem01orange.png
 charm    = yes
 cost     = 12
 weight   = 5
@@ -626,6 +623,8 @@ shape    =
 [item.throwing_knives]
 name     = Throwing Knives
 icon     = 🔪
+sprite   = assets/sprites/raventale/weapon02dagger.png
+sprite_angle = -45
 rip_only = yes
 cost     = 6
 weight   = 10
@@ -637,6 +636,8 @@ shape    =
 [item.short_sword]
 name     = Short Sword
 icon     = 🗡️
+sprite   = assets/sprites/raventale/weapon03longsword.png
+sprite_angle = -45
 rip_only = yes
 cost     = 7
 weight   = 12
@@ -649,6 +650,8 @@ shape    =
 [item.rapier]
 name     = Rapier
 icon     = 🤺
+sprite   = assets/sprites/raventale/weapon01crystalsword.png
+sprite_angle = -45
 rip_only = yes
 cost     = 10
 weight   = 9
@@ -663,6 +666,8 @@ shape    =
 [item.mace]
 name     = Mace
 icon     = 🔨
+sprite   = assets/sprites/raventale/magic05wand.png
+sprite_angle = -45
 rip_only = yes
 cost     = 12
 weight   = 9
@@ -676,6 +681,8 @@ shape    =
 [item.crossbow]
 name     = Crossbow
 icon     = 🏹
+sprite   = assets/sprites/raventale/weapon06bow.png
+sprite_angle = 45
 rip_only = yes
 cost     = 14
 weight   = 8
@@ -689,6 +696,8 @@ shape    =
 [item.staff]
 name     = Staff
 icon     = 🦯
+sprite   = assets/sprites/lootstrike/wand_19.png
+sprite_angle = -90
 rip_only = yes
 cost     = 12
 weight   = 8
@@ -719,6 +728,8 @@ shape    =
 [item.warhammer]
 name     = Warhammer
 icon     = ⚒️
+sprite   = assets/sprites/lootstrike/mace_1.png
+sprite_angle = -90
 rip_only = yes
 cost     = 20
 weight   = 5
@@ -761,6 +772,7 @@ shape    =
 [item.leather_vest]
 name      = Leather Vest
 icon      = 🦺
+sprite   = assets/sprites/raventale/armour03velvetoutfit.png
 rip_only  = yes
 cost      = 10
 weight    = 9
@@ -773,6 +785,7 @@ shape     =
 [item.chainmail]
 name     = Chainmail
 icon     = 🥋
+sprite   = assets/sprites/raventale/armour04chainmail.png
 rip_only = yes
 cost     = 18
 weight   = 6
@@ -820,6 +833,7 @@ shape     =
 [item.cloak]
 name      = Cloak
 icon      = 🧣
+sprite   = assets/sprites/raventale/armour05monksrobe.png
 rip_only  = yes
 cost      = 12
 weight    = 7
@@ -832,6 +846,7 @@ shape     =
 [item.ring]
 name     = Ring
 icon     = 💍
+sprite   = assets/sprites/raventale/magic04ring.png
 rip_only = yes
 cost     = 9
 weight   = 9
@@ -842,6 +857,8 @@ shape    =
 [item.amulet]
 name       = Amulet
 icon       = 📿
+sprite   = assets/sprites/raventale/magic06necklace.png
+sprite_angle = -45
 rip_only   = yes
 rip_random = yes
 cost       = 12
@@ -970,7 +987,7 @@ shape    =
 [item.monk_robe]
 name     = Monk's Robe
 icon     = 🥻
-sprite   = assets/sprites/raventale/armour05monksrobe.png
+sprite   = assets/sprites/raventale/armour02whiteshirt.png
 cost     = 16
 weight   = 5
 cooldown = 4
