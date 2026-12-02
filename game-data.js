@@ -85,8 +85,10 @@ fork_options      = 3           # paths offered at each fork
 guaranteed_merchant_floors = 2  # a merchant stop of its own at the start of these floors, before the path choice
 merchant_from_floor = 2         # no merchants before this floor
 guaranteed_merchant_items  = 10
-merchant_items_min = 5
+merchant_items_min = 10         # the shop is one big grid: it tries for merchant_items_max items, drops what doesn't fit, never below this
 merchant_items_max = 15
+shop_grid_w        = 10         # the shop grid, in cells
+shop_grid_h        = 6
 campfire_heal     = 0.50        # fraction of max HP
 merchant_price_mult = 1.0       # buy price = cost x tier_price x this
 tier_price          = 1, 2.2, 4.7, 10.3, 24, 52, 115   # buy price multiplier per tier (sell price stays cost x 2^(tier-1) x sell_fraction)

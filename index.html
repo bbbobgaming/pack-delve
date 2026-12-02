@@ -320,19 +320,34 @@ body.land .mbtns:has(.choice){grid-template-columns:repeat(auto-fit,minmax(0,1fr
 body.land .mbtns>.btn:only-child{grid-column:1/-1}
 /* Rip Off Mode (landscape only, bag 4 wide x 8 tall as drawn): the bag takes the full height of the left column,
    hero strip and inventory stack beside it */
-body.rip.land #game.on{grid-template-columns:minmax(0,50%) minmax(0,1fr)}
-body.rip.land #side{display:grid;grid-template-columns:26px auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px 8px;position:relative}
-body.rip.land #heroTab{display:flex;grid-column:1;grid-row:1/3}
-body.rip.land #bagWrap{grid-column:2;grid-row:1/3;min-height:0;align-self:stretch}
-body.rip.land #stashHead{grid-column:3;grid-row:1;flex-wrap:wrap;gap:4px;min-width:0}
-body.rip.land #bagLbl{display:none}
-body.rip.land #stashWrap{grid-column:3;grid-row:2;max-height:none;min-height:0}
-#heroTab{display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;position:relative;font-size:12px;color:var(--gold)}
-#heroTab .tt{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:2px;font-weight:bold}
+body.rip.land #game.on{grid-template-columns:minmax(0,50%) minmax(0,1fr) 26px}
+body.rip.land #game>.bar{grid-column:1/4}
+body.rip.land #side{display:grid;grid-template-columns:26px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;gap:6px 8px;position:relative}
+body.rip.land #heroTab{display:flex;grid-column:1;grid-row:1/4}
+body.rip.land #bagWrap{grid-column:2;grid-row:1;min-height:0;align-self:stretch}
+body.rip.land #stashHead{grid-column:2;grid-row:2}
+body.rip.land #stashWrap{grid-column:2;grid-row:3;max-height:none;height:78px}
+body.rip.land #stash{min-height:0}
+body.rip.land #enemyTab{grid-column:3;grid-row:2/4}
+body.rip.land.hasEnemy #enemyTab{display:flex}
+body.rip.land #enemyDrawer{grid-column:2;grid-row:2;z-index:30;min-height:0}
+body.rip.land.hasEnemy.enemyOpen #enemyDrawer{display:block}
+#heroTab,#enemyTab{display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;position:relative;font-size:12px;color:var(--gold)}
+#heroTab .tt,#enemyTab .tt{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:2px;font-weight:bold}
 #heroTab .float{left:20px!important}
 #heroDrawer{display:none;position:absolute;left:32px;top:0;z-index:30;width:min(380px,calc(100% - 40px));max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--gold);border-radius:12px;box-shadow:0 6px 24px #000a;padding:6px}
 body.rip.land.heroOpen #heroDrawer{display:block}
-body.rip.land.heroOpen #heroTab{border-color:var(--gold)}
+body.rip.land.heroOpen #heroTab,body.rip.land.enemyOpen #enemyTab{border-color:var(--gold)}
+#enemyTab{color:#e05a5a}
+#enemyDrawer{display:none;overflow-y:auto;background:var(--panel);border:1px solid #e05a5a;border-radius:12px;box-shadow:0 6px 24px #000a;padding:8px 10px}
+#enemyDrawer h3{margin:0 0 4px}#enemyDrawer .estats{font-size:12px;line-height:1.8}
+.ebag{position:relative;margin:6px auto 2px}.ebag .bc{position:absolute;border-radius:3px;background:#ffffff0a}
+.shopBox{display:flex;justify-content:center}.shopGrid{position:relative}.shopGrid .bc{position:absolute;border-radius:3px;background:#ffffff0a}
+.shopGrid .sit{position:absolute;touch-action:none;cursor:pointer}.shopGrid .sit.poor{opacity:.55}
+.sprice{position:absolute;font-size:10px;font-weight:bold;text-align:center;color:var(--gold);text-shadow:0 0 3px #000,0 0 2px #000;pointer-events:none;line-height:13px}
+.sfrz,.sown{position:absolute;font-size:10px;pointer-events:none;color:var(--gold);text-shadow:0 0 3px #000}
+.shopGrid .sit.frozen .ic.icon{box-shadow:0 0 0 2px #7fc4ff inset}
+.npcP{display:inline-block;vertical-align:middle;margin-right:6px;height:34px;overflow:hidden}
 #heroDrawer>#heroF{background:none!important}
 #heroStats{font-size:12px;line-height:1.7;padding:4px 8px 2px}
 #heroStats b{color:#fff}
@@ -448,6 +463,8 @@ body.rip.land.heroOpen #heroTab{border-color:var(--gold)}
     <div id="stashHead"><span id="stashLbl">📦 Inventory</span><span id="bagLbl"></span><div id="trash">🗑 Trash</div></div>
     <div id="stashWrap"><div id="stash"></div><button class="stArr" id="stPrev" aria-label="scroll back">◀</button><button class="stArr" id="stNext" aria-label="scroll on">▶</button></div>
     </div>
+    <div id="enemyTab" title="Enemy">◀<span class="tt">ENEMY</span>👁</div>
+    <div id="enemyDrawer"></div>
     <div class="row" id="prepBtns">
       <button class="btn" id="bMenu" style="flex:0 0 auto">☰</button>
       <button class="btn primary" id="bMain">⚔️ Fight</button>
@@ -595,7 +612,7 @@ const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max
   win_gold_base:10,win_gold_per_room:2,boss_gold:20,embers_per_win:0,embers_per_crawler:2,embers_boss_per_floor:2,sell_fraction:.5,
   tier_odds_floor1:[94,5.8,.18,.03,.002,.000008,.00000004],tier_odds_growth:[1,1.65,2.3,2.55,3.1,4.2,5.5],monster_room_growth:.04,
   double_drop_chance:.2,bag_price_fights:3,merchant_from_floor:2,
-  path_min_length:3,path_max_length:7,fork_options:3,guaranteed_merchant_floors:[2],guaranteed_merchant_items:10,merchant_items_min:5,merchant_items_max:15,
+  path_min_length:3,path_max_length:7,fork_options:3,guaranteed_merchant_floors:[2],guaranteed_merchant_items:10,merchant_items_min:10,merchant_items_max:15,shop_grid_w:10,shop_grid_h:6,
   campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:12,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:30,endless_min_tier:2,endless_floor_embers:3,endless_crawler_boss_from:16,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_best_chance:.1,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
   reroll_cost_per_floor:4,reroll_cost_growth:1.5,merchant_pity_fights:10,difficulty_levels:4,difficulty_monster_step:.1,difficulty_rarity_step:.1,difficulty_embers_step:.2,tier_rate_mult:1,tier_price:[1,2.2,4.7,10.3,24,52,115],
   rip_bag_width:7,rip_bag_height:4,rip_hands:2,rip_xp_kill:10,rip_xp_floor:.25,rip_xp_crawler:2,rip_xp_boss:3,rip_xp_base:20,rip_xp_step:7,rip_lv_min:.01,rip_lv_max:.02,rip_trait_every:5,
@@ -1095,6 +1112,7 @@ function validateRun(){
     run.frozen=(run.frozen||[]).filter(it=>ITEMS[it.t]);if(run.noMerch==null)run.noMerch=0;
     run.stash=run.stash.filter(it=>ITEMS[it.t]);
     run.loot=(run.loot||[]).filter(it=>ITEMS[it.t]);
+    if(run.mode==='rip'&&run.bag.w>S.rip_bag_width)run.bag.w=S.rip_bag_width;   // Rip Off bag is 7 cells (items that no longer fit go to the inventory)
     const items=run.bag.items.filter(it=>ITEMS[it.t]);run.bag.items=[];
     for(const it of items){if(canPlace(it.t,it.rot,it.x,it.y)&&!bagDupe(it.t))run.bag.items.push(it);else run.stash.push(strip(it))}
     if(run.fork)run.fork.options=run.fork.options.filter(o=>D.PATHS.find(p=>p.id===o.theme));
@@ -1156,10 +1174,11 @@ function startNode(walk){
   if(type==='crawler'||type==='final'||type==='cboss'){n.type='enemy';n.enemy=makeCrawler(type==='final',type==='cboss')}
   if(type==='merchant'){
     // frozen items from the last merchant come first
-    const fr=(run.frozen||[]).slice(0,S.merchant_items_max),cnt=Math.max(fr.length,(items||rnd(S.merchant_items_min,S.merchant_items_max))+bn('shop_slot'));
+    const fr=(run.frozen||[]).slice(0,S.merchant_items_max),cnt=Math.max(fr.length,(items||S.merchant_items_max)+bn('shop_slot'));
     // slot 0 always sells a healing potion (random tier), unless a frozen potion already came along
     const pot=fr.some(isPotion)?[]:[newPotion()].filter(Boolean);
-    n.shop=[...pot,...fr,...rollShop(Math.max(0,cnt-fr.length-pot.length))];n.potSlot=pot.length?0:fr.findIndex(isPotion);n.rerolls=0;run.frozen=[];run.noMerch=0;n.merchant=MERCHANT_SPRITE}
+    n.shop=[...pot,...fr,...rollShop(Math.max(0,cnt-fr.length-pot.length))];n.potSlot=pot.length?0:fr.findIndex(isPotion);n.rerolls=0;run.frozen=[];run.noMerch=0;n.merchant=MERCHANT_SPRITE;
+    fillShop(n)}
   if(type==='blessing')n.choices=pickDistinct(D.MINOR,1).map(b=>b.id);   // one random minor blessing
   if(type==='curse')n.choices=pickDistinct(D.CURSE,1).map(b=>b.id);   // Misfortune: one bad-luck event
   if(type==='sacred')n.choices=pickDistinct(D.SACRED,3).map(b=>b.id);
@@ -1202,6 +1221,37 @@ function advance(){
     makeFork();saveRun();renderGame();setTimeout(pathModal,150)}
   else startNode(true);
 }
+/* ---- the shop is one big grid (both modes): items keep their real shapes ----
+   placement is in drawn cells (sx, sy, sr = drawn rotation, so = orientation it was packed for); it.rot is set so the item
+   drops into the bag the way the shop shows it */
+const shopOr=()=>bagTurn()?'L':'P';
+function gridFit(occ,W,H,t,pref){for(let k=0;k<4;k++){const r=(pref+k)%4,c=shapeCells(t,r);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(c.every(([a,b])=>x+a<W&&y+b<H&&!occ[(y+b)*W+x+a]))return {x,y,r,c}}return null}
+function packShop(n,H){
+  const W=S.shop_grid_w;H=H||S.shop_grid_h;const occ=new Array(W*H).fill(false),drop=[];
+  const list=n.shop.map((it,i)=>({it,i})).filter(o=>o.it).sort((a,b)=>(b.i===n.potSlot)-(a.i===n.potSlot)||!!b.it.frozen-!!a.it.frozen||ITEMS[b.it.t].n-ITEMS[a.it.t].n||a.i-b.i);
+  for(const {it,i} of list){const f=gridFit(occ,W,H,it.t,0);
+    if(!f){drop.push(i);delete it.sx;continue}
+    for(const [a,b] of f.c)occ[(f.y+b)*W+f.x+a]=true;it.sx=f.x;it.sy=f.y;it.sr=f.r;it.so=shopOr();it.rot=bagTurn()?(f.r+1)%4:f.r}
+  return drop}
+function fillShop(n){
+  // drop what doesn't fit; if that leaves fewer than the minimum, try other random items in the free space
+  const prune=()=>{const d=packShop(n);if(d.length){const pot=n.shop[n.potSlot];n.shop=n.shop.filter((it,i)=>it&&!d.includes(i));n.potSlot=pot?n.shop.indexOf(pot):-1;packShop(n)}};
+  prune();
+  for(let k=0;k<40&&n.shop.length<S.merchant_items_min;k++){n.shop.push(rollItem(0));prune()}
+}
+function shopGridHTML(n,st){
+  if(n.shop.some(it=>it&&(it.sx==null||it.so!==shopOr())))packShop(n,S.shop_grid_h+3);   // turned the phone: repack (extra rows if needed)
+  const W=S.shop_grid_w,H=Math.max(S.shop_grid_h,...n.shop.filter(it=>it&&it.sx!=null).map(it=>it.sy+Math.max(...shapeCells(it.t,it.sr).map(c=>c[1]))+1));
+  const sc=$('#scene'),byW=Math.floor((st.clientWidth-20-G*(W-1))/W),byH=bagTurn()?Math.floor((sc.clientHeight-110-G*(H-1))/H):99;
+  const sz=Math.max(18,Math.min(byW,byH,52)),owned=new Set([...run.bag.items,...run.stash].filter(i=>!ITEMS[i.t].charges&&!ITEMS[i.t].relic).map(i=>i.t));
+  let h='';for(let y=0;y<H;y++)for(let x=0;x<W;x++)h+=`<div class="bc" style="left:${x*(sz+G)}px;top:${y*(sz+G)}px;width:${sz}px;height:${sz}px"></div>`;
+  n.shop.forEach((it,i)=>{if(!it||it.sx==null)return;const c=shapeCells(it.t,it.sr),ic=c[iconCell(c)],p=buyPrice(it);
+    h+=`<div class="it sit${run.gold<p?' poor':''}${it.frozen?' frozen':''}" data-shop="${i}" style="left:${it.sx*(sz+G)}px;top:${it.sy*(sz+G)}px;--tc:${tcol(it)};filter:${outlineF(it)}">${shapeHTML(it,it.sr,sz)}
+      <div class="sprice" style="left:${ic[0]*(sz+G)}px;top:${ic[1]*(sz+G)+sz-13}px;width:${sz}px">🪙${p}</div>${it.frozen?`<div class="sfrz" style="left:${ic[0]*(sz+G)}px;top:${ic[1]*(sz+G)}px">🔒</div>`:''}${owned.has(it.t)?`<div class="sown" style="left:${ic[0]*(sz+G)+sz-12}px;top:${ic[1]*(sz+G)}px">▲</div>`:''}</div>`});
+  return `<div class="shopGrid" style="width:${W*(sz+G)-G}px;height:${H*(sz+G)-G}px">${h}</div>`;
+}
+const npcPortrait=(sprite,sc)=>ANIMS[sprite]?`<span class="npcP">${heroSprite({sprite},sc)}</span>`:'';
 function pickDistinct(list,n){const pool=[...list],out=[];while(out.length<n&&pool.length){const x=weighted(pool,o=>o.weight||10);pool.splice(pool.indexOf(x),1);out.push(x)}return out}
 // per-floor growth: monster_*_growth up to floor late_growth_from-1, then the (slower) late_*_growth for every floor after
 const growTo=(base,late,f)=>{const L=S.late_growth_from||999;return Math.pow(base,Math.min(f,L-1)-1)*Math.pow(late,Math.max(0,f-(L-1)))};
@@ -1395,12 +1445,13 @@ function renderGame(){
   const isEnemy=n&&n.type==='enemy';
   $('#arena').style.display=isEnemy?'flex':'none';
   $('#stage').style.display=isEnemy?'none':'block';
-  $('#merchAnim').classList.toggle('on',!!n&&(n.type==='merchant'||n.type==='hellsmith'));
+  $('#merchAnim').classList.remove('on');   // merchant / Hellsmith now show as a small portrait in the panel title
   $('#prepBtns').style.display=phase==='battle'?'none':'flex';
   $('#battleBtns').style.display=phase==='battle'?'flex':'none';
   const tr=$('#trash'),selling=n&&n.type==='merchant';
   tr.textContent=selling?L('🪙 Sell'):L('🗑 Trash');tr.classList.toggle('sell',selling);
   if(isEnemy){if(phase!=='battle')renderArenaPrep()}else renderStage();
+  {const show=RIP()&&isEnemy&&phase!=='battle';document.body.classList.toggle('hasEnemy',show);if(!show)document.body.classList.remove('enemyOpen');else if(document.body.classList.contains('enemyOpen'))renderEnemyDrawer()}
   const bm=$('#bMain');bm.disabled=false;bm.classList.remove('hint');
   if(run.loot.length)bm.textContent=L('🎁 Decide on new item');
   else if(!n)bm.textContent=L('↑ Choose a path');
@@ -1430,17 +1481,16 @@ function renderStage(){
     else if(potionItem())pbtn=`<button class="btn" disabled style="flex:1;padding:7px 4px;font-size:12px">${L('⚗️ Potions full')}</button>`;
     const b=run.bag,free=run.freeBag,bp=free?0:bagPrice(),cw=b.w<maxBW(),chh=b.h<maxBH();
     const bagBtn=(id,lbl,ok)=>`<button class="btn${free?' primary':''}" id="${id}" ${ok?'':'disabled'} style="flex:1;padding:7px 4px;font-size:12px">${lbl} · ${free?L('FREE'):'🪙'+bp}</button>`;
-    const owned=new Set([...run.bag.items,...run.stash].filter(i=>!ITEMS[i.t].charges&&!ITEMS[i.t].relic).map(i=>i.t));
-    st.innerHTML=`<div class="stTitle">${L('Merchant')} <small style="margin-left:6px">${L('tap to 🔒 freeze')}</small><button class="btn rr" id="bReroll" ${run.gold<rerollCost(n)?'disabled':''}>${L('🎲 Reroll')} · 🪙${rerollCost(n)}</button></div><div class="shop">`+
-      n.shop.map((it,i)=>it?`<div class="stt${run.gold<buyPrice(it)?' poor':''}${it.frozen?' frozen':''}${owned.has(it.t)?' owned':''}" data-shop="${i}" style="--tc:${tcol(it)}"><span class="pips">${pips(it)}</span>${iconHTML(ITEMS[it.t],26)}<div class="price">🪙${buyPrice(it)}</div>${it.frozen?'<div class="frz">🔒</div>':''}${owned.has(it.t)?'<div class="own">▲</div>':''}</div>`:``).join('')+
-      `</div><div class="row" style="margin-top:6px;gap:5px">${bagBtn('bRow',L('🎒 +1 row'),chh)}${pbtn}</div>`;
+    st.innerHTML=`<div class="stTitle">${npcPortrait(MERCHANT_SPRITE,.32)}${L('Merchant')} <small style="margin-left:6px">${L('tap to 🔒 freeze')}</small><button class="btn rr" id="bReroll" ${run.gold<rerollCost(n)?'disabled':''}>${L('🎲 Reroll')} · 🪙${rerollCost(n)}</button></div><div class="shopBox"></div>`+
+      `<div class="row" style="margin-top:6px;gap:5px">${bagBtn('bRow',L('🎒 +1 row'),chh)}${pbtn}</div>`;
     const buyBag=dim=>{const c=run.freeBag?0:bagPrice();if(run.gold<c){toast(L('Not enough gold'));return}run.gold-=c;run.freeBag=false;
       if(dim==='w')run.bag.w++;else run.bag.h++;toast(L('🎒 Bag is now {0}×{1}',run.bag.w,run.bag.h));saveRun();renderGame()};
+    st.querySelector('.shopBox').innerHTML=shopGridHTML(n,st);
     $('#bRow').onclick=()=>buyBag('h');
     $('#bReroll').onclick=()=>{const c=rerollCost(n);if(run.gold<c){toast(L('Not enough gold'));return}run.gold-=c;n.rerolls=(n.rerolls||0)+1;
-      n.shop=n.shop.map((it,i)=>it&&it.frozen?it:i===n.potSlot?newPotion():rollItem(0));closeSheet();saveRun();renderGame();toast(L('🎲 New wares!'))};
+      n.shop=n.shop.map((it,i)=>it&&it.frozen?it:i===n.potSlot?newPotion():rollItem(0));
+      const want=Math.max(n.shop.length,S.merchant_items_max+bn('shop_slot'));while(n.shop.length<want)n.shop.push(rollItem(0));fillShop(n);closeSheet();saveRun();renderGame();toast(L('🎲 New wares!'))};
     const r=$('#bRefill');if(r)r.onclick=()=>{if(run.gold<rc){toast(L('Not enough gold'));return}run.gold-=rc;for(const i of allItems())if(ITEMS[i.t].charges)i.charges=maxCharges(i);saveRun();renderGame()};
-    setFighter('#merchAnim',MERCHANT_SPRITE,true,'',340);   // always the backpack trader, big behind the shop, facing your hero
   }else if(n.type==='hellsmith'){renderSmith(n);
   }else{
     const t=L({campfire:'🔥 Campfire',blessing:'✨ Blessing',curse:'⚠️ Misfortune',sacred:'⛪ Sacred Shrine',cursed:'🛐 Curse Altar'}[n.type]);
@@ -1471,7 +1521,6 @@ function smithGrid(it,lbl,slot){
   return `<div class="smslot" data-slot="${slot}"><div class="smgrid" style="width:${G5*(sz+2)-2}px;height:${G5*(sz+2)-2}px">${cells}${it?`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${miniHTML(it,G5*(sz+2)-2)}</div>`:''}</div><small>${lbl}</small><small class="smname">${it?esc(itemName(it))+' · T'+it.tier:L('tap to choose')}</small></div>`}
 function renderSmith(n){
   const st=$('#stage'),K={forge:L('⚒️ Forge'),upgrade:L('⬆️ Upgrade'),triple:L('⚒️ Triple forge')}[n.kind];
-  setFighter('#merchAnim',ANIMS[HELLSMITH_SPRITE]?HELLSMITH_SPRITE:MERCHANT_SPRITE,true,'',340);
   let body='';
   if(n.kind==='upgrade'){
     const left=n.ups-n.used;
@@ -1486,7 +1535,7 @@ function renderSmith(n){
       <div class="howto" style="font-size:11px">${n.kind==='triple'?L('The largest item becomes the base. No stat loss.'):L('Keeps the base shape and adds both items\' stats. A base smaller than the material loses 5-15%.')} ${L('Tier becomes the average.')}</div>
       <div class="row" style="margin-top:6px"><button class="btn primary" id="bSmForge" ${r?'':'disabled'}>${L('⚒️ Forge')}</button>${r?`<button class="btn" id="bSmLook">${L('🔍 Result')}</button>`:''}</div>`;
   }
-  st.innerHTML=`<div class="stTitle">${L('⚒️ Hellsmith')} <small style="margin-left:6px">${K}</small></div>`+body;
+  st.innerHTML=`<div class="stTitle">${npcPortrait(ANIMS[HELLSMITH_SPRITE]?HELLSMITH_SPRITE:MERCHANT_SPRITE,.32)}${L('⚒️ Hellsmith')} <small style="margin-left:6px">${K}</small></div>`+body;
   st.querySelectorAll('[data-slot]').forEach(el=>{const k=+el.dataset.slot;if(k>=0&&!n.done)el.onclick=()=>smithPick(n,k)});
   const fb=$('#bSmForge');if(fb)fb.onclick=()=>doForge(n);
   const lk=$('#bSmLook');if(lk)lk.onclick=()=>{const r=forgeResult(n);if(r){computeAdj();$('#sheet').innerHTML=itemHead(r.res)+`<div class="idesc">${describe(r.res,false)}</div><div class="row"><button class="btn" id="sClose">${L('Close')}</button></div>`;$('#sheet').classList.add('on');$('#sClose').onclick=closeSheet}};
@@ -1521,8 +1570,7 @@ const bagDims=()=>bagTurn()?{dw:run.bag.h,dh:run.bag.w}:{dw:run.bag.w,dh:run.bag
 function itemDPos(it){let mx=1e9,my=1e9;for(const [cx,cy] of shapeCells(it.t,it.rot)){const [dx,dy]=toD(it.x+cx,it.y+cy);if(dx<mx)mx=dx;if(dy<my)my=dy}return [mx,my]}
 function renderBag(){
   const {w,h,items}=run.bag,{dw,dh}=bagDims(),wrap=$('#bagWrap');
-  // Rip Off Mode in landscape: the bag column is sized from the height (it sits beside the hero strip)
-  const aw=(RIP()&&bagTurn()?Math.max($('#side').clientWidth*.5,$('#side').clientWidth-140):wrap.clientWidth)-14,ah=wrap.clientHeight-14;
+  const aw=wrap.clientWidth-14,ah=wrap.clientHeight-14;
   CS=Math.max(16,Math.floor(Math.min((aw-G*(dw-1))/dw,(ah-G*(dh-1))/dh,bagTurn()?100:58)));
   const bi=$('#bagIn');bi.style.width=(dw*(CS+G)-G)+'px';bi.style.height=(dh*(CS+G)-G)+'px';
   let html='';
@@ -2003,6 +2051,30 @@ function heroStatsHTML(){const R=ripStats(),f1=x=>(x*100).toFixed(1)+'%',its=run
 function renderHeroTab(){if(!RIP())return;$('#tabLv').textContent=run.lv;if(document.body.classList.contains('heroOpen'))$('#heroStats').innerHTML=heroStatsHTML()}
 $('#heroTab').onclick=()=>{document.body.classList.toggle('heroOpen');renderHeroTab()};
 $('#heroDrawer').onclick=()=>{document.body.classList.remove('heroOpen')};
+// Rip Off Mode: the ENEMY strip opens a drawer: a crawler's bag in full layout (tap an item for details), or a monster's stats
+function packCrawler(e){const W=e.bag.w,H=e.bag.h,occ=new Array(W*H).fill(false),out=[];
+  [...e.items].map((it,k)=>({it,k})).sort((a,b)=>ITEMS[b.it.t].n-ITEMS[a.it.t].n||a.k-b.k).forEach(({it,k})=>{const f=gridFit(occ,W,H,it.t,0);if(f){for(const [a,b] of f.c)occ[(f.y+b)*W+f.x+a]=true;out.push({it,k,...f})}else out.push({it,k,x:null})});return out}
+function renderEnemyDrawer(){
+  const n=node(),dr=$('#enemyDrawer');if(!n||!n.enemy){dr.innerHTML='';return}const e=effEnemy();
+  let h=`<h3>${e.icon||''} ${esc(e.name)}</h3><div class="estats">❤️ ${L('HP')} <b>${e.hp}</b>`;
+  if(e.crawler){
+    h+=` · 🎒 ${L('{0} items · bag {1}×{2}',e.items.length,e.bag.w,e.bag.h)} · ${L('their items hit at ×{0}',fmt(e.power||1))}<br><small>${e.final?L('Win to conquer the dungeon.'):L('Win to take {0} random items from this bag.',S.crawler_drops)}</small></div>`;
+    const pk=packCrawler(e),W=e.bag.w,Hh=e.bag.h,sz=Math.max(16,Math.min(44,Math.floor((dr.clientWidth-24-G*(W-1))/W),Math.floor((dr.clientHeight-96-G*(Hh-1))/Hh)));
+    let g='';for(let y=0;y<Hh;y++)for(let x=0;x<W;x++)g+=`<div class="bc" style="left:${x*(sz+G)}px;top:${y*(sz+G)}px;width:${sz}px;height:${sz}px"></div>`;
+    for(const p of pk)if(p.x!=null)g+=`<div class="it" data-eit="${p.k}" style="position:absolute;left:${p.x*(sz+G)}px;top:${p.y*(sz+G)}px;--tc:${tcol(p.it)};filter:${outlineF(p.it)};cursor:pointer">${shapeHTML(p.it,p.r,sz)}</div>`;
+    h+=`<div class="ebag" style="width:${W*(sz+G)-G}px;height:${Hh*(sz+G)-G}px">${g}</div><small style="color:var(--dim)">${L('Tap an item for details.')}</small>`;
+  }else{
+    h+=` · ⚔️ ${L('{0} damage every {1}s',fmt(e.dmg),e.cd)} (${fmt(e.dmg/e.cd)}/s)`;
+    if(e.armor)h+=`<br>🛡 ${L('Armor {0}',e.armor)}`;if(e.regen_pct)h+=`<br>♻ ${L('Regenerates {0} of max HP per second',pct(e.regen_pct))}`;
+    const st=DEBUFFS.filter(k=>e[k]).map(k=>`${ST[k].icon} ${SN(k)} ${fmt(e[k])}`);if(st.length)h+=`<br>${L('Each hit:')} ${st.join(' · ')}`;
+    if(e.threat>1)h+=`<br>😱 ${L('Empowered +{0}',pct(e.threat-1))}`;
+    h+=`<br>😡 ${L('Enrages after {0}s',enrAt())}${e.boss?' · 👑 '+L('Boss'):''}</div>`;
+  }
+  dr.innerHTML=h;
+  dr.querySelectorAll('[data-eit]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const it=e.items[+el.dataset.eit];computeAdj();
+    $('#sheet').innerHTML=itemHead(it)+`<div class="idesc">${describe(it,false)}<br><small style="color:#e05a5a">${L("The rival's item: in their hands it hits at ×{0}.",fmt(e.power||1))}</small></div><div class="row"><button class="btn" id="sClose">${L('Close')}</button></div>`;$('#sheet').classList.add('on');$('#sClose').onclick=closeSheet});
+}
+$('#enemyTab').onclick=()=>{if(phase==='battle')return;document.body.classList.toggle('enemyOpen');renderEnemyDrawer()};
 function showBoons(){
   if(!run)return;
   const row=(b,n)=>`<div class="citem" style="--tc:var(--line)">${PI(b.pix,24)}<span><b>${esc(b.name)}</b>${n>1?' ×'+n:''}<br><small>${boonDesc(b,n)}</small></span></div>`;
