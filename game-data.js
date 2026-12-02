@@ -2142,8 +2142,8 @@ rip_atk   = 1
 rip_speed = 1.05
 rip_crit  = 0.1
 rip_dodge = 0.05
-effect = poison_plus, max_hp_pct
-amount = 1, -0.10
+effect = poison_plus
+amount = 1
 
 [hero.reaver]
 name   = Reaver
@@ -2178,8 +2178,8 @@ rip_atk   = 2
 rip_speed = 0.95
 rip_crit  = 0
 rip_dodge = 0
-effect = armor_flat
-amount = 5
+effect = first_strike
+amount = 1.0
 
 [hero.ranger]
 name   = Ranger
@@ -2203,7 +2203,7 @@ rip_speed = 0.9
 rip_crit  = 0
 rip_dodge = 0
 effect = max_hp_pct, haste_pct
-amount = 0.10, -0.10
+amount = 0.10, -0.05
 
 [hero.champion]
 name   = Champion
@@ -2215,5 +2215,5 @@ rip_speed = 0.9
 rip_crit  = 0.05
 rip_dodge = 0
 effect = boss_dmg_pct, max_hp_pct
-amount = 0.20, -0.20
+amount = 0.20, -0.10
 `;
