@@ -89,6 +89,7 @@ merchant_items_min = 10         # the shop is one big grid: it tries for merchan
 merchant_items_max = 15
 shop_grid_w        = 10         # the shop grid, in cells
 shop_grid_h        = 6
+size_mult          = 1.12       # bigger items are a bit stronger: every item's numbers x size_mult per cell beyond the first (compounding; 2 cells x1.12, 3 x1.25, 9 x2.48). Swing time not affected.
 campfire_heal     = 0.50        # fraction of max HP
 merchant_price_mult = 1.0       # buy price = cost x tier_price x this
 tier_price          = 1, 2.2, 4.7, 10.3, 24, 52, 115   # buy price multiplier per tier (sell price stays cost x 2^(tier-1) x sell_fraction)
@@ -149,7 +150,7 @@ dodge_cap         = 0.50       # ...up to this cap
 rip_q_min         = 0.80       # every item rolls a quality between these: all its numbers x quality
 rip_q_max         = 1.20
 rip_extra_chance  = 0.25       # chance an item also rolls one bonus stat that suits it
-rip_random_mult   = 2.5        # Amulet: its random stat is this many times the normal bonus-stat size
+rip_random_mult   = 2.2        # Amulet: its random stat is this many times the normal bonus-stat size
 # Hellsmith (Rip Off Mode only): each visit is one of Forge (2 items) / Upgrade / Triple forge (3 items)
 hs_rate_mult      = 1.5        # appears this many times as often as the merchant on a path
 hs_pity_fights    = 10         # this many fights without a Hellsmith -> the next room is one
@@ -615,7 +616,7 @@ shape    =
 #  rip_crit / rip_dodge / rip_speed / rip_critdmg / rip_timed: hero stats while in the bag
 #     (x the tier's passive multiplier: T2 x2 ... T5 x5).  rip_atk / rip_hp: flat, x tier_mult.
 #  rip_timed: items that are not weapons act this much faster.
-#  rip_random = yes: rolls one random hero stat (Amulet).
+#  rip_random = yes: rolls one random hero stat (Amulet). Crit damage never comes from items (boons only).
 #  Weapons are items with a cooldown that deal damage / poison / burn / bleed: they take a hand.
 #  hand = shield: a shield item, also takes a hand (2 weapons, or 1 weapon + 1 shield).
 #====================================================================
@@ -864,9 +865,8 @@ rip_random = yes
 cost       = 12
 weight     = 6
 shape      =
-  .X.
-  XXX
-  .X.
+  X
+  X
 
 [item.hourglass]
 name      = Hourglass

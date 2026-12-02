@@ -15,6 +15,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #rotateMsg{display:none;position:fixed;inset:0;z-index:9999;background:#0d0b14;color:#fff;align-items:center;justify-content:center;text-align:center;font-size:22px;line-height:1.6}
 #rotateMsg small{font-size:13px;color:#aaa}
 .smrow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0}.smslot{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;max-width:110px;text-align:center}
+.smslot.over .smgrid{outline:2px solid var(--gold)}
 .smgrid{position:relative;background:#0004;border:1px solid var(--line);border-radius:6px}.smgrid .bc{position:absolute;border-radius:3px;background:#ffffff08}.smslot small{font-size:10px;color:var(--dim)}.smslot .smname{color:#fff}.smplus{font-size:20px;color:#ff8a4c}
 body.rip:not(.land) #rotateMsg{display:flex}
 #app{max-width:440px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
@@ -100,6 +101,7 @@ img{-webkit-user-drag:none;user-select:none}
 @keyframes refuse{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 .refuse{animation:refuse .35s;filter:drop-shadow(0 0 6px #c0392b)}
 @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.ipic{position:absolute;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
 .ic{position:absolute;overflow:hidden;box-sizing:border-box;border:0 solid var(--tc);background-origin:border-box}
 .ic.icon{display:flex;align-items:center;justify-content:center;line-height:1}
 .ic.fire{animation:fire .2s}
@@ -612,11 +614,11 @@ const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max
   win_gold_base:10,win_gold_per_room:2,boss_gold:20,embers_per_win:0,embers_per_crawler:2,embers_boss_per_floor:2,sell_fraction:.5,
   tier_odds_floor1:[94,5.8,.18,.03,.002,.000008,.00000004],tier_odds_growth:[1,1.65,2.3,2.55,3.1,4.2,5.5],monster_room_growth:.04,
   double_drop_chance:.2,bag_price_fights:3,merchant_from_floor:2,
-  path_min_length:3,path_max_length:7,fork_options:3,guaranteed_merchant_floors:[2],guaranteed_merchant_items:10,merchant_items_min:10,merchant_items_max:15,shop_grid_w:10,shop_grid_h:6,
+  path_min_length:3,path_max_length:7,fork_options:3,guaranteed_merchant_floors:[2],guaranteed_merchant_items:10,merchant_items_min:10,merchant_items_max:15,shop_grid_w:10,shop_grid_h:6,size_mult:1.12,
   campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:12,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:30,endless_min_tier:2,endless_floor_embers:3,endless_crawler_boss_from:16,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_best_chance:.1,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
   reroll_cost_per_floor:4,reroll_cost_growth:1.5,merchant_pity_fights:10,difficulty_levels:4,difficulty_monster_step:.1,difficulty_rarity_step:.1,difficulty_embers_step:.2,tier_rate_mult:1,tier_price:[1,2.2,4.7,10.3,24,52,115],
   rip_bag_width:7,rip_bag_height:4,rip_hands:2,rip_xp_kill:10,rip_xp_floor:.25,rip_xp_crawler:2,rip_xp_boss:3,rip_xp_base:20,rip_xp_step:7,rip_lv_min:.01,rip_lv_max:.02,rip_trait_every:5,
-  crit_base:.05,crit_dmg_base:.5,crit_soft:.5,crit_cap:.7,dodge_soft:.35,dodge_cap:.5,rip_q_min:.8,rip_q_max:1.2,rip_extra_chance:.25,rip_random_mult:2.5,
+  crit_base:.05,crit_dmg_base:.5,crit_soft:.5,crit_cap:.7,dodge_soft:.35,dodge_cap:.5,rip_q_min:.8,rip_q_max:1.2,rip_extra_chance:.25,rip_random_mult:2.2,
   hs_rate_mult:1.5,hs_pity_fights:10,hs_upgrades_min:3,hs_upgrades_max:5,hs_upgrade_price:.6,hs_pen_min:.05,hs_pen_step:.025,hs_pen_max:.15};
 const LIST_SETTINGS=['guaranteed_merchant_floors','boss_floors','late_crawler_power'];
 const DEFAULT_STATUS={poison:{icon:'🧪',damage_per_stack:.5,decay:.05},burn:{icon:'🔥',damage_per_stack:1,decay:.3},
@@ -870,19 +872,21 @@ function computeAdj(){
   for(const it of run.bag.items){
     const set=new Set(),d=ITEMS[it.t];
     for(const k of RELIC_FIELDS)if(d[k])GLOB[k]=(GLOB[k]||0)+d[k];
-    for(const k of CHARM_FIELDS)if(d[k])GLOB[k]=(GLOB[k]||0)+d[k]*S.passive_tier_mult[it.tier-1];   // charms: bonus grows with tier
+    for(const k of CHARM_FIELDS)if(d[k])GLOB[k]=(GLOB[k]||0)+d[k]*S.passive_tier_mult[it.tier-1]*sizeMul(d.n);   // charms: bonus grows with tier
     for(const [x,y] of shapeCells(it.t,it.rot)){const X=it.x+x,Y=it.y+y;
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=X+dx,ny=Y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const o=m[ny*w+nx];if(o&&o!==it)set.add(o)}}
     ADJ.set(it,[...set]);
   }
 }
 const glob=k=>GLOB[k]||0;
+// bigger items are a bit stronger: x size_mult for every cell beyond the first (compounding); never swing time
+const sizeMul=n=>Math.pow(S.size_mult,Math.max(0,(n||1)-1));
 function stats(it,inBag){
-  const d=ITEMS[it.t],m=S.tier_mult[it.tier-1]*(RIP()&&it.q?it.q:1),pm=S.passive_tier_mult[it.tier-1];
+  const d=ITEMS[it.t],m=S.tier_mult[it.tier-1]*(RIP()&&it.q?it.q:1)*sizeMul(d.n),pm=S.passive_tier_mult[it.tier-1]*sizeMul(d.n);
   let dmul=1,spd=1;
   const dealsDmg=d.damage||d.poison||d.burn||d.bleed;
   if(inBag){
-    for(const o of ADJ.get(it)||[]){const od=ITEMS[o.t],opm=S.passive_tier_mult[o.tier-1];
+    for(const o of ADJ.get(it)||[]){const od=ITEMS[o.t],opm=S.passive_tier_mult[o.tier-1]*sizeMul(od.n);
       if(od.sharpen&&dealsDmg)dmul+=od.sharpen*opm*(1+bn("adj_pct"));
       if(od.haste&&d.cooldown)spd+=od.haste*opm*(1+bn("adj_pct"));}
     if(dealsDmg)dmul+=glob('all_damage')+bn('dmg_pct')+(d.damage&&d.n>=4?bn('big_dmg_pct'):0)+(d.damage&&d.n<=2?bn('small_dmg_pct'):0);
@@ -903,7 +907,7 @@ function stats(it,inBag){
       if(cds.length&&ms.cd&&(ms.damage||ms.poison||ms.burn||ms.bleed))cds.push(ms.cd)}
     // heavy parts slow it down: a forged weapon swings at the average of its weapon parts' swing times
     if(cds.length>1)s.cd=cds.reduce((x,y)=>x+y,0)/cds.length/spd}
-  if(RIP()&&it.bs&&['poison','burn','bleed'].includes(it.bs))s[it.bs]=(s[it.bs]||0)+it.bv*S.tier_mult[it.tier-1];   // bonus stat: applies a status on hit
+  if(RIP()&&it.bs&&['poison','burn','bleed'].includes(it.bs))s[it.bs]=(s[it.bs]||0)+it.bv*S.tier_mult[it.tier-1]*sizeMul(d.n);   // bonus stat: applies a status on hit
   if(RIP()&&inBag&&s.cd&&!isWeaponD(d)&&(rg('timed')+bn('timed_pct')))s.cd/=1+rg('timed')+bn('timed_pct');
   if(RIP()&&inBag&&s.cd){s.cd/=heroSpd();if(isWeaponD(d)&&bn('twin_speed')&&run.bag.items.filter(o=>isWeaponD(ITEMS[o.t])).length>=2)s.cd/=1+bn('twin_speed')}                                          // Hourglass
   if(inBag){if(s.damage)s.damage+=bn('dmg_flat');if(s.armor)s.armor*=1+bn('armor_pct');if(s.heal)s.heal*=1+bn('heal_pct');if(s.regen)s.regen*=1+bn('heal_pct')}
@@ -950,7 +954,7 @@ function describe(it,inBag){
     if(it.forge)parts.push(`<span style="color:#ff8a4c">⚒️ ${L('Forged with {0}',it.forge.mats.map(m=>esc(itemName(m))).join(', '))}${it.forge.pen<1?' · '+L('-{0} (small base)',Math.round((1-it.forge.pen)*100)+'%'):''}</span>`);
     if(it.q)parts.push(`<small>${L('Quality {0}',Math.round(it.q*100)+'%')}${it.bs?' · <span style="color:var(--good)">✨ '+L('bonus stat')+'</span>':''}</small>`)}
   // charms: passive status boosts (grow with tier)
-  {const cp=S.passive_tier_mult[it.tier-1],cf=k=>d[k]?d[k]*cp:0;
+  {const cp=S.passive_tier_mult[it.tier-1]*sizeMul(d.n),cf=k=>d[k]?d[k]*cp:0;
    for(const k of ['burn','poison','bleed']){
      if(cf('charm_'+k+'_plus'))parts.push(L('Charm: <b>+{0}</b> {1} each time you apply it.',fmt(cf('charm_'+k+'_plus')),ST[k].icon+' '+SN(k)));
      if(cf('charm_'+k+'_pct'))parts.push(L('Charm: your {1} deals <b>+{0}</b> damage.',pct(cf('charm_'+k+'_pct')),ST[k].icon+' '+SN(k)));}
@@ -967,7 +971,7 @@ function describe(it,inBag){
 const maxHp=()=>{computeAdj();const base=S.hero_hp+upAmt('max_hp')+bn('max_hp_flat')+run.hpMod+rg('hp')+run.bag.items.reduce((a,it)=>a+(stats(it,true).max_hp||0)+(ITEMS[it.t].relic?0:0),0);
   return Math.max(1,Math.round(base*(1+glob('max_hp_pct')+bn('max_hp_pct'))*(run.hpCurse?1-run.hpCurse.amount:1)*lvm('hp')))};
 /* ---- Rip Off Mode: hero stats and levels ---- */
-const LV_STATS=['hp','atk','spd','crit','critdmg','dodge','shield'];
+const LV_STATS=['hp','atk','spd','crit','dodge','shield'];   // crit damage only comes from boons
 const LV_NAME={hp:'Max HP',atk:'Atk',spd:'Speed',crit:'Crit rate',critdmg:'Crit damage',dodge:'Dodge',shield:'Shield'};
 const lvm=k=>RIP()&&run.lvb?1+(run.lvb[k]||0):1;
 const softCap=(x,soft,cap)=>x<=soft?x:Math.min(cap,soft+(x-soft)/2);   // counts half past the soft cap
@@ -988,20 +992,20 @@ function ripExtras(d){
   if(d.charges||d.relic||d.charm)return [];
   if(isWeaponD(d))return ['crit','poison','burn','bleed',d.poison?'vuln_poison':d.burn?'vuln_burn':'vuln_bleed'];
   if(d.armor||d.max_hp)return ['hp','dodge'];
-  if(d.rip_random||RIP_HERO.some(k=>d['rip_'+k]))return ['crit','critdmg','dodge','speed','atk','hp'];
+  if(d.rip_random||RIP_HERO.some(k=>d['rip_'+k]))return ['crit','dodge','speed','atk','hp'];   // no crit damage on items
   return [];
 }
 function rollRip(it){const d=ITEMS[it.t];if(d.charges||d.relic)return it;
   it.q=Math.round((S.rip_q_min+Math.random()*(S.rip_q_max-S.rip_q_min))*100)/100;
-  if(d.rip_random)it.am=['crit','critdmg','dodge','speed','atk','hp'][Math.floor(Math.random()*6)];
+  if(d.rip_random)it.am=['crit','dodge','speed','atk','hp'][Math.floor(Math.random()*5)];
   const xs=ripExtras(d).filter(k=>k!==it.am&&!d['rip_'+k]&&!(d[k]&&['poison','burn','bleed'].includes(k)));
   if(xs.length&&Math.random()<S.rip_extra_chance){it.bs=xs[Math.floor(Math.random()*xs.length)];it.bv=Math.round(RIP_X[it.bs]*(.8+Math.random()*.4)*1000)/1000}
   return it}
 const ripTm=(it,k)=>RIP_FLAT[k]?S.tier_mult[it.tier-1]:S.passive_tier_mult[it.tier-1];
 function ripItemStats(it){   // hero-wide stats this item gives while in the bag (tier and quality included)
-  const d=ITEMS[it.t],o={},q=it.q||1;if(!d)return o;
+  const d=ITEMS[it.t],o={};if(!d)return o;const q=(it.q||1)*sizeMul(d.n);
   for(const k of RIP_HERO){const v=(d['rip_'+k]||0)+(it.am===k?RIP_X[k]*S.rip_random_mult:0);if(v)o[k]=v*q*ripTm(it,k)}
-  if(it.bs&&!['poison','burn','bleed'].includes(it.bs))o[it.bs]=(o[it.bs]||0)+it.bv*ripTm(it,it.bs);
+  if(it.bs&&!['poison','burn','bleed'].includes(it.bs))o[it.bs]=(o[it.bs]||0)+it.bv*ripTm(it,it.bs)*sizeMul(d.n);
   if(it.forge){const pen=it.forge.pen||1;for(const k in o)o[k]*=pen;for(const mt of it.forge.mats){const mo=ripItemStats({...mt,tier:it.tier});for(const k in mo)o[k]=(o[k]||0)+mo[k]*pen}}
   return o}
 const ripFmt=(k,v)=>RIP_FLAT[k]?fmt(v):(v*100).toFixed(1)+'%';
@@ -1062,12 +1066,13 @@ function shapeHTML(it,rot,sz,opt={}){
     iw*=SPRITE_SCALE;ih*=SPRITE_SCALE;
     bg={cls:`sp-${t}-${rot}`,iw,ih,ox:(W-iw)/2,oy:(H-ih)/2};
   }
+  // the picture is drawn once, whole, over the item's rectangle (it may spill past empty corners); the cells stay the real footprint
+  if(bg)h+=`<div class="ipic ${bg.cls}${sp.emoji?'':' pix'}" style="left:${bg.ox}px;top:${bg.oy}px;width:${bg.iw}px;height:${bg.ih}px"></div>`;
   cells.forEach(([x,y],i)=>{
     const r=set.has([x+1,y]+''),dn=set.has([x,y+1]+''),l=set.has([x-1,y]+''),u=set.has([x,y-1]+''),isI=i===ic,ow=outW(it),rad=4;
     const bord='';
-    const bgs=bg?`;background-size:${bg.iw}px ${bg.ih}px;background-position:${bg.ox-x*(sz+G)}px ${bg.oy-y*(sz+G)}px;background-repeat:no-repeat`:'';
     const face=sp?(sp.rots?'':`<img class="spr" src="${esc(sp.raw)}" style="width:${Math.round(sz*.85)}px;height:${Math.round(sz*.85)}px">`):`<span class="noicon">${d.icon}</span>`;
-    h+=`<div class="ic${isI?' icon':''}${bg?' '+bg.cls+(sp.emoji?'':' pix'):''}" data-ci="${i}" style="left:${x*(sz+G)}px;top:${y*(sz+G)}px;width:${sz+(r?G:0)}px;height:${sz+(dn?G:0)}px;background-color:transparent${bord}${bgs}${isI?`;font-size:${Math.round(sz*.6)}px`:''}">`+
+    h+=`<div class="ic${isI?' icon':''}" data-ci="${i}" style="left:${x*(sz+G)}px;top:${y*(sz+G)}px;width:${sz+(r?G:0)}px;height:${sz+(dn?G:0)}px;background-color:transparent${bord}${isI?`;font-size:${Math.round(sz*.6)}px`:''}">`+
       (isI?`<span class="pips" style="color:${tcol(it)}">${pips(it)}</span>${face}<div class="cdf"></div>${opt.boost?'<div class="boost">▲</div>':''}${it.charges!=null?`<div class="chg">${it.charges}</div>`:''}${it.sealed?'<div class="seal">🔒</div>':''}`:'')+`</div>`;
   });
   return h;
@@ -1300,7 +1305,7 @@ function makeCrawler(final,cboss=false){
 }
 function crawlerStats(e,it){
   // like the player's items, but no placement bonuses: whetstones / mana orbs count at half, for every item
-  const d=ITEMS[it.t],m=S.tier_mult[it.tier-1],sh=e.items.reduce((a,o)=>a+(ITEMS[o.t].sharpen||0)*S.passive_tier_mult[o.tier-1],0)*.5,
+  const d=ITEMS[it.t],m=S.tier_mult[it.tier-1]*sizeMul(d.n),sh=e.items.reduce((a,o)=>a+(ITEMS[o.t].sharpen||0)*S.passive_tier_mult[o.tier-1],0)*.5,
     ha=e.items.reduce((a,o)=>a+(ITEMS[o.t].haste||0)*S.passive_tier_mult[o.tier-1],0)*.5,p=e.power||1;
   const dealsDmg=d.damage||d.poison||d.burn||d.bleed,dmul=1+(dealsDmg?sh:0),spd=1+(d.cooldown?ha:0),s={};
   if(d.cooldown)s.cd=d.cooldown/spd;
@@ -1448,7 +1453,7 @@ function renderGame(){
   $('#merchAnim').classList.remove('on');   // merchant / Hellsmith now show as a small portrait in the panel title
   $('#prepBtns').style.display=phase==='battle'?'none':'flex';
   $('#battleBtns').style.display=phase==='battle'?'flex':'none';
-  const tr=$('#trash'),selling=n&&n.type==='merchant';
+  const tr=$('#trash'),selling=canSell();
   tr.textContent=selling?L('🪙 Sell'):L('🗑 Trash');tr.classList.toggle('sell',selling);
   if(isEnemy){if(phase!=='battle')renderArenaPrep()}else renderStage();
   {const show=RIP()&&isEnemy&&phase!=='battle';document.body.classList.toggle('hasEnemy',show);if(!show)document.body.classList.remove('enemyOpen');else if(document.body.classList.contains('enemyOpen'))renderEnemyDrawer()}
@@ -1506,7 +1511,7 @@ const smithOk=it=>it&&!ITEMS[it.t].charges&&!ITEMS[it.t].relic&&!ITEMS[it.t].cha
 const ownedByUid=uid=>allItems().find(i=>i.uid===uid);
 function forgePen(base,mat){const diff=ITEMS[mat.t].n-ITEMS[base.t].n;return diff>0&&!bn('forgemaster')?1-Math.min(S.hs_pen_max,S.hs_pen_min+S.hs_pen_step*(diff-1)):1}
 function forgeResult(n){
-  const its=n.pick.map(ownedByUid).filter(Boolean),need=n.kind==='triple'?3:2;if(its.length<need)return null;
+  const need=n.kind==='triple'?3:2,its=[...Array(need)].map((_,i)=>ownedByUid(n.pick[i]));if(its.some(x=>!x))return null;   // every slot filled (slot 0 = base)
   let base=its[0],mats=its.slice(1);
   if(n.kind==='triple'){base=its.reduce((a,b)=>ITEMS[b.t].n>ITEMS[a.t].n?b:a);mats=its.filter(i=>i!==base)}
   const pen=n.kind==='triple'?1:forgePen(base,mats[0]);
@@ -1718,7 +1723,7 @@ function openSheet(src){
       if(it.charges>0)btns+=`<button class="btn primary" id="sDrink">${L('⚗️ Drink')}</button>`;
       if(inBag)btns+=`<button class="btn" id="sRot">${L('⟳ Rotate')}</button><button class="btn" id="sToStash">${L('📦 To inventory')}</button>`;
       else btns+=`<button class="btn" id="sTurn">${L('⟳ Rotate')}</button><button class="btn" id="sToBag">${L('🎒 To bag')}</button>`;
-      btns+=merchant?`<button class="btn" id="sSell">${L('🪙 Sell {0}',sellValue(it))}</button>`:`<button class="btn danger" id="sTrash">🗑</button>`;
+      btns+=canSell()?`<button class="btn" id="sSell">${L('🪙 Sell {0}',sellValue(it))}</button>`:`<button class="btn danger" id="sTrash">🗑</button>`;
     }
   }
   $('#sheet').innerHTML=itemHead(it)+`<div class="idesc">${describe(it,inBag)}</div><div class="row">${btns}<button class="btn" id="sClose">${L('Close')}</button></div>`;
@@ -1791,6 +1796,8 @@ function moveToBag(src){
 function shopLocked(it){const n=run&&node();return !!(it&&n&&n.type==='merchant'&&ITEMS[it.t].relic&&ITEMS[it.t].shop_price_pct)}
 function refuseMove(it){if(!shopLocked(it))return false;toast(L('{0} refuses to move.',ITEMS[it.t].name),2200);
   const el=run.bag.items.includes(it)?$(`[data-uid="${it.uid}"]`):null;if(el){el.classList.remove('refuse');void el.offsetWidth;el.classList.add('refuse')}return true}
+// selling: at merchants, and anywhere in Rip Off Mode (which has no Trash)
+const canSell=()=>{const n=node();return RIP()||!!(n&&n.type==='merchant')};
 function sellSrc(src){if(refuseMove(src.ref))return;const v=sellValue(src.ref);removeSrc(src);run.gold+=v;toast(L('Sold for {0} gold',v));saveRun();renderGame()}
 function rotateInPlace(it){
   if(refuseMove(it))return false;
@@ -2140,7 +2147,8 @@ function startGhost(){
 /* big drop zone while dragging: your items -> the top panel becomes "sell" (merchant) or "throw away";
    shop items -> the inventory becomes "buy" */
 function showDropZone(){
-  const n=node(),merchant=n&&n.type==='merchant',shop=drag.kind==='shop';
+  const n=node(),merchant=canSell(),shop=drag.kind==='shop';
+  if(!shop&&n&&n.type==='hellsmith')return;
   let host;
   if(shop)host=$('#stash');else host=[$('#stage'),$('#arena')].find(e=>e&&e.offsetParent);
   if(!host)return;
@@ -2203,6 +2211,10 @@ function updateDrag(){
     }
     $('#pvLayer').innerHTML=pv;return;
   }
+  // Hellsmith: drop an item from the bag or inventory onto a forge grid to pick it
+  {const n=node();if(n&&n.type==='hellsmith'&&!n.done&&(drag.kind==='bag'||drag.kind==='stash')&&smithOk(drag.ref)){
+    const se=[document.elementFromPoint(gx,gy),document.elementFromPoint(drag.px,drag.py)].map(x=>x&&x.closest('[data-slot]')).find(x=>x&&+x.dataset.slot>=0);
+    if(se){drag.target={type:'smith',slot:+se.dataset.slot};se.classList.add('over');overEls.push(se);return}}}
   // big sell / throw-away zone over the top panel
   if(drag.zone&&drag.kind!=='shop'){drag.zone.classList.remove('over');
     if(inZone(drag.zone,gx,gy)||inZone(drag.zone,drag.px,drag.py)){drag.target={type:'trash'};drag.zone.classList.add('over');return}}
@@ -2245,7 +2257,8 @@ function endDrag(e,cancel){
   if(cancel||!d.target)return;
   const t=d.target,src={kind:d.kind,ref:d.ref,idx:d.idx};
   if(t.type==='stash'){moveToStash(src);if(d.kind==='loot'&&!run.loot.length)setTimeout(openNodeModal,150);return}
-  if(t.type==='trash'){const n=node();if(n&&n.type==='merchant')sellSrc(src);else askTrash(src);return}
+  if(t.type==='trash'){if(canSell())sellSrc(src);else askTrash(src);return}
+  if(t.type==='smith'){const n=node();n.pick=n.pick.map(u=>u===d.ref.uid?null:u);n.pick[t.slot]=d.ref.uid;saveRun();renderGame();return}
   if(t.type==='dupe'){toast(dupeMsg(d.t));return}
   if(t.type==='push'){
     if(!payShop(src))return;
