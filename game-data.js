@@ -126,7 +126,7 @@ final_boss_hp_mult   = 2.0
 final_boss_items_mult = 1.5
 
 # --- Dungeon Bound Rip Off Mode (sandbox, landscape only) ---
-rip_bag_width     = 8          # starting bag: 8 wide x 4 tall (drawn 4 x 8 in landscape)
+rip_bag_width     = 7          # starting bag: 7 wide x 4 tall (drawn 4 x 7 in landscape)
 rip_bag_height    = 4
 rip_hands         = 2          # weapons + shield items held (at most 1 shield item); Extra Arm boon adds more
 rip_xp_kill       = 10         # XP for a normal kill on floor 1

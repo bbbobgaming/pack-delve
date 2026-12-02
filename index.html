@@ -295,13 +295,13 @@ body.land #prepBtns,body.land #battleBtns{grid-column:2;grid-row:3}
 body.land #arena{padding:18px 24px;align-items:center}
 body.land #enemyF .big{zoom:2}
 /* hero portrait strip above the bag: sprite zoomed 2x, cropped to head and chest; bars on the right */
-body.land #side>#heroF{flex:0 0 auto;display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:14px;row-gap:4px;align-items:center;background:var(--panel);border-radius:12px;padding:0 14px 0 4px;height:140px;overflow:hidden}
-body.land #side>#heroF>.big{grid-column:1;grid-row:1/5;zoom:3;height:46px;width:54px;overflow:hidden;align-items:flex-start;justify-content:center}
-body.land #side>#heroF>.big>.anim{flex:0 0 auto;margin-top:-16px}
-body.land #side>#heroF>.fname{grid-column:3;grid-row:2;text-align:left}
-body.land #side>#heroF>.hpbar{display:none}
-body.land #side>#heroF>.sts{grid-column:3;grid-row:3;justify-content:flex-start;align-self:start}
-body.land #side>#heroF>.horb{display:block;grid-column:2;grid-row:1/5}
+body.land #side>#heroF,body.land #heroDrawer>#heroF{flex:0 0 auto;display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:14px;row-gap:4px;align-items:center;background:var(--panel);border-radius:12px;padding:0 14px 0 4px;height:140px;overflow:hidden}
+body.land #side>#heroF>.big,body.land #heroDrawer>#heroF>.big{grid-column:1;grid-row:1/5;zoom:3;height:46px;width:54px;overflow:hidden;align-items:flex-start;justify-content:center}
+body.land #side>#heroF>.big>.anim,body.land #heroDrawer>#heroF>.big>.anim{flex:0 0 auto;margin-top:-16px}
+body.land #side>#heroF>.fname,body.land #heroDrawer>#heroF>.fname{grid-column:3;grid-row:2;text-align:left}
+body.land #side>#heroF>.hpbar,body.land #heroDrawer>#heroF>.hpbar{display:none}
+body.land #side>#heroF>.sts,body.land #heroDrawer>#heroF>.sts{grid-column:3;grid-row:3;justify-content:flex-start;align-self:start}
+body.land #side>#heroF>.horb,body.land #heroDrawer>#heroF>.horb{display:block;grid-column:2;grid-row:1/5}
 .horb{display:none;width:104px;height:104px;border-radius:50%;padding:5px;background:conic-gradient(var(--armor) var(--ar,0%),#241b2c 0);box-shadow:0 0 0 2px #6b5030,0 4px 12px #000a}
 .hglass{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 60%,#2a0d12,#0d0608 75%);box-shadow:inset 0 0 12px #000}
 .hliq{position:absolute;left:0;right:0;bottom:0;height:var(--hp,100%);background:linear-gradient(180deg,#ff4a4a,#a3121f 60%,#5e0a12);transition:height .15s}
@@ -318,6 +318,24 @@ body.land #modal h2{margin-bottom:4px;font-size:20px}
 body.land .mbtns{display:grid;grid-template-columns:1fr 1fr}
 body.land .mbtns:has(.choice){grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 body.land .mbtns>.btn:only-child{grid-column:1/-1}
+/* Rip Off Mode (landscape only, bag 4 wide x 8 tall as drawn): the bag takes the full height of the left column,
+   hero strip and inventory stack beside it */
+body.rip.land #game.on{grid-template-columns:minmax(0,50%) minmax(0,1fr)}
+body.rip.land #side{display:grid;grid-template-columns:26px auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px 8px;position:relative}
+body.rip.land #heroTab{display:flex;grid-column:1;grid-row:1/3}
+body.rip.land #bagWrap{grid-column:2;grid-row:1/3;min-height:0;align-self:stretch}
+body.rip.land #stashHead{grid-column:3;grid-row:1;flex-wrap:wrap;gap:4px;min-width:0}
+body.rip.land #bagLbl{display:none}
+body.rip.land #stashWrap{grid-column:3;grid-row:2;max-height:none;min-height:0}
+#heroTab{display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;position:relative;font-size:12px;color:var(--gold)}
+#heroTab .tt{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:2px;font-weight:bold}
+#heroTab .float{left:20px!important}
+#heroDrawer{display:none;position:absolute;left:32px;top:0;z-index:30;width:min(380px,calc(100% - 40px));max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--gold);border-radius:12px;box-shadow:0 6px 24px #000a;padding:6px}
+body.rip.land.heroOpen #heroDrawer{display:block}
+body.rip.land.heroOpen #heroTab{border-color:var(--gold)}
+#heroDrawer>#heroF{background:none!important}
+#heroStats{font-size:12px;line-height:1.7;padding:4px 8px 2px}
+#heroStats b{color:#fff}
 @media (min-height:600px){body.land #scene>.panel{zoom:1.3}body.land #game>.bar,body.land #prepBtns,body.land #battleBtns{zoom:1.2}}
 </style>
 </head>
@@ -424,6 +442,8 @@ body.land .mbtns>.btn:only-child{grid-column:1/-1}
     <div class="panel" id="stage" style="display:none"></div>
     </div>
     <div id="side">
+    <div id="heroTab" title="Hero">⭐<b id="tabLv">1</b><span class="tt">HERO</span>▶</div>
+    <div id="heroDrawer"><div id="heroStats"></div></div>
     <div id="bagWrap"><div id="bag"><div id="bagIn"></div></div></div>
     <div id="stashHead"><span id="stashLbl">📦 Inventory</span><span id="bagLbl"></span><div id="trash">🗑 Trash</div></div>
     <div id="stashWrap"><div id="stash"></div><button class="stArr" id="stPrev" aria-label="scroll back">◀</button><button class="stArr" id="stNext" aria-label="scroll on">▶</button></div>
@@ -578,7 +598,7 @@ const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max
   path_min_length:3,path_max_length:7,fork_options:3,guaranteed_merchant_floors:[2],guaranteed_merchant_items:10,merchant_items_min:5,merchant_items_max:15,
   campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:12,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:30,endless_min_tier:2,endless_floor_embers:3,endless_crawler_boss_from:16,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_best_chance:.1,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
   reroll_cost_per_floor:4,reroll_cost_growth:1.5,merchant_pity_fights:10,difficulty_levels:4,difficulty_monster_step:.1,difficulty_rarity_step:.1,difficulty_embers_step:.2,tier_rate_mult:1,tier_price:[1,2.2,4.7,10.3,24,52,115],
-  rip_bag_width:8,rip_bag_height:4,rip_hands:2,rip_xp_kill:10,rip_xp_floor:.25,rip_xp_crawler:2,rip_xp_boss:3,rip_xp_base:20,rip_xp_step:7,rip_lv_min:.01,rip_lv_max:.02,rip_trait_every:5,
+  rip_bag_width:7,rip_bag_height:4,rip_hands:2,rip_xp_kill:10,rip_xp_floor:.25,rip_xp_crawler:2,rip_xp_boss:3,rip_xp_base:20,rip_xp_step:7,rip_lv_min:.01,rip_lv_max:.02,rip_trait_every:5,
   crit_base:.05,crit_dmg_base:.5,crit_soft:.5,crit_cap:.7,dodge_soft:.35,dodge_cap:.5,rip_q_min:.8,rip_q_max:1.2,rip_extra_chance:.25,rip_random_mult:2.5,
   hs_rate_mult:1.5,hs_pity_fights:10,hs_upgrades_min:3,hs_upgrades_max:5,hs_upgrade_price:.6,hs_pen_min:.05,hs_pen_step:.025,hs_pen_max:.15};
 const LIST_SETTINGS=['guaranteed_merchant_floors','boss_floors','late_crawler_power'];
@@ -1389,7 +1409,7 @@ function renderGame(){
   else if(n.type==='hellsmith')bm.textContent=L('🚪 Leave the forge');
   else bm.textContent=n.done?L('➡️ Continue'):L('✨ Open');
   if(bagTurn()&&phase!=='battle'&&!isEnemy){setFighter('#heroIcon',run.hero,false,'🎒');$('#hHp').style.width=(run.hp/mh*100)+'%';$('#hHpT').textContent=Math.ceil(run.hp)+' / '+Math.round(mh);$('#hArmor').style.width='0';heroOrb(run.hp,mh,0);$('#hSt').innerHTML=''}
-  computeAdj();renderBag();renderStash();
+  computeAdj();renderBag();renderStash();renderHeroTab();
 }
 const curseChips=()=>{const c=[];if(run.hpCurse)c.push(L(run.hpCurse.rooms>1?'🪤 -{0} max HP · {1} rooms':'🪤 -{0} max HP · {1} room',pct(run.hpCurse.amount),run.hpCurse.rooms));if(run.dread)c.push(L(run.dread.fights>1?'😱 next {0} fights +{1}':'😱 next {0} fight +{1}',run.dread.fights,pct(run.dread.amount)));
   for(const k in run.nextFight)c.push(L('{0} next fight {1} {2}',ST[k].icon,SN(k),run.nextFight[k]));return c.map(x=>`<span class="chip warn">${x}</span>`).join(' ')};
@@ -1501,7 +1521,8 @@ const bagDims=()=>bagTurn()?{dw:run.bag.h,dh:run.bag.w}:{dw:run.bag.w,dh:run.bag
 function itemDPos(it){let mx=1e9,my=1e9;for(const [cx,cy] of shapeCells(it.t,it.rot)){const [dx,dy]=toD(it.x+cx,it.y+cy);if(dx<mx)mx=dx;if(dy<my)my=dy}return [mx,my]}
 function renderBag(){
   const {w,h,items}=run.bag,{dw,dh}=bagDims(),wrap=$('#bagWrap');
-  const aw=wrap.clientWidth-14,ah=wrap.clientHeight-14;
+  // Rip Off Mode in landscape: the bag column is sized from the height (it sits beside the hero strip)
+  const aw=(RIP()&&bagTurn()?Math.max($('#side').clientWidth*.5,$('#side').clientWidth-140):wrap.clientWidth)-14,ah=wrap.clientHeight-14;
   CS=Math.max(16,Math.floor(Math.min((aw-G*(dw-1))/dw,(ah-G*(dh-1))/dh,bagTurn()?100:58)));
   const bi=$('#bagIn');bi.style.width=(dw*(CS+G)-G)+'px';bi.style.height=(dh*(CS+G)-G)+'px';
   let html='';
@@ -1976,13 +1997,18 @@ function heroModal(cb,rip){
   modal(`<h2>${L('Choose your hero')}</h2><div class="hgrid">${D.HEROES.map(card).join('')}</div>`,[{t:L('Cancel'),f:()=>{}}]);
   $('#modalBox').querySelectorAll('.hcard').forEach(el=>el.onclick=()=>{$('#modal').classList.remove('on');meta.lastHero=el.dataset.h;saveMeta();cb(el.dataset.h)});
 }
+// Rip Off Mode: the hero's current stats (hero strip drawer and Boons list)
+function heroStatsHTML(){const R=ripStats(),f1=x=>(x*100).toFixed(1)+'%',its=run.bag.items.map(i=>ITEMS[i.t]),used=its.filter(isWeaponD).length+its.filter(isShieldD).length;
+  return `⭐ ${L('Level {0}',run.lv)} · ${run.xp}/${xpNeed(run.lv)} XP<br>💗 ${L('Max HP')} <b>${Math.round(maxHp())}</b> · ⚔️ ${L('Atk')} <b>+${fmt(R.atk)}</b> · ⚡ ${L('Speed')} <b>${f1(R.spd)}</b><br>💥 ${L('Crit')} <b>${f1(R.crit)}</b> · ${L('Crit damage')} <b>+${f1(R.critDmg)}</b><br>💨 ${L('Dodge')} <b>${f1(R.dodge)}</b> · 🛡 ${L('Shield')} <b>×${R.shield.toFixed(2)}</b> · ✋ ${L('Hands')} <b>${used}/${handsMax()}</b>`}
+function renderHeroTab(){if(!RIP())return;$('#tabLv').textContent=run.lv;if(document.body.classList.contains('heroOpen'))$('#heroStats').innerHTML=heroStatsHTML()}
+$('#heroTab').onclick=()=>{document.body.classList.toggle('heroOpen');renderHeroTab()};
+$('#heroDrawer').onclick=()=>{document.body.classList.remove('heroOpen')};
 function showBoons(){
   if(!run)return;
   const row=(b,n)=>`<div class="citem" style="--tc:var(--line)">${PI(b.pix,24)}<span><b>${esc(b.name)}</b>${n>1?' ×'+n:''}<br><small>${boonDesc(b,n)}</small></span></div>`;
   const list=D.BOONS.filter(b=>run.boons&&run.boons[b.id]),minor=D.MINOR.filter(b=>run.minors&&run.minors[b.id]);
   const h=heroOf(),hero=h?`<div class="citem hrow" style="--tc:var(--gold);margin-bottom:8px">${heroSprite(h,.32)}<span><b>${esc(h.name)}</b> <small style="color:var(--dim)">${heroWeaponName(h)}</small><br>${heroFx(h)}</span></div>`:'';
-  let stl='';if(RIP()){const R=ripStats(),f1=x=>(x*100).toFixed(1)+'%';
-    stl=`<div class="panel" style="margin-bottom:8px;font-size:12px;line-height:1.6">⭐ ${L('Level {0}',run.lv)} · ${run.xp}/${xpNeed(run.lv)} XP<br>💗 ${Math.round(maxHp())} · ⚔️ ${L('Atk')} +${fmt(R.atk)} · ⚡ ${L('Speed')} ${f1(R.spd)} · 🛡 ${L('Shield')} ×${R.shield.toFixed(3)}<br>💥 ${L('Crit')} ${f1(R.crit)} (+${f1(R.critDmg)}) · 💨 ${L('Dodge')} ${f1(R.dodge)} · ✋ ${L('Hands')} ${handsMax()}</div>`}
+  const stl=RIP()?`<div class="panel" style="margin-bottom:8px;font-size:12px;line-height:1.6">${heroStatsHTML()}</div>`:'';
   modal(`<h2>${PI('sparkle',24)} ${L('Boons')}</h2>`+hero+stl+(list.length?`<div class="clist">${list.map(b=>row(b,run.boons[b.id])).join('')}</div>`:`<p class="c">${L('No boons yet. You choose one at the start of a run and after each boss.')}</p>`)+
     (minor.length?`<h3 style="margin:4px 0 6px">${L('Blessings')}</h3><div class="clist">${minor.map(b=>row(b,run.minors[b.id])).join('')}</div>`:''),
     [{t:L('Close'),f:()=>{}}]);
@@ -2176,9 +2202,9 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('dragstart',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&drag&&drag.started)rotateDrag()});
 // landscape layout when the screen is clearly wider than tall (phone turned sideways, PC window)
-function applyOrient(){const l=innerWidth>=600&&innerWidth>innerHeight*1.2;
+function applyOrient(){const rip=document.body.classList.contains('rip'),l=rip?innerWidth>innerHeight:innerWidth>=600&&innerWidth>innerHeight*1.2;   // Rip Off Mode: any sideways phone counts, even small ones
   // landscape: your hero sits above the bag (portrait strip); portrait: back in the arena next to the enemy
-  const hf=$('#heroF');if(hf){if(l&&hf.parentNode!==$('#side'))$('#side').prepend(hf);else if(!l&&hf.parentNode!==$('#arena'))$('#arena').prepend(hf)}
+  const hf=$('#heroF'),home=l?(document.body.classList.contains('rip')?$('#heroDrawer'):$('#side')):$('#arena');if(hf&&hf.parentNode!==home)home.prepend(hf);
   if(document.body.classList.contains('land')===l)return false;document.body.classList.toggle('land',l);return true}
 applyOrient();
 window.addEventListener('resize',()=>{applyOrient();if(phase==='prep'&&run)renderGame()});
@@ -2218,7 +2244,8 @@ function startBattle(){
 }
 function floatTxt(side,txt,color){
   const f=document.createElement('div');f.className='float';f.textContent=txt;f.style.color=color;f.style.left=(20+Math.random()*45)+'%';
-  $(side==='e'?'#enemyF':'#heroF').appendChild(f);setTimeout(()=>f.remove(),800);
+  const B_=document.body.classList,tab=side!=='e'&&B_.contains('rip')&&B_.contains('land')&&!B_.contains('heroOpen');
+  $(side==='e'?'#enemyF':tab?'#heroTab':'#heroF').appendChild(f);setTimeout(()=>f.remove(),800);
 }
 function bump(id){const el=$(id);el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),90)}
 function addSt(U,k,v){if(U.imm&&U.imm[k]>0)return;
@@ -2423,7 +2450,7 @@ function endBattle(win){
 
 /* =================== SCREENS =================== */
 function goHome(){
-  useMode('main');document.body.classList.remove('rip');
+  useMode('main');document.body.classList.remove('rip','heroOpen');applyOrient();
   phase='home';shownGold=null;closeSheet();applyLang();show('home');setFighter('#homeHero',(()=>{const h=D.HEROES.find(x=>x.id===meta.lastHero);return h&&ANIMS[h.sprite]?h.sprite:randomChar()})(),false,'🎒',96);
   $('#hBest').textContent=meta.best;$('#hEmbers').textContent=meta.embers;renderDiff();
   $('#bContinue').style.display=run?'block':'none';
@@ -2462,7 +2489,7 @@ function openUpgrades(){
   });
 }
 function openGame(){
-  document.body.classList.toggle('rip',RIP());
+  document.body.classList.toggle('rip',RIP());document.body.classList.remove('heroOpen');applyOrient();
   show('game');phase='prep';
   setTimeout(()=>{renderGame();if(run.loot.length)openDrop();else openNodeModal()},30);
 }
@@ -2478,7 +2505,7 @@ $('#bRip').onclick=()=>{
   if(!Object.keys(ITEMS).length||!D.PATHS.length){toast(L('Fix game-data.js first'));return}
   const has=!!store.get(RUN_KEYS.rip,null);
   const go=()=>heroModal(id=>{useMode('rip');newRun(id,'rip');openGame()},true);
-  modal(`<h2>⚔️ ${L('Dungeon Bound Rip Off Mode')}</h2><p class="c"><small>${L('A sandbox with its own rules and its own save. Landscape only.')}<br>${L('Your hero levels up (crit, dodge, speed, atk), holds up to 2 weapons (or 1 weapon + 1 shield) and starts with an 8×4 bag. Tier 0, Endless after floor 10.')}</small></p>`,
+  modal(`<h2>⚔️ ${L('Dungeon Bound Rip Off Mode')}</h2><p class="c"><small>${L('A sandbox with its own rules and its own save. Landscape only.')}<br>${L('Your hero levels up (crit, dodge, speed, atk), holds up to 2 weapons (or 1 weapon + 1 shield) and starts with a 7×4 bag. Tier 0, Endless after floor 10.')}</small></p>`,
     [...(has?[{t:L('Continue run'),cls:'primary',f:()=>{useMode('rip');if(run)openGame();else goHome()}}]:[]),
      {t:L('New run'),cls:has?'':'primary',f:()=>has?setTimeout(()=>modal(`<h2>${L('Start over?')}</h2><p class="c">${L('Your current run will be lost.')}</p>`,[{t:L('New run'),cls:'danger',f:go},{t:L('Cancel'),f:()=>{}}]),50):go()},
      {t:L('Back'),f:()=>{}}]);
