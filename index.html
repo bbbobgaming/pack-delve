@@ -471,6 +471,7 @@ body.rip.land.heroOpen #heroTab,body.rip.land.enemyOpen #enemyTab{border-color:v
     <div id="enemyDrawer"></div>
     <div class="row" id="prepBtns">
       <button class="btn" id="bMenu" style="flex:0 0 auto">☰</button>
+      <button class="btn primary" id="bSmAct" style="display:none">⚒️ Forge</button>
       <button class="btn primary" id="bMain">⚔️ Fight</button>
     </div>
     <div class="row" id="battleBtns" style="display:none">
@@ -612,7 +613,7 @@ const SN=k=>L(k); // status name (poison, burn, ...)
 /* =================== DATA LOADING =================== */
 const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max_bag_height:8,stash_cells:60,lives:10,
   life_loss:[[1,1],[3,2],[6,3]],hero_hp:40,fist_damage:4,fist_cooldown:1,heal_after_fight:0,start_gold:0,start_items:['potion'],start_weapons:['dagger','venom_dagger','serrated_blade','ember_wand','spear'],enrage_after:25,enrage_per_second:.15,
-  tier_mult:[1,2.2,4.5,9,18,36,72],passive_tier_mult:[1,2,3,4,5,6,7],monster_strength:1,late_growth_from:8,late_hp_growth:1.25,late_dmg_growth:1.18,late_crawler_power:[1],monster_hp_growth:1.25,monster_dmg_growth:1.18,boss_floors:[3,5,8],boss_hp_mult:2.6,boss_dmg_mult:1.3,
+  tier_mult:[1,2.2,4.5,9,18,36,72],rip_tier_mult:[1,2,3.6,6,9.5,18,30],passive_tier_mult:[1,2,3,4,5,6,7],monster_strength:1,late_growth_from:8,late_hp_growth:1.25,late_dmg_growth:1.18,late_crawler_power:[1],monster_hp_growth:1.25,monster_dmg_growth:1.18,boss_floors:[3,5,8],boss_hp_mult:2.6,boss_dmg_mult:1.3,
   win_gold_base:10,win_gold_per_room:2,boss_gold:20,embers_per_win:0,embers_per_crawler:2,embers_boss_per_floor:2,sell_fraction:.5,
   tier_odds_floor1:[94,5.8,.18,.03,.002,.000008,.00000004],tier_odds_growth:[1,1.65,2.3,2.55,3.1,4.2,5.5],monster_room_growth:.04,
   double_drop_chance:.2,bag_price_fights:3,merchant_from_floor:2,
@@ -621,7 +622,7 @@ const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max
   reroll_cost_per_floor:4,reroll_cost_growth:1.5,merchant_pity_fights:10,difficulty_levels:4,difficulty_monster_step:.1,difficulty_rarity_step:.1,difficulty_embers_step:.2,tier_rate_mult:1,tier_price:[1,2.2,4.7,10.3,24,52,115],
   rip_bag_width:7,rip_bag_height:4,rip_hands:2,rip_xp_kill:10,rip_xp_floor:.25,rip_xp_crawler:2,rip_xp_boss:3,rip_xp_base:20,rip_xp_step:7,rip_lv_min:.01,rip_lv_max:.02,rip_trait_every:5,
   crit_base:.05,crit_dmg_base:.5,crit_soft:.5,crit_cap:.7,dodge_soft:.35,dodge_cap:.5,rip_q_min:.8,rip_q_max:1.2,rip_extra_chance:.25,rip_random_mult:2.2,
-  hs_rate_mult:1.5,hs_pity_fights:10,hs_upgrades_min:3,hs_upgrades_max:5,hs_upgrade_price:.6,hs_pen_min:.05,hs_pen_step:.025,hs_pen_max:.15};
+  hs_rate_mult:1.5,hs_crawler_forge_per_floor:.05,hs_crawler_forge_max:.5,hs_pity_fights:10,hs_upgrades_min:3,hs_upgrades_max:5,hs_upgrade_price:.6,hs_pen_min:.05,hs_pen_step:.025,hs_pen_max:.15};
 const LIST_SETTINGS=['guaranteed_merchant_floors','boss_floors','late_crawler_power'];
 const DEFAULT_STATUS={poison:{icon:'🧪',damage_per_stack:.5,decay:.05},burn:{icon:'🔥',damage_per_stack:1,decay:.3},
   bleed:{icon:'🩸',damage_per_stack:.6,decay:.15},blind:{icon:'🙈',miss_chance:.35,max:6},hinder:{icon:'🐌',slow:.35,max:6},regen:{icon:'💚',heal_per_stack:1,decay:.1}};
@@ -883,9 +884,10 @@ function computeAdj(){
 }
 const glob=k=>GLOB[k]||0;
 // bigger items are a bit stronger: x size_mult for every cell beyond the first (compounding); never swing time
+const tmul=t=>((RIP()&&S.rip_tier_mult)||S.tier_mult)[t-1];   // Rip Off Mode has its own, flatter tier curve
 const sizeMul=n=>Math.pow(S.size_mult,Math.max(0,(n||1)-1));
 function stats(it,inBag){
-  const d=ITEMS[it.t],m=S.tier_mult[it.tier-1]*(RIP()&&it.q?it.q:1)*sizeMul(d.n),pm=S.passive_tier_mult[it.tier-1]*sizeMul(d.n);
+  const d=ITEMS[it.t],m=tmul(it.tier)*(RIP()&&it.q?it.q:1)*sizeMul(d.n),pm=S.passive_tier_mult[it.tier-1]*sizeMul(d.n);
   let dmul=1,spd=1;
   const dealsDmg=d.damage||d.poison||d.burn||d.bleed;
   if(inBag){
@@ -910,7 +912,7 @@ function stats(it,inBag){
       if(cds.length&&ms.cd&&(ms.damage||ms.poison||ms.burn||ms.bleed))cds.push(ms.cd)}
     // heavy parts slow it down: a forged weapon swings at the average of its weapon parts' swing times
     if(cds.length>1)s.cd=cds.reduce((x,y)=>x+y,0)/cds.length/spd}
-  if(RIP()&&it.bs&&['poison','burn','bleed'].includes(it.bs))s[it.bs]=(s[it.bs]||0)+it.bv*S.tier_mult[it.tier-1]*sizeMul(d.n);   // bonus stat: applies a status on hit
+  if(RIP()&&it.bs&&['poison','burn','bleed'].includes(it.bs))s[it.bs]=(s[it.bs]||0)+it.bv*tmul(it.tier)*sizeMul(d.n);   // bonus stat: applies a status on hit
   if(RIP()&&inBag&&s.cd&&!isWeaponD(d)&&(rg('timed')+bn('timed_pct')))s.cd/=1+rg('timed')+bn('timed_pct');
   if(RIP()&&inBag&&s.cd){s.cd/=heroSpd();if(isWeaponD(d)&&bn('twin_speed')&&run.bag.items.filter(o=>isWeaponD(ITEMS[o.t])).length>=2)s.cd/=1+bn('twin_speed')}                                          // Hourglass
   if(inBag){if(s.damage)s.damage+=bn('dmg_flat');if(s.armor)s.armor*=1+bn('armor_pct');if(s.heal)s.heal*=1+bn('heal_pct');if(s.regen)s.regen*=1+bn('heal_pct')}
@@ -1004,7 +1006,7 @@ function rollRip(it){const d=ITEMS[it.t];if(d.charges||d.relic)return it;
   const xs=ripExtras(d).filter(k=>k!==it.am&&!d['rip_'+k]&&!(d[k]&&['poison','burn','bleed'].includes(k)));
   if(xs.length&&Math.random()<S.rip_extra_chance){it.bs=xs[Math.floor(Math.random()*xs.length)];it.bv=Math.round(RIP_X[it.bs]*(.8+Math.random()*.4)*1000)/1000}
   return it}
-const ripTm=(it,k)=>RIP_FLAT[k]?S.tier_mult[it.tier-1]:S.passive_tier_mult[it.tier-1];
+const ripTm=(it,k)=>RIP_FLAT[k]?tmul(it.tier):S.passive_tier_mult[it.tier-1];
 function ripItemStats(it){   // hero-wide stats this item gives while in the bag (tier and quality included)
   const d=ITEMS[it.t],o={};if(!d)return o;const q=(it.q||1)*sizeMul(d.n);
   for(const k of RIP_HERO){const v=(d['rip_'+k]||0)+(it.am===k?RIP_X[k]*S.rip_random_mult:0);if(v)o[k]=v*q*ripTm(it,k)}
@@ -1299,8 +1301,9 @@ function makeCrawler(final,cboss=false){
   const count=Math.max(1,Math.round((S.crawler_items_base+S.crawler_items_per_floor*f)*(big?S.final_boss_items_mult:1)));
   const pool=Object.values(ITEMS).filter(i=>i.weight>0&&!i.relic&&!i.charges&&(RIP()||!i.rip_only));
   const items=[];for(let k=0;k<count;k++)items.push({t:weighted(pool,i=>i.weight).id,tier:rollTier(f,big?.15:0)});
+  if(RIP())for(const it of items)crawlerForge(it,pool,f);
   const power=S.crawler_power*lateCrawler(f)*rg;   // deep floors: crawler items hit softer (less so on higher difficulty tiers)
-  const bonusHp=items.reduce((a,it)=>a+(ITEMS[it.t].max_hp||0)*S.tier_mult[it.tier-1],0)*power;
+  const bonusHp=items.reduce((a,it)=>a+itemMaxHp(it),0)*power;
   const hp=Math.round(S.crawler_hp*hpGrow(f)*rg*(big?S.final_boss_hp_mult:1)+bonusHp);
   const bag={w:maxBW(),h:Math.min(maxBH()+2,S.start_bag_height+Math.floor(f/2)+(big?1:0))};
   const name=CRAWLER_NAMES[Math.floor(Math.random()*CRAWLER_NAMES.length)];
@@ -1338,14 +1341,24 @@ function makeShadow(sh){
   const f=run.floor,rg=(1+S.monster_room_growth*cidx())*diffMon()*S.monster_strength;
   const items=sh.items.filter(i=>ITEMS[i.t]).map(i=>({...i,tier:Math.min(i.tier,S.tier_mult.length)}));
   const power=S.crawler_power*lateCrawler(f)*rg;
-  const bonusHp=items.reduce((a,it)=>a+(ITEMS[it.t].max_hp||0)*S.tier_mult[it.tier-1],0)*power;
+  const bonusHp=items.reduce((a,it)=>a+itemMaxHp(it),0)*power;
   const hp=Math.round(S.crawler_hp*hpGrow(f)*rg+bonusHp);
   return {crawler:true,shadow:sh.id,final:false,boss:false,icon:'👤',sprite:ANIMS[sh.sprite]?sh.sprite:randomChar(run.hero),flip:true,
     name:L('Shadow of {0}',sh.name),hp,dmg:0,cd:1,armor:0,regen_pct:0,items,bag:{w:sh.bag.w||maxBW(),h:sh.bag.h||4},power};
 }
+const itemMaxHp=it=>((ITEMS[it.t].max_hp||0)*tmul(it.tier)+(it.forge?it.forge.mats.reduce((a,m)=>a+(ITEMS[m.t]?itemMaxHp({...m,tier:it.tier}):0),0):0))*(it.forge?it.forge.pen||1:1);   // crawler / Shadow max HP from an item (forged parts too)
+// Rip Off Mode: a crawler item may come forged with one part of the same kind (weapon / armor / other), chance grows per floor
+const forgeKind=d=>isWeaponD(d)?'w':d.armor||d.max_hp?'a':'o';
+function crawlerForge(it,pool,f){
+  if(Math.random()>=Math.min(S.hs_crawler_forge_max,S.hs_crawler_forge_per_floor*f))return;
+  const d=ITEMS[it.t];if(!smithOk(it))return;
+  const parts=pool.filter(x=>!x.charm&&!x.relic&&!x.charges&&forgeKind(x)===forgeKind(d));if(!parts.length)return;
+  const m=weighted(parts,x=>x.weight),diff=m.n-d.n;
+  it.forge={mats:[{t:m.id,tier:it.tier}],pen:diff>0?Math.round((1-Math.min(S.hs_pen_max,S.hs_pen_min+S.hs_pen_step*(diff-1)))*1000)/1000:1};
+}
 function crawlerStats(e,it){
   // like the player's items, but no placement bonuses: whetstones / mana orbs count at half, for every item
-  const d=ITEMS[it.t],m=S.tier_mult[it.tier-1]*sizeMul(d.n),sh=e.items.reduce((a,o)=>a+(ITEMS[o.t].sharpen||0)*S.passive_tier_mult[o.tier-1],0)*.5,
+  const d=ITEMS[it.t],m=tmul(it.tier)*sizeMul(d.n),sh=e.items.reduce((a,o)=>a+(ITEMS[o.t].sharpen||0)*S.passive_tier_mult[o.tier-1],0)*.5,
     ha=e.items.reduce((a,o)=>a+(ITEMS[o.t].haste||0)*S.passive_tier_mult[o.tier-1],0)*.5,p=e.power||1;
   const dealsDmg=d.damage||d.poison||d.burn||d.bleed,dmul=1+(dealsDmg?sh:0),spd=1+(d.cooldown?ha:0),s={};
   if(d.cooldown)s.cd=d.cooldown/spd;
@@ -1353,6 +1366,13 @@ function crawlerStats(e,it){
   for(const k of ['blind','hinder'])if(d[k])s[k]=d[k]*m;
   for(const k of ['armor','heal','regen'])if(d[k])s[k]=d[k]*m*p;
   if(d.cleanse)s.cleanse=Math.min(1,d.cleanse*S.passive_tier_mult[it.tier-1]);
+  // forged (Hellsmith parts, also on Shadows): same rules as the hero's forged items
+  if(it.forge){const pen=it.forge.pen||1,K=['damage','poison','burn','bleed','blind','hinder','armor','heal','regen'];
+    for(const k of K)if(s[k])s[k]*=pen;
+    const cds=d.cooldown&&dealsDmg?[d.cooldown]:[];
+    for(const mt of it.forge.mats){if(!ITEMS[mt.t])continue;const ms=crawlerStats(e,{...mt,tier:it.tier});for(const k of K)if(ms[k])s[k]=(s[k]||0)+ms[k]*pen;
+      const md=ITEMS[mt.t];if(cds.length&&md.cooldown&&(md.damage||md.poison||md.burn||md.bleed))cds.push(md.cooldown)}
+    if(cds.length>1)s.cd=cds.reduce((x,y)=>x+y,0)/cds.length/spd}
   return s;
 }
 function enemyPower(){computeAdj();return (run.dread?1+run.dread.amount:1)*(1+glob('enemy_power'))}
@@ -1504,6 +1524,7 @@ function renderGame(){
   else if(n.type==='merchant')bm.textContent=L('🚪 Leave shop');
   else if(n.type==='hellsmith')bm.textContent=L('🚪 Leave the forge');
   else bm.textContent=n.done?L('➡️ Continue'):L('✨ Open');
+  smithBar(n);
   if(bagTurn()&&phase!=='battle'&&!isEnemy){setFighter('#heroIcon',run.hero,false,'🎒');$('#hHp').style.width=(run.hp/mh*100)+'%';$('#hHpT').textContent=Math.ceil(run.hp)+' / '+Math.round(mh);$('#hArmor').style.width='0';heroOrb(run.hp,mh,0);$('#hSt').innerHTML=''}
   computeAdj();renderBag();renderStash();renderHeroTab();
 }
@@ -1563,36 +1584,39 @@ function forgeResult(n){
 const upCost=it=>n=>n.used<1+bn('smith_free')?0:Math.max(1,Math.round(itemCost(it)*S.tier_price[Math.min(it.tier,S.tier_price.length-1)]*S.hs_upgrade_price*(it.forge?1-bn('forgemaster'):1)));
 function smithGrid(it,lbl,slot){
   const G5=5,sz=14;let cells='';for(let y=0;y<G5;y++)for(let x=0;x<G5;x++)cells+=`<div class="bc" style="left:${x*(sz+2)}px;top:${y*(sz+2)}px;width:${sz}px;height:${sz}px"></div>`;
-  return `<div class="smslot" data-slot="${slot}"><div class="smgrid" style="width:${G5*(sz+2)-2}px;height:${G5*(sz+2)-2}px">${cells}${it?`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${miniHTML(it,G5*(sz+2)-2)}</div>`:''}</div><small>${lbl}</small><small class="smname">${it?esc(itemName(it))+' · T'+it.tier:L('tap to choose')}</small></div>`}
+  return `<div class="smslot" data-slot="${slot}"><div class="smgrid" style="width:${G5*(sz+2)-2}px;height:${G5*(sz+2)-2}px">${cells}${it?`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${miniHTML(it,G5*(sz+2)-2)}</div>`:''}</div><small>${lbl}</small><small class="smname">${it?esc(itemName(it))+' · T'+it.tier:slot>=0?L('drag an item here'):''}</small></div>`}
 function renderSmith(n){
   const st=$('#stage'),K={forge:L('⚒️ Forge'),upgrade:L('⬆️ Upgrade'),triple:L('⚒️ Triple forge')}[n.kind];
   let body='';
   if(n.kind==='upgrade'){
-    const left=n.ups-n.used;
-    body=`<div class="howto">${L('Raise an item by one tier. {0} upgrades left this visit.',left)} ${n.used<1+bn('smith_free')?L('Free: {0}',1+bn('smith_free')-n.used):''}</div>
-      <div class="row" style="margin-top:6px"><button class="btn primary" id="bSmUp" ${left<=0?'disabled':''}>${L('⬆️ Choose an item')}</button></div>`;
+    const left=n.ups-n.used,it=ownedByUid(n.pick[0]),nx=it&&it.tier<maxTier()?{...it,tier:it.tier+1}:null,p=it?upCost(it)(n):0;
+    body=`<div class="smrow">${smithGrid(it,L('Item'),0)}${nx?`<div class="smplus">→</div>${smithGrid(nx,L('Result'),-1)}`:''}</div>
+      <div class="howto" style="font-size:11px">${L('Drag an item onto the grid to raise it by one tier. {0} upgrades left this visit.',left)} ${n.used<1+bn('smith_free')?L('Free: {0}',1+bn('smith_free')-n.used):''}${it&&!nx?' · '+L('Already max tier'):''}${nx&&left>0?' · '+(p?'🪙'+p:L('FREE')):''}</div>`;
   }else if(n.done){body=`<div class="howto">${L('The forge cools down. Rearrange your bag, then continue.')}</div>`}
   else{
     const need=n.kind==='triple'?3:2,its=[...Array(need)].map((_,i)=>ownedByUid(n.pick[i]));
     const lbl=n.kind==='triple'?[L('Item 1'),L('Item 2'),L('Item 3')]:[L('Base (kept)'),L('Material')];
     const r=forgeResult(n);
     body=`<div class="smrow">${its.map((it,i)=>smithGrid(it,lbl[i],i)).join(`<div class="smplus">+</div>`)}${r?`<div class="smplus">=</div>${smithGrid(r.res,L('Result'),-1)}`:''}</div>
-      <div class="howto" style="font-size:11px">${n.kind==='triple'?L('The largest item becomes the base. No stat loss.'):L('Keeps the base shape and adds both items\' stats. A base smaller than the material loses 5-15%.')} ${L('Tier becomes the average.')}</div>
-      <div class="row" style="margin-top:6px"><button class="btn primary" id="bSmForge" ${r?'':'disabled'}>${L('⚒️ Forge')}</button>${r?`<button class="btn" id="bSmLook">${L('🔍 Result')}</button>`:''}</div>`;
+      <div class="howto" style="font-size:11px">${L('Drag items from your bag or inventory onto the grids. Tap a grid to empty it.')} ${n.kind==='triple'?L('The largest item becomes the base. No stat loss.'):L('Keeps the base shape and adds both items\' stats. A base smaller than the material loses 5-15%.')} ${L('Tier becomes the average.')}</div>`;
   }
   st.innerHTML=`<div class="stTitle">${npcPortrait(ANIMS[HELLSMITH_SPRITE]?HELLSMITH_SPRITE:MERCHANT_SPRITE,.32)}${L('⚒️ Hellsmith')} <small style="margin-left:6px">${K}</small></div>`+body;
-  // preview of the forged item (the 🔍 button or a tap on the Result grid)
-  const preview=()=>{const r=forgeResult(n);if(r){computeAdj();$('#sheet').innerHTML=itemHead(r.res)+`<div class="idesc">${describe(r.res,false)}</div><div class="row"><button class="btn" id="sClose">${L('Close')}</button></div>`;$('#sheet').classList.add('on');$('#sClose').onclick=closeSheet}};
-  st.querySelectorAll('[data-slot]').forEach(el=>{const k=+el.dataset.slot;if(k>=0&&!n.done)el.onclick=()=>smithPick(n,k);else if(k<0){el.style.cursor='pointer';el.onclick=preview}});
-  const fb=$('#bSmForge');if(fb)fb.onclick=()=>doForge(n);
-  const lk=$('#bSmLook');if(lk)lk.onclick=preview;
-  const ub=$('#bSmUp');if(ub)ub.onclick=()=>smithUpgrade(n);
+  // preview of the result (tap the Result grid)
+  const preview=()=>{const res=n.kind==='upgrade'?(()=>{const it=ownedByUid(n.pick[0]);return it&&{...it,tier:it.tier+1}})():(forgeResult(n)||{}).res;
+    if(res){computeAdj();$('#sheet').innerHTML=itemHead(res)+`<div class="idesc">${describe(res,false)}</div><div class="row"><button class="btn" id="sClose">${L('Close')}</button></div>`;$('#sheet').classList.add('on');$('#sClose').onclick=closeSheet}};
+  st.querySelectorAll('[data-slot]').forEach(el=>{const k=+el.dataset.slot;
+    if(k<0){el.onclick=preview;return}
+    if(n.done)return;
+    el.onclick=()=>{if(n.pick[k]){n.pick[k]=null;saveRun();renderGame()}else toast(L('Drag an item from your bag or inventory onto this grid'))}});
 }
-function smithPick(n,k){
-  const taken=n.pick.filter((u,i)=>i!==k),c=allItems().filter(i=>smithOk(i)&&!taken.includes(i.uid));
-  if(!c.length){toast(L('No items to forge'));return}
-  choiceModal(L('⚒️ Hellsmith'),L('Choose an item (bag or inventory).'),c.map(it=>({icon:miniHTML(it,40),name:esc(itemName(it)),desc:L('Tier {0} · {1} cells',it.tier,ITEMS[it.t].n)+(run.bag.items.includes(it)?' · 🎒':' · 📦')})),
-    j=>{n.pick[k]=c[j].uid;saveRun();renderGame()},true);
+// the Forge / Upgrade button sits in the bottom bar next to Leave (Leave turns plain so the two are easy to tell apart)
+function smithBar(n){
+  const b=$('#bSmAct'),bm=$('#bMain'),on=n&&n.type==='hellsmith'&&phase!=='battle'&&!run.loot.length;
+  b.style.display=on?'':'none';bm.classList.toggle('primary',!on);if(!on)return;
+  if(n.kind==='upgrade'){const it=ownedByUid(n.pick[0]),p=it?upCost(it)(n):0,left=n.ups-n.used;
+    b.textContent=L('⬆️ Upgrade')+(it&&left>0&&it.tier<maxTier()?' · '+(p?'🪙'+p:L('FREE')):'');
+    b.disabled=!(it&&left>0&&it.tier<maxTier()&&run.gold>=p);b.onclick=()=>smithUpgrade(n)}
+  else{b.textContent=L('⚒️ Forge');b.disabled=n.done||!forgeResult(n);b.onclick=()=>doForge(n)}
 }
 function doForge(n){
   const r=forgeResult(n);if(!r)return;
@@ -1601,14 +1625,9 @@ function doForge(n){
   n.done=true;n.pick=[];popUid=b.uid;toast(L('⚒️ {0} forged! Tier {1}',itemName(b),b.tier),2400);saveRun();renderGame();
 }
 function smithUpgrade(n){
-  const c=allItems().filter(i=>smithOk(i)&&i.tier<maxTier());if(!c.length){toast(L('Nothing to upgrade'));return}
-  choiceModal(L('⬆️ Hellsmith upgrade'),L('{0} upgrades left. Pick an item to raise by one tier.',n.ups-n.used),
-    c.map((it,k)=>{const p=upCost(it)(n);return {icon:miniHTML(it,40),name:esc(itemName(it))+` <span class="smprev" data-prev="${k}">👁 ${L('Preview')}</span>`,desc:L('Tier {0} → {1}',it.tier,it.tier+1)+' · '+(p?'🪙'+p:L('FREE'))+(run.gold<p?' · '+L('not enough gold'):'')}}),
-    j=>{const it=c[j],p=upCost(it)(n);if(run.gold<p){toast(L('Not enough gold'));return}run.gold-=p;it.tier++;n.used++;popUid=it.uid;
-      toast(L('{0} → tier {1}',itemName(it),it.tier));saveRun();renderGame()},true);
-  // 👁 Preview: the item's stats one tier up, then back to the list
-  $('#modalBox').querySelectorAll('[data-prev]').forEach(el=>el.onclick=e=>{e.stopPropagation();const it=c[+el.dataset.prev],nx={...it,tier:it.tier+1};computeAdj();
-    modal(itemHead(nx)+`<div class="idesc">${describe(nx,false)}</div>`,[{t:L('Back'),cls:'primary',f:()=>smithUpgrade(n)}])});
+  const it=ownedByUid(n.pick[0]);if(!it||n.used>=n.ups||it.tier>=maxTier())return;
+  const p=upCost(it)(n);if(run.gold<p){toast(L('Not enough gold'));return}
+  run.gold-=p;it.tier++;n.used++;popUid=it.uid;toast(L('{0} → tier {1}',itemName(it),it.tier));saveRun();renderGame();
 }
 /* landscape: the bag is drawn turned a quarter (counter-clockwise), so it is always 6 cells tall and grows to the right.
    The bag itself (positions, rotations, adjacency) is unchanged; only the drawing and the drag mapping turn. */
@@ -2262,7 +2281,7 @@ function updateDrag(){
     $('#pvLayer').innerHTML=pv;return;
   }
   // Hellsmith: drop an item from the bag or inventory onto a forge grid to pick it
-  {const n=node();if(n&&n.type==='hellsmith'&&!n.done&&(drag.kind==='bag'||drag.kind==='stash')&&smithOk(drag.ref)){
+  {const n=node();if(n&&n.type==='hellsmith'&&!n.done&&(n.kind!=='upgrade'||n.used<n.ups)&&(drag.kind==='bag'||drag.kind==='stash')&&smithOk(drag.ref)){
     const se=[document.elementFromPoint(gx,gy),document.elementFromPoint(drag.px,drag.py)].map(x=>x&&x.closest('[data-slot]')).find(x=>x&&+x.dataset.slot>=0);
     if(se){drag.target={type:'smith',slot:+se.dataset.slot};se.classList.add('over');overEls.push(se);return}}}
   // big sell / throw-away zone over the top panel

@@ -34,6 +34,7 @@ enrage_per_second = 0.15        # +15% enemy damage per second after that
 # power multiplier for tier 1..5
 # (damage, statuses, armor, heal, regen, max HP, gold)
 tier_mult         = 1, 2.2, 4.5, 9, 18, 36, 72          # tiers 6-7 only exist in Endless
+rip_tier_mult     = 1, 2, 3.6, 6, 9.5, 18, 30         # Rip Off Mode only: flatter middle (Hellsmith upgrades are cheap there), big jump at the top where upgrades cost a fortune
 # multiplier for percentage passives (sharpen, haste, cleanse) by tier
 passive_tier_mult = 1, 2, 3, 4, 5, 6, 7
 
@@ -162,6 +163,8 @@ hs_upgrade_price  = 0.6        # upgrade cost = item cost (forged: all parts) x 
 hs_pen_min        = 0.05       # Forge: base smaller than the material -> stats -5% (1 cell smaller) ...
 hs_pen_step       = 0.025      # ... -2.5% more per extra cell ...
 hs_pen_max        = 0.15       # ... at most -15%
+hs_crawler_forge_per_floor = 0.05   # Rip Off crawlers: chance per item to come forged (1 part of the same kind) = this x floor ...
+hs_crawler_forge_max       = 0.5    # ... capped here
 
 
 #====================================================================
