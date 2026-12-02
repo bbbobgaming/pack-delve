@@ -220,6 +220,7 @@ h1{margin:0;font-size:32px;letter-spacing:1px}
 .prows{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .hgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:10px}
 body.land .hgrid{grid-template-columns:repeat(4,1fr)}
+.smprev{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);font-size:11px;color:var(--gold);background:#0006;cursor:pointer}
 .hcard{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;text-align:center}
 .hcard:active{transform:scale(.97)}
 .hcard.last{border-color:var(--gold)}
@@ -1541,16 +1542,18 @@ function renderSmith(n){
       <div class="row" style="margin-top:6px"><button class="btn primary" id="bSmForge" ${r?'':'disabled'}>${L('⚒️ Forge')}</button>${r?`<button class="btn" id="bSmLook">${L('🔍 Result')}</button>`:''}</div>`;
   }
   st.innerHTML=`<div class="stTitle">${npcPortrait(ANIMS[HELLSMITH_SPRITE]?HELLSMITH_SPRITE:MERCHANT_SPRITE,.32)}${L('⚒️ Hellsmith')} <small style="margin-left:6px">${K}</small></div>`+body;
-  st.querySelectorAll('[data-slot]').forEach(el=>{const k=+el.dataset.slot;if(k>=0&&!n.done)el.onclick=()=>smithPick(n,k)});
+  // preview of the forged item (the 🔍 button or a tap on the Result grid)
+  const preview=()=>{const r=forgeResult(n);if(r){computeAdj();$('#sheet').innerHTML=itemHead(r.res)+`<div class="idesc">${describe(r.res,false)}</div><div class="row"><button class="btn" id="sClose">${L('Close')}</button></div>`;$('#sheet').classList.add('on');$('#sClose').onclick=closeSheet}};
+  st.querySelectorAll('[data-slot]').forEach(el=>{const k=+el.dataset.slot;if(k>=0&&!n.done)el.onclick=()=>smithPick(n,k);else if(k<0){el.style.cursor='pointer';el.onclick=preview}});
   const fb=$('#bSmForge');if(fb)fb.onclick=()=>doForge(n);
-  const lk=$('#bSmLook');if(lk)lk.onclick=()=>{const r=forgeResult(n);if(r){computeAdj();$('#sheet').innerHTML=itemHead(r.res)+`<div class="idesc">${describe(r.res,false)}</div><div class="row"><button class="btn" id="sClose">${L('Close')}</button></div>`;$('#sheet').classList.add('on');$('#sClose').onclick=closeSheet}};
+  const lk=$('#bSmLook');if(lk)lk.onclick=preview;
   const ub=$('#bSmUp');if(ub)ub.onclick=()=>smithUpgrade(n);
 }
 function smithPick(n,k){
   const taken=n.pick.filter((u,i)=>i!==k),c=allItems().filter(i=>smithOk(i)&&!taken.includes(i.uid));
   if(!c.length){toast(L('No items to forge'));return}
   choiceModal(L('⚒️ Hellsmith'),L('Choose an item (bag or inventory).'),c.map(it=>({icon:miniHTML(it,40),name:esc(itemName(it)),desc:L('Tier {0} · {1} cells',it.tier,ITEMS[it.t].n)+(run.bag.items.includes(it)?' · 🎒':' · 📦')})),
-    j=>{n.pick[k]=c[j].uid;saveRun();renderGame()});
+    j=>{n.pick[k]=c[j].uid;saveRun();renderGame()},true);
 }
 function doForge(n){
   const r=forgeResult(n);if(!r)return;
@@ -1561,9 +1564,12 @@ function doForge(n){
 function smithUpgrade(n){
   const c=allItems().filter(i=>smithOk(i)&&i.tier<maxTier());if(!c.length){toast(L('Nothing to upgrade'));return}
   choiceModal(L('⬆️ Hellsmith upgrade'),L('{0} upgrades left. Pick an item to raise by one tier.',n.ups-n.used),
-    c.map(it=>{const p=upCost(it)(n);return {icon:miniHTML(it,40),name:esc(itemName(it)),desc:L('Tier {0} → {1}',it.tier,it.tier+1)+' · '+(p?'🪙'+p:L('FREE'))+(run.gold<p?' · '+L('not enough gold'):'')}}),
+    c.map((it,k)=>{const p=upCost(it)(n);return {icon:miniHTML(it,40),name:esc(itemName(it))+` <span class="smprev" data-prev="${k}">👁 ${L('Preview')}</span>`,desc:L('Tier {0} → {1}',it.tier,it.tier+1)+' · '+(p?'🪙'+p:L('FREE'))+(run.gold<p?' · '+L('not enough gold'):'')}}),
     j=>{const it=c[j],p=upCost(it)(n);if(run.gold<p){toast(L('Not enough gold'));return}run.gold-=p;it.tier++;n.used++;popUid=it.uid;
-      toast(L('{0} → tier {1}',itemName(it),it.tier));saveRun();renderGame()});
+      toast(L('{0} → tier {1}',itemName(it),it.tier));saveRun();renderGame()},true);
+  // 👁 Preview: the item's stats one tier up, then back to the list
+  $('#modalBox').querySelectorAll('[data-prev]').forEach(el=>el.onclick=e=>{e.stopPropagation();const it=c[+el.dataset.prev],nx={...it,tier:it.tier+1};computeAdj();
+    modal(itemHead(nx)+`<div class="idesc">${describe(nx,false)}</div>`,[{t:L('Back'),cls:'primary',f:()=>smithUpgrade(n)}])});
 }
 /* landscape: the bag is drawn turned a quarter (counter-clockwise), so it is always 6 cells tall and grows to the right.
    The bag itself (positions, rotations, adjacency) is unchanged; only the drawing and the drag mapping turn. */
@@ -1706,6 +1712,7 @@ function addPeek(){
 }
 $('#peekBack').onclick=()=>{PEEK=false;closeSheet();$('#modal').classList.remove('peek');$('#peekBack').classList.remove('on')};
 function modal(html,buttons){
+  MODAL_CANCEL=false;
   $('#modalBox').innerHTML=html+'<div class="mbtns">'+buttons.map((b,k)=>`<button class="btn ${b.cls||''}" data-k="${k}" ${b.disabled?'disabled':''}>${b.t}</button>`).join('')+'</div>';
   $('#modal').classList.add('on');addPeek();
   $('#modalBox').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{$('#modal').classList.remove('on');buttons[+b.dataset.k].f()});
@@ -1902,10 +1909,14 @@ function applyBC(o){
   }
   toast(msg);finishNode();
 }
-function choiceModal(title,sub,opts,onPick){
+// cancelable: a Cancel button, and tapping outside the popup closes it (only for optional picks)
+var MODAL_CANCEL=false;   // var: modal() may run before this line during start-up
+function choiceModal(title,sub,opts,onPick,cancelable=false){
   $('#modalBox').innerHTML=`<h2>${title}</h2><p class="c">${sub}</p><div class="mbtns">`+
-    opts.map((o,k)=>`<button class="btn choice" data-c="${k}"><span class="ci">${o.icon}</span><span>${o.name}<small>${o.desc}</small></span></button>`).join('')+'</div>';
-  $('#modal').classList.add('on');addPeek();
+    opts.map((o,k)=>`<button class="btn choice" data-c="${k}"><span class="ci">${o.icon}</span><span>${o.name}<small>${o.desc}</small></span></button>`).join('')+'</div>'+
+    (cancelable?`<div class="mbtns" style="margin-top:8px"><button class="btn" id="mCancel">${L('Cancel')}</button></div>`:'');
+  $('#modal').classList.add('on');addPeek();MODAL_CANCEL=cancelable;
+  if(cancelable)$('#mCancel').onclick=()=>{$('#modal').classList.remove('on');MODAL_CANCEL=false};
   $('#modalBox').querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>{$('#modal').classList.remove('on');onPick(+b.dataset.c)});
 }
 function bcModal(){
@@ -2603,12 +2614,17 @@ $('#bHow').onclick=()=>show('how');
 $('#bHowBack').onclick=goHome;
 $('#bCredits').onclick=()=>show('credits');
 $('#bCreditsBack').onclick=goHome;
+// tap the dark area around a cancelable popup to close it
+$('#modal').addEventListener('click',e=>{if(e.target===$('#modal')&&MODAL_CANCEL){$('#modal').classList.remove('on');MODAL_CANCEL=false}});
 $('#bMain').onclick=()=>{
   if(run.loot.length){openDrop();return}
   if(run.boonsDue>0){boonModal();return}
   const n=node();if(!n){pathModal();return}
   if(n.type==='enemy'&&!n.cleared)startBattle();
   else if(MODAL_NODES.includes(n.type)&&!n.done)openNodeModal();
+  // Hellsmith left unused (nothing forged / no upgrade taken): ask first
+  else if(n.type==='hellsmith'&&!(n.kind==='upgrade'?n.used>0:n.done))
+    modal(`<h2>${L('⚒️ Hellsmith')}</h2><p class="c">${L('Leave the Hellsmith without using the forge?')}</p>`,[{t:L('Stay'),cls:'primary',f:()=>{}},{t:L('Leave anyway'),f:advance}]);
   else advance();
 };
 $('#bSpeed').onclick=()=>{meta.speed=meta.speed>=4?1:meta.speed*2;saveMeta();$('#bSpeed').textContent='⏩ '+meta.speed+'x'};
