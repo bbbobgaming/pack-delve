@@ -623,14 +623,14 @@ const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max
   tier_mult:[1,2.2,4.5,9,18,36,72],rip_tier_mult:[1,2,3.6,6,9.5,18,30],passive_tier_mult:[1,2,3,4,5,6,7],monster_strength:1,late_growth_from:8,late_hp_growth:1.25,late_dmg_growth:1.18,late_crawler_power:[1],monster_hp_growth:1.25,monster_dmg_growth:1.18,boss_floors:[3,5,8],boss_hp_mult:2.6,boss_dmg_mult:1.3,
   win_gold_base:10,win_gold_per_room:2,boss_gold:20,embers_per_win:0,embers_per_crawler:2,embers_boss_per_floor:2,sell_fraction:.5,
   tier_odds_floor1:[94,5.8,.18,.03,.002,.000008,.00000004],tier_odds_growth:[1,1.65,2.3,2.55,3.1,4.2,5.5],monster_room_growth:.04,
-  double_drop_chance:.2,bag_price_fights:3,merchant_from_floor:2,
+  double_drop_chance:.2,bag_row_price:[60,120,220,360,550,800],merchant_from_floor:2,
   path_min_length:3,path_max_length:7,fork_options:3,guaranteed_merchant_floors:[2],guaranteed_merchant_items:10,merchant_items_min:10,merchant_items_max:15,shop_grid_w:10,shop_grid_h:6,size_mult:1.12,
   campfire_heal:.5,merchant_price_mult:1,potion_refill_cost:12,boss_potion_charges:1,walk_seconds:2,final_floor:10,final_embers:30,shadow_chance:.3,shadow_max:60,endless_min_tier:2,endless_floor_embers:3,endless_crawler_boss_from:16,crawler_from_floor:3,crawler_share_start:.2,crawler_share_end:.95,crawler_hp:40,crawler_items_base:2,crawler_items_per_floor:1.2,crawler_power:.85,crawler_drops:2,crawler_best_chance:.1,crawler_bag_snatch:.3,final_boss_hp_mult:2,final_boss_items_mult:1.5,
   reroll_cost_per_floor:4,reroll_cost_growth:1.5,merchant_pity_fights:10,difficulty_levels:4,difficulty_monster_step:.1,difficulty_rarity_step:.1,difficulty_embers_step:.2,tier_rate_mult:1,tier_price:[1,2.2,4.7,10.3,24,52,115],
   rip_bag_width:7,rip_bag_height:4,rip_hands:2,rip_xp_kill:10,rip_xp_floor:.25,rip_xp_crawler:2,rip_xp_boss:3,rip_xp_base:20,rip_xp_step:7,rip_lv_min:.01,rip_lv_max:.02,rip_trait_every:5,
   crit_base:.05,crit_dmg_base:.5,crit_soft:.5,crit_cap:.7,dodge_soft:.35,dodge_cap:.5,rip_q_min:.8,rip_q_max:1.2,rip_extra_chance:.25,rip_random_mult:2.2,
   hs_rate_mult:1.5,hs_crawler_forge_per_floor:.05,hs_crawler_forge_max:.5,hs_pity_fights:10,hs_upgrades_min:3,hs_upgrades_max:5,hs_upgrade_price:.6,hs_pen_min:.05,hs_pen_step:.025,hs_pen_max:.15};
-const LIST_SETTINGS=['guaranteed_merchant_floors','boss_floors','late_crawler_power'];
+const LIST_SETTINGS=['guaranteed_merchant_floors','boss_floors','late_crawler_power','bag_row_price'];
 const DEFAULT_STATUS={poison:{icon:'🧪',damage_per_stack:.5,decay:.05},burn:{icon:'🔥',damage_per_stack:1,decay:.3},
   bleed:{icon:'🩸',damage_per_stack:.8,decay:.12,hit_tick:.5},blind:{icon:'🙈',miss_chance:.35,max:6},hinder:{icon:'🐌',slow:.35,max:6},regen:{icon:'💚',heal_per_stack:1,decay:.1}};
 const RELIC_FIELDS=['enemy_dmg_pct','dmg_taken_pct','shop_price_pct','all_damage','all_speed','start_armor_pct','gold_pct','max_hp_pct','self_bleed','self_poison','self_burn','self_blind','self_hinder','enemy_power'];
@@ -640,7 +640,7 @@ const ITEM_NUM=[...CHARM_FIELDS,...RIP_FIELDS,'dot_reduce','cost','weight','cool
 const MON_NUM=['hp','damage','cooldown','armor','regen_pct','poison','burn','bleed','blind','hinder','weight'];
 const UPG_EFFECTS=['max_hp','start_gold','bag_size','bag_max_height','drop_luck','lives','stash_cells'];
 const BC_EFFECTS=['heal','max_hp','upgrade_item','choose_upgrade','bag_grow','bag_grow_both','potion_charge','potion_max','gold','gold_pct','start_armor_pct','remove_curses','damage','gold_loss','seal_item','next_fight_status','enemy_buff','max_hp_temp','damage_current','steal_item','mimic','toll'];
-const BOON_EFFECTS=['dmg_flat','dodge','ward','armor_flat','dmg_pct','big_dmg_pct','small_dmg_pct','haste_pct','adj_pct','first_strike','boss_dmg_pct','high_hp_dmg','quick_start','poison_plus','burn_plus','bleed_plus','blind_plus','hinder_plus','dot_pct','bleed_pct','poison_decay','burn_decay','regen_start','heal_pct','max_hp_flat','max_hp_pct','armor_pct','start_armor_pct','dot_resist','dmg_taken','thorns','lifesteal','second_wind','debuff_decay','enrage_delay','potion_heal','potion_charge','potion_threshold','boss_refill','win_charge','gold_pct','shop_discount','free_reroll','shop_slot','sell_pct','loot_luck','double_drop','crawler_drop','bag_row','stash_plus','campfire_plus','extra_arm','crit','crit_dmg','riposte','xp_pct','shield_pct','shield_heal','timed_pct','twin_speed','board_shield','smith_free','forgemaster'];
+const BOON_EFFECTS=['dmg_flat','dodge','ward','armor_flat','dmg_pct','big_dmg_pct','small_dmg_pct','haste_pct','adj_pct','first_strike','boss_dmg_pct','high_hp_dmg','quick_start','poison_plus','burn_plus','bleed_plus','blind_plus','hinder_plus','dot_pct','bleed_pct','poison_decay','burn_decay','regen_start','heal_pct','max_hp_flat','max_hp_pct','armor_pct','start_armor_pct','dot_resist','dmg_taken','thorns','lifesteal','second_wind','debuff_decay','enrage_delay','potion_heal','potion_charge','potion_threshold','boss_refill','win_charge','gold_pct','shop_discount','free_reroll','shop_slot','sell_pct','loot_luck','double_drop','crawler_drop','bag_row','bag_width_to','stash_plus','campfire_plus','extra_arm','crit','crit_dmg','riposte','xp_pct','shield_pct','shield_heal','timed_pct','twin_speed','board_shield','smith_free','forgemaster'];
 
 function loadData(){
   const errors=[],D={S:JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),ST:JSON.parse(JSON.stringify(DEFAULT_STATUS)),ITEMS:{},MONSTERS:[],UPG:[],PATHS:[],BLESS:[],CURSE:[],SACRED:[],BOONS:[],MINOR:[],HEROES:[],errors};
@@ -750,7 +750,7 @@ function loadData(){
     const ef=(s.effect||'').split(',').map(x=>x.trim()).filter(Boolean),am=(s.amount||'').split(',').map(x=>num(x.trim(),w+' → amount'));
     if(!ef.length||ef.some(e=>!BOON_EFFECTS.includes(e))){errors.push(`${w}: effect must be among ${BOON_EFFECTS.join(', ')}`);continue}
     if(am.length!==ef.length){errors.push(`${w}: needs one amount per effect`);continue}
-    (kind==='boon'?D.BOONS:D.MINOR).push({id,rip_only:/^(yes|true|1)$/i.test(s.rip_only||''),name:s.name||id,pix:s.icon||'sparkle',fx:ef.map((k,i)=>[k,am[i]]),max:s.max?num(s.max,w):(kind==='minor'?999:1),weight:s.weight?num(s.weight,w):10});
+    (kind==='boon'?D.BOONS:D.MINOR).push({id,rip_only:/^(yes|true|1)$/i.test(s.rip_only||''),gift:/^(yes|true|1)$/i.test(s.gift||''),name:s.name||id,pix:s.icon||'sparkle',fx:ef.map((k,i)=>[k,am[i]]),max:s.max?num(s.max,w):(kind==='minor'?999:1),weight:s.weight?num(s.weight,w):10});
   }
   for(const id in sec.hero){
     const s=sec.hero[id],w=`hero.${id} (line ${s._line})`;
@@ -785,7 +785,7 @@ let meta=Object.assign({embers:0,best:0,speed:1,up:{}},store.get('pd2_meta',{}))
 const saveMeta=()=>store.set('pd2_meta',meta);
 const ulvl=id=>meta.up[id]||0;
 const upAmt=eff=>D.UPG.filter(u=>u.effect===eff).reduce((a,u)=>a+Math.min(ulvl(u.id),u.cost.length)*u.amount,0);
-const maxBW=()=>RIP()?S.rip_bag_width:S.max_bag_width,maxBH=()=>S.max_bag_height+upAmt('bag_max_height')+bn('bag_row');
+const maxBW=()=>Math.max(RIP()?S.rip_bag_width:S.max_bag_width,bn('bag_width_to')),maxBH=()=>S.max_bag_height+upAmt('bag_max_height')+bn('bag_row');
 // difficulty tiers: 0 = normal; each tier compounds monster strength and rarity, adds embers
 const diffLv=()=>(run&&run.diff)||0,diffMon=()=>Math.pow(1+S.difficulty_monster_step,diffLv()),
   diffRare=()=>Math.pow(1+S.difficulty_rarity_step,diffLv()),diffEmb=em=>{const x=em*(1+S.difficulty_embers_step*diffLv());return Math.floor(x)+(Math.random()<x%1?1:0)};
@@ -1411,7 +1411,8 @@ function growBag(){
   return L('Your bag grew to {0}×{1}!',b.w,b.h);
 }
 function addCharges(n){let g=0;for(const p of allItems().filter(isPotion)){const a=Math.min(n-g,maxCharges(p)-p.charges);if(a>0){p.charges+=a;g+=a}if(g>=n)break}return g}
-const bagPrice=()=>Math.round(S.bag_price_fights*(S.win_gold_base+S.win_gold_per_room*run.room)*(run.bag.w*run.bag.h)/(S.start_bag_width*S.start_bag_height));
+// price of the next row: fixed per bag size (bag_row_price[0] = the row after the starting height); past the list each row costs x1.5 more
+const bagPrice=()=>{const P=S.bag_row_price,i=Math.max(0,run.bag.h-S.start_bag_height);return Math.round(i<P.length?P[i]:P[P.length-1]*Math.pow(1.5,i-P.length+1))};
 const rerollCost=n=>{const r=(n&&n.rerolls)||0,f=bn('free_reroll');return r<f?0:Math.round(S.reroll_cost_per_floor*run.floor*Math.pow(S.reroll_cost_growth,r-f))};
 
 /* =================== ANIMATED FIGHTERS (LootStrike strips) =================== */
@@ -2094,6 +2095,7 @@ const BOON_TEXT={
   double_drop:a=>L('{0} chance of a second drop',spct(a)),
   crawler_drop:a=>L('take {0} more item from crawlers',a),
   bag_row:a=>L('bag +{0} row',a),
+  bag_width_to:a=>L('bag widens to {0} cells',a),
   stash_plus:a=>L('+{0} inventory cells',a),
   campfire_plus:a=>L('campfires heal {0} more',pct(a)),
   extra_arm:a=>L('+{0} weapon hand',a),crit:a=>L('{0} crit rate',spct(a)),crit_dmg:a=>L('{0} crit damage',spct(a)),
@@ -2106,7 +2108,7 @@ const boonDesc=(b,n=1)=>b.fx.map(([k,a])=>BOON_TEXT[k](+(a*n).toFixed(3))).join(
 const boonCount=()=>run?[run.boons,run.minors].reduce((t,o)=>t+Object.values(o||{}).reduce((a,n)=>a+n,0),0):0;
 function boonModal(){
   if(!run.boonOffer||!run.boonOffer.length){   // keep the offer in the save so a reload can't reroll it
-    run.boonOffer=pickDistinct(D.BOONS.filter(b=>(run.boons[b.id]||0)<b.max&&(RIP()||!b.rip_only)),3).map(b=>b.id);saveRun()}
+    run.boonOffer=pickDistinct(D.BOONS.filter(b=>!b.gift&&(run.boons[b.id]||0)<b.max&&(RIP()||!b.rip_only)),3).map(b=>b.id);saveRun()}
   const opts=run.boonOffer.map(id=>D.BOONS.find(b=>b.id===id)).filter(Boolean);
   if(!opts.length){run.boonsDue=0;run.boonOffer=null;saveRun();openNodeModal();return}
   choiceModal(PI('sparkle',28)+' '+L('Choose a Boon'),L('It lasts for the whole run.'),
@@ -2626,8 +2628,11 @@ function endBattle(win){
     // Tier 2+: you may keep this run going into Endless mode (floor 11 and deeper)
     if((dl>=S.endless_min_tier||RIP())&&!run.endless){
       run.hp=Math.max(1,B.H.hp);n.cleared=true;phase='prep';saveRun();
-      setTimeout(()=>modal(`<h2>${L('🏆 Dungeon Conquered!')}</h2>`+body+`<p class="c"><b>${L('∞ Endless mode')}</b><br><small>${L('Keep this run and go deeper: floor 11 and beyond, bosses every 2 floors, crawler bosses from floor {0}, tier 6 and 7 items, embers for every floor.',S.endless_crawler_boss_from)}</small></p>`,
-        [{t:L('∞ Go deeper (Endless)'),cls:'primary',f:()=>{run.endless=true;run.boonsDue=(run.boonsDue||0)+1;saveRun();renderGame();toast(L('∞ Endless mode: the dungeon goes on'));setTimeout(openNodeModal,200)}},
+      setTimeout(()=>modal(`<h2>${L('🏆 Dungeon Conquered!')}</h2>`+body+`<p class="c"><b>${L('∞ Endless mode')}</b><br><small>${L('Keep this run and go deeper: floor 11 and beyond, bosses every 2 floors, crawler bosses from floor {0}, tier 6 and 7 items, embers for every floor.',S.endless_crawler_boss_from)+'<br>'+L('Free boon: 🎒 Endless Pack, your bag widens to {0} cells.',8)}</small></p>`,
+        [{t:L('∞ Go deeper (Endless)'),cls:'primary',f:()=>{run.endless=true;run.boonsDue=(run.boonsDue||0)+1;
+          // free Endless Pack boon: the bag widens to 8 right away (new empty cells on the right; items stay put)
+          if(D.BOONS.some(b=>b.id==='endless_pack')&&!run.boons.endless_pack){run.boons.endless_pack=1;calcBoons();run.bag.w=Math.max(run.bag.w,maxBW())}
+          saveRun();renderGame();toast(L('∞ Endless mode: the dungeon goes on')+(run.boons.endless_pack?' · '+L('🎒 Endless Pack: your bag is now {0}×{1}',run.bag.w,run.bag.h):''));setTimeout(openNodeModal,200)}},
          {t:L('🏆 Claim victory'),f:claim}]),600);
       return;
     }

@@ -80,7 +80,7 @@ double_drop_chance     = 0.20   # chance of a 2nd item after a win
 
 # bag growth: first merchant gives 1 free row or column; later buy at merchants,
 # Sacred Shrine (Giant's Pack), and +1 after the first boss.
-bag_price_fights    = 3     # bag upgrade price = this many fights of gold x (bag cells / starting cells)
+bag_row_price       = 60, 120, 220, 360, 550, 800   # gold for the 5th, 6th, 7th, 8th, 9th, 10th row (depends only on bag size, not the floor)
 
 # --- dungeon map ---
 # 1 floor = 1 path of rooms. After a path ends you pick the next one.
@@ -1680,6 +1680,8 @@ cost   = 10, 20, 30, 40
 #   double_drop    +x chance of a second drop
 #   crawler_drop   take x more items from crawlers
 #   bag_row        bag +x rows (also raises the max)
+#   bag_width_to   bag widens to x cells (Endless Pack)
+#  gift = yes: never offered in boon picks, only given by the game
 #   stash_plus     +x inventory cells
 #   campfire_plus  campfires heal +x of max HP
 #====================================================================
@@ -1985,6 +1987,13 @@ effect = bag_row
 amount = 1
 max    = 3
 weight = 14
+
+[boon.endless_pack]
+name   = Endless Pack
+icon   = bag
+effect = bag_width_to       # the bag widens to this many cells (6 -> 8; Rip Off 7 -> 8)
+amount = 8
+gift   = yes                # never offered: given free when you go into Endless mode
 
 [boon.storeroom]
 name   = Storeroom
