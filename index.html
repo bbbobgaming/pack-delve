@@ -427,7 +427,7 @@ body.rip.land.heroOpen #heroTab,body.rip.land.enemyOpen #enemyTab{border-color:v
       <p><b>🧙 Merchants.</b> Tap an item to 🔒 <b>freeze</b> it: rerolls skip it, and it waits for you at the next merchant. 🎲 <b>Reroll</b> costs gold (more each time at the same merchant). After 10 fights without a merchant, one is sure to appear. A gold ▲ means you already own that item. Bags grow up to 10×10; the Frame Extension upgrade adds rows.</p>
       <p><b>☠️ Difficulty.</b> Beat floor 10 to unlock the next tier (up to Tier 4). Each tier: monsters +10%, better loot +10%, embers +20%.</p>
       <p><b>❤️ HP & lives.</b> HP does not refill after a win: it carries over, so use your potion. 🔥 The Dark Tunnel always ends at a campfire that heals 50%. A defeat costs lives (more deeper down): you go back to the last fork, heal fully, and that path is blocked.</p>
-      <p><b>Statuses:</b> 🧪 Poison (long, weak DoT) · 🔥 Burn (short, strong DoT) · 🩸 Bleed (hurts each time the target acts) · 🙈 Blind (attacks may miss) · 🐌 Hinder (slower recharge) · 💚 Regen (heal over time).</p>
+      <p><b>Statuses:</b> 🧪 Poison (long, weak DoT) · 🔥 Burn (short, strong DoT) · 🩸 Bleed (hurts each time the target acts, and ruptures for half a tick whenever a hit gets through) · 🙈 Blind (attacks may miss) · 🐌 Hinder (slower recharge) · 💚 Regen (heal over time).</p>
       <p><b>🗡️ Crawlers.</b> From floor 3, rival adventurers start to appear instead of monsters (almost all enemies by floor 10). They carry a real bag of items that fight like yours. Tap one before the fight to inspect its bag. Beat it to take 2 random items from its bag.</p>
       <p><b>👑 Bosses.</b> A boss monster waits at the end of floors 3, 5 and 8. Beat one to choose a Boon. The <b>final boss</b>, the strongest crawler of all, waits at the end of floor 10. Beat it to conquer the dungeon. Fights longer than 25s make the enemy <b>enraged</b>.</p>
       <p><b>✨ Boons.</b> At the start of a run and after each boss, choose 1 of 3 Boons: power-ups that last the whole run. Tap ✨ in the top bar to see yours.</p>
@@ -619,7 +619,7 @@ const SN=k=>L(k); // status name (poison, burn, ...)
 
 /* =================== DATA LOADING =================== */
 const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max_bag_height:8,stash_cells:60,lives:10,
-  life_loss:[[1,1],[3,2],[6,3]],hero_hp:40,fist_damage:4,fist_cooldown:1,heal_after_fight:0,start_gold:0,start_items:['potion'],start_weapons:['dagger','venom_dagger','serrated_blade','ember_wand','spear'],enrage_after:25,sudden_death_at:40,sudden_death_step:.01,enrage_per_second:.15,
+  life_loss:[[1,1],[3,2],[6,3]],hero_hp:40,fist_damage:4,fist_cooldown:1,heal_after_fight:0,start_gold:0,start_items:['potion'],start_weapons:['dagger','venom_dagger','serrated_blade','ember_wand','spear'],enrage_after:25,cleanse_soft:.5,cleanse_cap:.7,sudden_death_at:40,sudden_death_step:.01,enrage_per_second:.15,
   tier_mult:[1,2.2,4.5,9,18,36,72],rip_tier_mult:[1,2,3.6,6,9.5,18,30],passive_tier_mult:[1,2,3,4,5,6,7],monster_strength:1,late_growth_from:8,late_hp_growth:1.25,late_dmg_growth:1.18,late_crawler_power:[1],monster_hp_growth:1.25,monster_dmg_growth:1.18,boss_floors:[3,5,8],boss_hp_mult:2.6,boss_dmg_mult:1.3,
   win_gold_base:10,win_gold_per_room:2,boss_gold:20,embers_per_win:0,embers_per_crawler:2,embers_boss_per_floor:2,sell_fraction:.5,
   tier_odds_floor1:[94,5.8,.18,.03,.002,.000008,.00000004],tier_odds_growth:[1,1.65,2.3,2.55,3.1,4.2,5.5],monster_room_growth:.04,
@@ -632,11 +632,11 @@ const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max
   hs_rate_mult:1.5,hs_crawler_forge_per_floor:.05,hs_crawler_forge_max:.5,hs_pity_fights:10,hs_upgrades_min:3,hs_upgrades_max:5,hs_upgrade_price:.6,hs_pen_min:.05,hs_pen_step:.025,hs_pen_max:.15};
 const LIST_SETTINGS=['guaranteed_merchant_floors','boss_floors','late_crawler_power'];
 const DEFAULT_STATUS={poison:{icon:'🧪',damage_per_stack:.5,decay:.05},burn:{icon:'🔥',damage_per_stack:1,decay:.3},
-  bleed:{icon:'🩸',damage_per_stack:.6,decay:.15},blind:{icon:'🙈',miss_chance:.35,max:6},hinder:{icon:'🐌',slow:.35,max:6},regen:{icon:'💚',heal_per_stack:1,decay:.1}};
+  bleed:{icon:'🩸',damage_per_stack:.8,decay:.12,hit_tick:.5},blind:{icon:'🙈',miss_chance:.35,max:6},hinder:{icon:'🐌',slow:.35,max:6},regen:{icon:'💚',heal_per_stack:1,decay:.1}};
 const RELIC_FIELDS=['enemy_dmg_pct','dmg_taken_pct','shop_price_pct','all_damage','all_speed','start_armor_pct','gold_pct','max_hp_pct','self_bleed','self_poison','self_burn','self_blind','self_hinder','enemy_power'];
 const CHARM_FIELDS=['charm_burn_plus','charm_burn_pct','charm_poison_plus','charm_poison_pct','charm_bleed_plus','charm_bleed_pct','charm_hinder_vuln','charm_blind_vuln'];
 const RIP_FIELDS=['rip_crit','rip_dodge','rip_speed','rip_atk','rip_hp','rip_critdmg','rip_timed'];
-const ITEM_NUM=[...CHARM_FIELDS,...RIP_FIELDS,'cost','weight','cooldown','damage','poison','burn','bleed','blind','hinder','armor','heal','regen','cleanse','max_hp','sharpen','haste','gold','charges','heal_pct','auto_below','immune','sprite_angle',...RELIC_FIELDS];
+const ITEM_NUM=[...CHARM_FIELDS,...RIP_FIELDS,'dot_reduce','cost','weight','cooldown','damage','poison','burn','bleed','blind','hinder','armor','heal','regen','cleanse','max_hp','sharpen','haste','gold','charges','heal_pct','auto_below','immune','sprite_angle',...RELIC_FIELDS];
 const MON_NUM=['hp','damage','cooldown','armor','regen_pct','poison','burn','bleed','blind','hinder','weight'];
 const UPG_EFFECTS=['max_hp','start_gold','bag_size','bag_max_height','drop_luck','lives','stash_cells'];
 const BC_EFFECTS=['heal','max_hp','upgrade_item','choose_upgrade','bag_grow','bag_grow_both','potion_charge','potion_max','gold','gold_pct','start_armor_pct','remove_curses','damage','gold_loss','seal_item','next_fight_status','enemy_buff','max_hp_temp','damage_current','steal_item','mimic','toll'];
@@ -877,6 +877,8 @@ const potionMax=()=>(POTION?POTION.charges:2)+(run?run.mods.potion_max:0);
 
 let ADJ=new Map(),GLOB={},RG={};
 const rg=k=>RG[k]||0;
+// Magician's Robe style passive: poison / burn / bleed hurt the wearer less. dot_reduce = value at tier 7, curving down (sqrt); total capped at 75%
+const dotReduce=items=>Math.min(.75,items.reduce((a,it)=>{const d=ITEMS[it.t];return a+(d&&d.dot_reduce?d.dot_reduce*Math.sqrt(Math.min(it.tier,7)/7):0)},0));
 function computeAdj(){
   ADJ=new Map();GLOB={};RG={};
   if(RIP())for(const it of run.bag.items)for(const [k,v] of Object.entries(ripItemStats(it)))RG[k]=(RG[k]||0)+v;const {w,h}=run.bag,m=occMap();
@@ -888,6 +890,7 @@ function computeAdj(){
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=X+dx,ny=Y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const o=m[ny*w+nx];if(o&&o!==it)set.add(o)}}
     ADJ.set(it,[...set]);
   }
+  GLOB.dot_reduce=dotReduce(run.bag.items);
 }
 const glob=k=>GLOB[k]||0;
 // bigger items are a bit stronger: x size_mult for every cell beyond the first (compounding); never swing time
@@ -911,7 +914,7 @@ function stats(it,inBag){
   if(d.gold)s.gold=Math.round(d.gold*m);
   if(d.sharpen)s.sharpen=d.sharpen*pm;
   if(d.haste)s.haste=d.haste*pm;
-  if(d.cleanse)s.cleanse=Math.min(1,d.cleanse*pm);
+  if(d.cleanse)s.cleanse=cleanseCap(d.cleanse*pm);   // never a full cleanse: soft cap 50%, hard cap 70% (matching cure potions still clear all)
   if(it.forge){const pen=it.forge.pen||1,K=['damage','poison','burn','bleed','blind','hinder','armor','heal','regen','max_hp','gold'];
     for(const k of K)if(s[k])s[k]*=pen;
     const cds=d.cooldown&&dealsDmg?[d.cooldown]:[];
@@ -972,6 +975,7 @@ function describe(it,inBag){
      if(cf('charm_'+k+'_pct'))parts.push(L('Charm: your {1} deals <b>+{0}</b> damage.',pct(cf('charm_'+k+'_pct')),ST[k].icon+' '+SN(k)));}
    if(cf('charm_hinder_vuln'))parts.push(L('Charm: enemies you {1} take <b>+{0}</b> damage from your hits.',pct(cf('charm_hinder_vuln')),ST.hinder.icon+' '+SN('hinder')));
    if(cf('charm_blind_vuln'))parts.push(L('Charm: enemies you {1} take <b>+{0}</b> damage from your hits.',pct(cf('charm_blind_vuln')),ST.blind.icon+' '+SN('blind')));}
+  if(d.dot_reduce)parts.push(L('Passive: poison, burn and bleed hurt you <b>{0}</b> less.',pct(dotReduce([it]))));
   if(s.sharpen)parts.push(L('Passive: items it touches deal <b>+{0}</b> damage.',pct(s.sharpen)));
   if(s.haste)parts.push(L('Passive: items it touches act <b>+{0}</b> faster.',pct(s.haste)));
   if(s.gold)parts.push(L('Passive: <b>+{0}</b> gold after each win.',s.gold));
@@ -986,6 +990,7 @@ const maxHp=()=>{computeAdj();const base=S.hero_hp+upAmt('max_hp')+bn('max_hp_fl
 const LV_STATS=['hp','atk','spd','crit','dodge','shield'];   // crit damage only comes from boons
 const LV_NAME={hp:'Max HP',atk:'Atk',spd:'Speed',crit:'Crit rate',critdmg:'Crit damage',dodge:'Dodge',shield:'Shield'};
 const lvm=k=>RIP()&&run.lvb?1+(run.lvb[k]||0):1;
+const cleanseCap=x=>softCap(x,S.cleanse_soft,S.cleanse_cap);
 const softCap=(x,soft,cap)=>x<=soft?x:Math.min(cap,soft+(x-soft)/2);   // counts half past the soft cap
 const xpNeed=lv=>Math.round(S.rip_xp_base+S.rip_xp_step*(lv-1));
 const heroSpd=()=>{const h=heroOf()||{};return (h.rip_speed||1)*(1+rg('speed'))*lvm('spd')};
@@ -1372,7 +1377,7 @@ function crawlerStats(e,it){
   for(const k of ['damage','poison','burn','bleed'])if(d[k])s[k]=d[k]*m*dmul*p;
   for(const k of ['blind','hinder'])if(d[k])s[k]=d[k]*m;
   for(const k of ['armor','heal','regen'])if(d[k])s[k]=d[k]*m*p;
-  if(d.cleanse)s.cleanse=Math.min(1,d.cleanse*S.passive_tier_mult[it.tier-1]);
+  if(d.cleanse)s.cleanse=cleanseCap(d.cleanse*S.passive_tier_mult[it.tier-1]);
   // forged (Hellsmith parts, also on Shadows): same rules as the hero's forged items
   if(it.forge){const pen=it.forge.pen||1,K=['damage','poison','burn','bleed','blind','hinder','armor','heal','regen'];
     for(const k of K)if(s[k])s[k]*=pen;
@@ -2400,6 +2405,7 @@ function startBattle(){
     for(const a of B.acts){a.s={...a.s};if(a.fist)a.s.cd/=R.spd;if(a.s.armor)a.s.armor*=R.shield;if(a.fist||(a.it&&isWeaponD(ITEMS[a.it.t]))){a.weapon=true;if(a.s.damage)a.s.damage+=R.atk}}}
   B.potions=run.bag.items.filter(isPotion);
   B.cures=run.bag.items.filter(i=>ITEMS[i.t].cures);checkCures();
+  B.E.dotr=e.crawler?dotReduce(e.items):0;   // a crawler's robe shrugs off your DoTs the same way
   if(e.crawler)for(const it of e.items){const s=crawlerStats(e,it);if(s.armor)B.E.armor+=s.armor;if(s.cd)B.cacts.push({it,s,timer:Math.random()*s.cd*.3})}
   updateBars();last=performance.now();requestAnimationFrame(tick);
 }
@@ -2431,11 +2437,12 @@ const enrAt=()=>S.enrage_after+bn('enrage_delay'),enrage=()=>B.t>enrAt()?1+(B.t-
 function dodged(){const c=B&&B.rip?B.rip.dodge:Math.min(.25,bn('dodge'));if(c>0&&Math.random()<c){if(B&&B.rip&&bn('riposte'))B.ripo=true;floatTxt('h',L('dodge'),'#9fe0ff');return true}return false}
 // Second Wind boon: once per fight, come back from 0 HP
 function heroDown(){const H=B.H;if(H.hp>0)return false;const sw=bn('second_wind');if(sw>0&&!B.sw){B.sw=true;H.hp=H.max*sw;floatTxt('h','✨ +'+fmt(H.hp),'#fff');return false}return true}
+const dotTaken=()=>Math.max(0,1-bn('dot_resist')-glob('dot_reduce'));   // share of poison / burn / bleed damage the hero still takes
 function dotTick(U,dt,side){
   // boons: your DoTs on the enemy hit harder / last longer; debuffs on you hurt less / fade faster
   const me=side==='h',fade=me?1+bn('debuff_decay'):1,pd=me?fade:Math.max(.1,1-bn('poison_decay')),bd=me?fade:Math.max(.1,1-bn('burn_decay'));
   // on the enemy: Virulence boon + Cinder / Venom charms; on you: Antitoxin boon
-  const pm=me?Math.max(0,1-bn('dot_resist')):1+bn('dot_pct')+glob('charm_poison_pct')+rg('vuln_poison'),bm=me?Math.max(0,1-bn('dot_resist')):1+bn('dot_pct')+glob('charm_burn_pct')+rg('vuln_burn');
+  const pm=me?dotTaken():(1+bn('dot_pct')+glob('charm_poison_pct')+rg('vuln_poison'))*(1-(U.dotr||0)),bm=me?dotTaken():(1+bn('dot_pct')+glob('charm_burn_pct')+rg('vuln_burn'))*(1-(U.dotr||0));
   const st=U.st,dPo=st.poison*ST.poison.damage_per_stack*dt*pm,dBu=st.burn*ST.burn.damage_per_stack*dt*bm,d=dPo+dBu,hl=st.regen*ST.regen.heal_per_stack*dt;
   {const k=me?'inn':'out';lgAdd(k,'🧪 '+SN('poison'),dPo);lgAdd(k,'🔥 '+SN('burn'),dBu);if(me&&B.dp){B.dp.po+=dPo;B.dp.bu+=dBu}}
   st.poison*=Math.max(0,1-ST.poison.decay*pd*dt);st.burn*=Math.max(0,1-ST.burn.decay*bd*dt);st.regen*=Math.max(0,1-ST.regen.decay*dt);
@@ -2447,8 +2454,16 @@ function dotTick(U,dt,side){
 }
 function bleedOnAct(U,side){
   if(U.st.bleed<=0)return;
-  const d=U.st.bleed*ST.bleed.damage_per_stack*(side==='h'?Math.max(0,1-bn('dot_resist')):1+bn('bleed_pct')+glob('charm_bleed_pct')+rg('vuln_bleed'));U.hp-=d;U.st.bleed*=1-ST.bleed.decay;
+  const d=U.st.bleed*ST.bleed.damage_per_stack*(side==='h'?dotTaken():(1+bn('bleed_pct')+glob('charm_bleed_pct')+rg('vuln_bleed'))*(1-(U.dotr||0)));U.hp-=d;U.st.bleed*=1-ST.bleed.decay;
   floatTxt(side,'🩸-'+fmt(d),'#ff6b6b');lgAdd(side==='h'?'inn':'out','🩸 '+SN('bleed'),d);blog(side==='h'?L('Bleed hurts you: -{0}',fmt(d)):L('Enemy bleeds: -{0}',fmt(d)),side==='h'?'bad':'');
+}
+// Open Wounds: a hit that gets through on a bleeding unit ruptures it for hit_tick x one bleed tick (stacks fade a little)
+function bleedRupture(U,side){
+  if(!(U.st.bleed>0)||!(ST.bleed.hit_tick>0))return;
+  const d=U.st.bleed*ST.bleed.damage_per_stack*ST.bleed.hit_tick*(side==='h'?dotTaken():(1+bn('bleed_pct')+glob('charm_bleed_pct')+rg('vuln_bleed'))*(1-(U.dotr||0)));
+  U.hp-=d;U.st.bleed*=1-ST.bleed.decay*ST.bleed.hit_tick;if(U.st.bleed<.1)U.st.bleed=0;
+  floatTxt(side,'🩸-'+fmt(d),'#ff4f4f');lgAdd(side==='h'?'inn':'out','🩸 '+SN('bleed'),d);
+  blog(side==='h'?L('Your wounds rupture: -{0}',fmt(d)):L('The wound ruptures: -{0}',fmt(d)),side==='h'?'bad':'');
 }
 function heroAct(a){
   const s=a.s,H=B.H,E=B.E,e=B.e;
@@ -2463,6 +2478,7 @@ function heroAct(a){
         const crit=!!(B.rip&&a.weapon&&(B.ripo||Math.random()<B.rip.crit));if(crit)B.ripo=false;if(crit)raw*=1+B.rip.critDmg;
         let d=Math.max(1,raw-e.armor),ab=0;if(E.armor>0){ab=Math.min(E.armor,d);E.armor-=ab;d-=ab}E.hp-=d;floatTxt('e',(crit?'💥':'')+'-'+fmt(d),crit?'#ffd23f':'#fff');bump('#eIcon');playAnim('#heroIcon','attack',true);playAnim('#eIcon','hurt',true);
         lgAdd('out',actName(a),d);blog((crit?'💥 ':'')+L('{0} hits for {1}',actName(a),fmt(d))+(ab>=1?' '+L('({0} blocked)',fmt(ab)):''));
+        if(d>0)bleedRupture(E,'e');
         const ls=bn('lifesteal');if(ls>0&&d>0){const h=Math.min(H.max-H.hp,d*ls);if(h>0){H.hp+=h;lgAdd('heal',L('Lifesteal'),h)}}
       }
       for(const k of DEBUFFS)if(s[k]){const v=s[k]+bn(k+'_plus')+glob('charm_'+k+'_plus');addSt(E,k,v);if(!s.damage)floatTxt('e',ST[k].icon,'#fff');blog(L('{0} applies {1} {2}',actName(a),ST[k].icon,fmt(v)))}
@@ -2481,6 +2497,7 @@ function enemyAct(){
   const enr=enrage();
   let d=e.dmg*enr*Math.max(0,1-bn('dmg_taken')+glob('dmg_taken_pct'));const ab=Math.min(H.armor,d);H.armor-=ab;d-=ab;H.hp-=d;if(d>0&&bn('thorns')){E.hp-=d*bn('thorns');lgAdd('out',L('Thorns'),d*bn('thorns'))}playAnim('#eIcon','attack',true);if(d>0)playAnim('#heroIcon','hurt',true);
   floatTxt('h',d>0?'-'+fmt(d):L('blocked'),d>0?'#e05a5a':'#7fb4e6');bump('#heroIcon');
+  if(d>0)bleedRupture(H,'h');
   lgAdd('inn',e.name,d);blog(d>0?L('{0} hits you for {1}',e.name,fmt(d))+(ab>=1?' '+L('({0} blocked)',fmt(ab)):''):L('{0} hits, all blocked ({1})',e.name,fmt(ab)),d>0?'bad':'');
   for(const k of DEBUFFS)if(e[k]){addSt(H,k,e[k]);blog(L('{0} applies {1} {2} on you',e.name,ST[k].icon,fmt(e[k])),'bad')}
 }
@@ -2494,6 +2511,7 @@ function crawlerAct(a){
     else{
       const enr=enrage();
       if(s.damage){let d=s.damage*enr*Math.max(0,1-bn('dmg_taken')+glob('dmg_taken_pct'));const ab=Math.min(H.armor,d);H.armor-=ab;d-=ab;H.hp-=d;if(d>0&&bn('thorns')){E.hp-=d*bn('thorns');lgAdd('out',L('Thorns'),d*bn('thorns'))}floatTxt("h",d>0?"-"+fmt(d):L("blocked"),d>0?"#e05a5a":"#7fb4e6");bump("#heroIcon");playAnim("#eIcon","attack",true);if(d>0)playAnim("#heroIcon","hurt",true);
+        if(d>0)bleedRupture(H,'h');
         lgAdd('inn',src,d);blog(d>0?L('{0} hits you for {1}',src,fmt(d))+(ab>=1?' '+L('({0} blocked)',fmt(ab)):''):L('{0} hits, all blocked ({1})',src,fmt(ab)),d>0?'bad':'')}
       for(const k of DEBUFFS)if(s[k]){const v=s[k]*(k==="blind"||k==="hinder"?1:enr);addSt(H,k,v);blog(L('{0} applies {1} {2} on you',src,ST[k].icon,fmt(v)),'bad')}
     }

@@ -32,6 +32,8 @@ enrage_after      = 25          # seconds before the enemy gets enraged
 enrage_per_second = 0.15        # +15% enemy damage per second after that
 sudden_death_at   = 40          # from this second BOTH sides lose max HP every second (armor cannot stop it)
 sudden_death_step = 0.01        # 1% at the first second, 2% at the next, ... (grows by this each second)
+cleanse_soft      = 0.50        # item cleanse: past 50% only half counts ...
+cleanse_cap       = 0.70        # ... and never more than 70% (only matching cure potions clear a debuff fully)
 
 # power multiplier for tier 1..5
 # (damage, statuses, armor, heal, regen, max HP, gold)
@@ -184,8 +186,9 @@ decay            = 0.30
 
 [status.bleed]
 icon             = 🩸
-damage_per_stack = 0.6     # damage each time the bleeding unit acts
-decay            = 0.15    # fraction of stacks lost per action
+damage_per_stack = 0.8     # damage each time the bleeding unit acts
+decay            = 0.12    # fraction of stacks lost per action
+hit_tick         = 0.5     # Open Wounds: each hit on a bleeding unit also ruptures it for this x one bleed tick
 
 [status.blind]
 icon             = 🙈
@@ -960,8 +963,8 @@ sprite   = assets/sprites/raventale/magic07scroll.png
 cost     = 10
 weight   = 7
 cooldown = 5
-heal     = 5.5
-cleanse  = 0.2
+heal     = 6.5           # was 5.5; up to make up for the smaller cleanse
+cleanse  = 0.089         # x tier x size bonus: T1 10% ... T5 50% (cleanse is soft-capped at 50%, hard cap 70%)
 shape    =
   X
   X
@@ -996,9 +999,8 @@ icon     = 🧥
 sprite   = assets/sprites/raventale/armour01magiciansrobe.png
 cost     = 16
 weight   = 5
-cooldown = 5
-cleanse  = 0.5
-max_hp   = 13.6
+dot_reduce = 0.5         # passive: poison / burn / bleed hurt you less; 0.5 = 50% at tier 7, curving down (T1 19% ... T5 42%)
+max_hp   = 16            # was 13.6
 shape    =
   XX
   XX
