@@ -362,6 +362,13 @@ body.rip.land.heroOpen #heroTab,body.rip.land.enemyOpen #enemyTab{border-color:v
 #heroStats{font-size:12px;line-height:1.7;padding:4px 8px 2px}
 #heroStats b{color:#fff}
 @media (min-height:600px){body.land #scene>.panel{zoom:1.3}body.land #game>.bar,body.land #prepBtns,body.land #battleBtns{zoom:1.2}}
+/* P2W joke: Starter Deal popup + the floating last-offer icon */
+#p2wBtn{position:fixed;left:8px;top:44px;z-index:40;width:40px;height:40px;border-radius:50%;border:2px solid #ffd84a;background:radial-gradient(#3a2a6a,#160c24);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 0 10px #ffd84a88;animation:p2wPulse 1.6s ease-in-out infinite}
+@keyframes p2wPulse{50%{box-shadow:0 0 18px #ffd84acc}}
+.p2w h2{color:#ffd84a;text-shadow:0 0 8px #ff8a4c}
+.p2wList{display:flex;flex-direction:column;gap:6px;margin:8px auto;max-width:280px}
+.p2wList>div{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid #ffd84a66;border-radius:8px;background:#ffd84a10}
+.p2wList img{width:34px;height:34px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -373,7 +380,7 @@ body.rip.land.heroOpen #heroTab,body.rip.land.enemyOpen #enemyTab{border-color:v
     <div class="logo big" id="homeHero">🎒</div>
     <h1>Pack Delve</h1>
     <p class="sub" data-i="sub">Your backpack fights for you.</p>
-    <div class="panel" style="margin-bottom:12px"><span data-i="best">Best floor:</span> <b id="hBest">0</b> &nbsp;·&nbsp; <span data-i="embers">Embers:</span> <b id="hEmbers" style="color:#ff8a4c">0</b> 🔥</div>
+    <div class="panel" style="margin-bottom:12px"><span data-i="best">Best floor:</span> <b id="hBest">0</b> &nbsp;·&nbsp; <span data-i="embers">Embers:</span> <b id="hEmbers" style="color:#ff8a4c">0</b> 🔥<span id="hDebt" style="display:none"> &nbsp;·&nbsp; 💸 <span data-i="debt">Debt:</span> <b style="color:#5dff7a">$<span id="hDebtN">0</span></b></span></div>
     <div class="panel" id="diffBox" style="margin-bottom:12px;display:flex;align-items:center;gap:8px;justify-content:center">
       <button class="btn" id="dPrev" style="padding:4px 12px">◀</button>
       <div style="flex:1;text-align:center"><b id="dName">Tier 0</b><small id="dInfo" style="display:block;color:var(--dim);font-size:11px"></small></div>
@@ -438,6 +445,7 @@ body.rip.land.heroOpen #heroTab,body.rip.land.enemyOpen #enemyTab{border-color:v
   </div>
 
   <div class="screen" id="game">
+    <button id="p2wBtn" style="display:none" title="Starter Deal" onclick="p2wOffer(true)"></button>
     <div class="bar">
       <span>🏰 <b id="gFloor">1</b><small id="gPath" style="color:var(--dim)"></small></span>
       <span>❤️ <b id="gLives"></b></span>
@@ -823,7 +831,7 @@ const outlineF=it=>{const w=outW(it),c=tcol(it),R=ITEMS[it.t].relic;let s=`drop-
   if(R||it.tier>=4)s+=` drop-shadow(0 0 3px ${c})`;if(it.tier>=5&&!R)s+=` drop-shadow(0 0 6px ${c})`;if(it.tier>=7&&!R)s+=` drop-shadow(0 0 10px ${c})`;return s};
 const glowCls=()=>'';
 const pips=it=>ITEMS[it.t].relic?'':'◆'.repeat(it.tier);
-const strip=it=>{const o={uid:it.uid,t:it.t,tier:it.tier};if(it.rot)o.rot=it.rot;if(it.charges!=null)o.charges=it.charges;if(it.sealed)o.sealed=it.sealed;for(const k of ['q','bs','bv','am','forge'])if(it[k]!=null)o[k]=it[k];return o};
+const strip=it=>{const o={uid:it.uid,t:it.t,tier:it.tier};if(it.rot)o.rot=it.rot;if(it.charges!=null)o.charges=it.charges;if(it.sealed)o.sealed=it.sealed;for(const k of ['q','bs','bv','am','forge','p2w'])if(it[k]!=null)o[k]=it[k];return o};
 function newItem(t,tier){const o={uid:nid(),t,tier};if(ITEMS[t].charges)o.charges=maxCharges(o);return RIP()?rollRip(o):o}
 function occMap(exclude){
   const {w,h,items}=run.bag,m=new Array(w*h).fill(null);
@@ -851,9 +859,9 @@ const value=it=>itemCost(it)*Math.pow(2,it.tier-1);
    stats = base + every part (all at the forged item's tier), x pen (smaller base) */
 const itemCost=it=>ITEMS[it.t].cost+(it.forge?it.forge.mats.reduce((a,m)=>a+itemCost(m),0):0);
 const forgeSig=it=>it.forge?it.forge.mats.map(m=>m.t+':'+(m.bs||'')+':'+forgeSig(m)).join('+'):'';
-const itemName=it=>(it.forge?L('Forge {0}',ITEMS[it.t].name):ITEMS[it.t].name);
+const itemName=it=>(it.p2w?'P2W ':'')+(it.forge?L('Forge {0}',ITEMS[it.t].name):ITEMS[it.t].name);   // P2W = bought in the joke Starter Deal
 // two copies merge into one tier higher; Rip Off Mode also blends their rolls (average quality, bonus stats add up)
-function mergeInto(a,b){a.tier++;if(RIP()&&b){if(a.q&&b.q)a.q=Math.round((a.q+b.q)/2*100)/100;if(a.bs&&b.bs)a.bv=Math.round(((a.bv||0)+(b.bv||0))*1000)/1000;
+function mergeInto(a,b){a.tier++;if(b&&b.p2w)a.p2w=1;if(RIP()&&b){if(a.q&&b.q)a.q=Math.round((a.q+b.q)/2*100)/100;if(a.bs&&b.bs)a.bv=Math.round(((a.bv||0)+(b.bv||0))*1000)/1000;
   if(a.forge&&b.forge)a.forge.mats.forEach((m,i)=>{const o=b.forge.mats[i];if(o&&m.q&&o.q)m.q=Math.round((m.q+o.q)/2*100)/100;if(o&&m.bs&&o.bs)m.bv=Math.round(((m.bv||0)+(o.bv||0))*1000)/1000})}}
 const sellValue=it=>Math.max(1,Math.floor(value(it)*S.sell_fraction*(1+bn('sell_pct'))));
 const buyPrice=it=>Math.max(1,Math.round(ITEMS[it.t].cost*S.tier_price[it.tier-1]*S.merchant_price_mult*Math.max(.3,1-bn('shop_discount')+glob('shop_price_pct'))));
@@ -1516,6 +1524,7 @@ let CS=40,popUid=-1;
 function renderGame(){
   const n=node(),mh=maxHp();run.hp=Math.min(run.hp,mh);
   $('#gFloor').textContent=run.floor+(run.endless?' ∞':'');setGold(run.gold);$('#gLives').textContent=run.lives;
+  {const pb=$('#p2wBtn');if(!pb.innerHTML)pb.innerHTML=PI('coins',24);pb.style.display=run.p2w==='later'&&phase!=='battle'?'':'none'}
   $('#gHp').textContent=Math.ceil(run.hp)+'/'+Math.round(mh);
   $('#gPath').textContent=run.path?' · '+roomShort():'';
   $('#gBoons').innerHTML=PI('sparkle',16)+' <b>'+boonCount()+'</b>';
@@ -1782,6 +1791,28 @@ function addPeek(){
   $('#modalBox').prepend(b);
 }
 $('#peekBack').onclick=()=>{PEEK=false;closeSheet();$('#modal').classList.remove('peek');$('#peekBack').classList.remove('on')};
+/* ---- P2W joke: a fake "$1 Starter Deal" after a loss up to the floor 3 boss (any floor on Tier 0), once per run.
+   Never real money: buying only adds 1 to the Debt counter (meta.debt). Refuse once → a 💎 icon stays top left for one
+   "last offer"; refuse that too and it is gone. run.p2w: 'later' (icon showing) · 'gone' · 'bought'. ---- */
+const p2wEligible=()=>!!run&&!run.p2w&&(run.floor<=3||diffLv()===0);
+function p2wItems(){const h=heroOf(),ws=h?(h.weapons||[h.weapon]):[pickOne(S.start_weapons)];
+  return ws.filter(t=>ITEMS[t]).map(t=>({...newItem(t,Math.min(5,maxTier())),p2w:1}))}
+const p2wGold=()=>run.bag.h<maxBH()?bagPrice():S.bag_row_price[S.bag_row_price.length-1];
+function p2wOffer(last,then){
+  if(!run)return;then=then||(()=>{});
+  const its=p2wItems(),g=p2wGold();
+  run.p2w=last?'gone':'later';saveRun();renderGame();   // closing it any way counts as "no"
+  modal(`<div class="p2w"><h2>${PI("coins",26)} ${L("STARTER DEAL!")} ${PI("coins",26)}</h2>
+    <p class="c"><b>${last?L('Last offer. Take it or leave it.'):L('Limited time only! (Not really.)')}</b></p>
+    <div class="p2wList">${its.map(it=>`<div>${iconHTML(ITEMS[it.t],34)}<span><b>${esc(itemName(it))}</b><br><small style="color:${tcol(it)}">${L('Tier {0}',it.tier)}</small></span></div>`).join('')}
+      <div><span style="font-size:28px">🪙</span><span><b>+${g} ${L('gold')}</b><br><small>${L('enough for your next bag row')}</small></span></div></div>
+    <p class="c" style="font-size:22px;margin:6px 0"><s style="color:var(--dim);font-size:15px">$99.99</s> <b style="color:#5dff7a">$1</b></p>
+    <p class="c" style="font-size:10px;color:var(--dim)">${L('Just kidding. No real money, ever. It goes on your tab.')}</p></div>`,
+    [{t:L('💳 Buy for $1'),cls:'primary',f:()=>{
+        for(const it of its)run.stash.push(it);run.gold+=g;run.p2w='bought';meta.debt=(meta.debt||0)+1;saveMeta();saveRun();renderGame();
+        toast(L('💸 Thank you for your purchase! Debt: ${0}',meta.debt));then()}},
+     {t:last?L('Leave it'):L("No thanks, I'll suffer"),f:then}]);
+}
 function modal(html,buttons){
   MODAL_CANCEL=false;
   $('#modalBox').innerHTML=html+'<div class="mbtns">'+buttons.map((b,k)=>`<button class="btn ${b.cls||''}" data-k="${k}" ${b.disabled?'disabled':''}>${b.t}</button>`).join('')+'</div>';
@@ -2688,7 +2719,7 @@ function endBattle(win){
       run.path=null;run.node=null;
       if(f.blocked.length>=f.options.length)makeFork();
       phase='prep';saveRun();
-      const lost=()=>modal(`<h2>${L('Defeated…')} ${e.icon}</h2><p class="c">${L('-{0} ❤️ ({1} left)',loss,run.lives)}<br>${L('You flee back to the fork of floor {0}, heal fully and refill your potions.',run.floor)}<br>${L('That path is now blocked.')}</p>`,[{t:L('Continue'),cls:'primary',f:()=>{renderGame();setTimeout(pathModal,150)}},{t:L('👁 Inspect'),f:()=>showFightReport(lost)}]);
+      const lost=()=>modal(`<h2>${L('Defeated…')} ${e.icon}</h2><p class="c">${L('-{0} ❤️ ({1} left)',loss,run.lives)}<br>${L('You flee back to the fork of floor {0}, heal fully and refill your potions.',run.floor)}<br>${L('That path is now blocked.')}</p>`,[{t:L('Continue'),cls:'primary',f:()=>{renderGame();setTimeout(p2wEligible()?()=>p2wOffer(false,pathModal):pathModal,150)}},{t:L('👁 Inspect'),f:()=>showFightReport(lost)}]);
       setTimeout(lost,400);
     }
   }
@@ -2698,7 +2729,7 @@ function endBattle(win){
 function goHome(){
   useMode('main');document.body.classList.remove('rip','heroOpen');applyOrient();
   phase='home';shownGold=null;closeSheet();applyLang();show('home');setFighter('#homeHero',(()=>{const h=D.HEROES.find(x=>x.id===meta.lastHero);return h&&ANIMS[h.sprite]?h.sprite:randomChar()})(),false,'🎒',96);
-  $('#hBest').textContent=meta.best;$('#hEmbers').textContent=meta.embers;renderDiff();
+  $('#hBest').textContent=meta.best;$('#hEmbers').textContent=meta.embers;$('#hDebt').style.display=meta.debt?'':'none';$('#hDebtN').textContent=meta.debt||0;renderDiff();
   $('#bContinue').style.display=run?'block':'none';
   if(D.errors.length){const b=$('#errBox');b.style.display='block';b.innerHTML='<b>⚠ Problems in game-data.js:</b><br>'+D.errors.slice(0,30).map(esc).join('<br>')}
 }
