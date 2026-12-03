@@ -221,6 +221,11 @@ h1{margin:0;font-size:32px;letter-spacing:1px}
 .hgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:10px}
 body.land .hgrid{grid-template-columns:repeat(4,1fr)}
 .smprev{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);font-size:11px;color:var(--gold);background:#0006;cursor:pointer}
+/* last fight report */
+.frow{display:flex;gap:6px;margin:6px 0}.fbox{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 7px;font-size:12px}.fbox small{display:block;color:var(--dim)}
+.frt{display:flex;flex-direction:column;gap:3px;font-size:12px;margin-bottom:6px}.frt>div{position:relative;display:flex;justify-content:space-between;gap:8px;padding:2px 6px;border-radius:5px;background:#0004;overflow:hidden}.frt>div>i{position:absolute;left:0;bottom:0;height:2px;background:var(--gold);opacity:.6}.frt.small small{color:var(--dim)}
+.flog{max-height:34vh;overflow:auto;font-size:11px;line-height:1.5;background:#0006;border-radius:8px;padding:6px 8px;touch-action:pan-y;text-align:left}.flog i{color:var(--dim);font-style:normal;margin-right:4px}.flog .bad{color:#ff9a8a}.flog .good{color:#8fe0a0}.flog .warn{color:#e0a0ff}
+#modalBox h3{font-size:13px;margin:8px 0 4px}
 .hcard{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;text-align:center}
 .hcard:active{transform:scale(.97)}
 .hcard.last{border-color:var(--gold)}
@@ -612,7 +617,7 @@ const SN=k=>L(k); // status name (poison, burn, ...)
 
 /* =================== DATA LOADING =================== */
 const DEFAULT_SETTINGS={start_bag_width:6,start_bag_height:4,max_bag_width:6,max_bag_height:8,stash_cells:60,lives:10,
-  life_loss:[[1,1],[3,2],[6,3]],hero_hp:40,fist_damage:4,fist_cooldown:1,heal_after_fight:0,start_gold:0,start_items:['potion'],start_weapons:['dagger','venom_dagger','serrated_blade','ember_wand','spear'],enrage_after:25,enrage_per_second:.15,
+  life_loss:[[1,1],[3,2],[6,3]],hero_hp:40,fist_damage:4,fist_cooldown:1,heal_after_fight:0,start_gold:0,start_items:['potion'],start_weapons:['dagger','venom_dagger','serrated_blade','ember_wand','spear'],enrage_after:25,sudden_death_at:40,sudden_death_step:.01,enrage_per_second:.15,
   tier_mult:[1,2.2,4.5,9,18,36,72],rip_tier_mult:[1,2,3.6,6,9.5,18,30],passive_tier_mult:[1,2,3,4,5,6,7],monster_strength:1,late_growth_from:8,late_hp_growth:1.25,late_dmg_growth:1.18,late_crawler_power:[1],monster_hp_growth:1.25,monster_dmg_growth:1.18,boss_floors:[3,5,8],boss_hp_mult:2.6,boss_dmg_mult:1.3,
   win_gold_base:10,win_gold_per_room:2,boss_gold:20,embers_per_win:0,embers_per_crawler:2,embers_boss_per_floor:2,sell_fraction:.5,
   tier_odds_floor1:[94,5.8,.18,.03,.002,.000008,.00000004],tier_odds_growth:[1,1.65,2.3,2.55,3.1,4.2,5.5],monster_room_growth:.04,
@@ -2372,7 +2377,7 @@ function startBattle(){
   if(!run.bag.items.length){toast(L('Your bag is empty!'));return}
   closeSheet();phase='battle';renderGame();
   const e=effEnemy(),mh=maxHp();
-  B={t:0,e,H:{hp:Math.min(run.hp,mh),max:mh,armor:0,st:mkSt(),imm:{}},E:{hp:e.hp,max:e.hp,st:mkSt(),armor:0},et:0,acts:[],cacts:[],dot:{h:0,e:0},heal:{h:0,e:0},dotT:0,potT:0};
+  B={t:0,e,H:{hp:Math.min(run.hp,mh),max:mh,armor:0,st:mkSt(),imm:{}},E:{hp:e.hp,max:e.hp,st:mkSt(),armor:0},et:0,acts:[],cacts:[],dot:{h:0,e:0},heal:{h:0,e:0},dotT:0,potT:0,log:{ev:[],out:{},inn:{},heal:{},lastIn:null,lastOut:null},dp:{po:0,bu:0}};
   for(const [k,v] of Object.entries(heroStartStatus()))addSt(B.H,k,v);
   run.nextFight={};
   B.H.armor+=mh*(run.mods.start_armor_pct+glob('start_armor_pct')+bn('start_armor_pct'));if(bn('regen_start'))addSt(B.H,'regen',bn('regen_start'));B.H.armor+=bn('armor_flat');B.ward=bn('ward');
@@ -2405,6 +2410,19 @@ function bump(id){const el=$(id);el.classList.remove('hit');void el.offsetWidth;
 function addSt(U,k,v){if(U.imm&&U.imm[k]>0)return;
   // Ward blessing: the first debuff(s) each fight are resisted
   if(B&&U===B.H&&B.ward>=1&&DEBUFFS.includes(k)&&v>0){B.ward--;floatTxt('h','🛡'+ST[k].icon,'#7fb4e6');return}U.st[k]+=v;if(ST[k].max)U.st[k]=Math.min(ST[k].max,U.st[k])}
+/* ---- battle log: the last fight's events and damage by source (Inspect / ☰ Last fight) ---- */
+function blog(txt,cls){if(!B||!B.log)return;const L_=B.log.ev;L_.push({t:+B.t.toFixed(1),txt,cls:cls||''});if(L_.length>300)L_.shift()}
+const lgAdd=(k,src,v)=>{if(!B||!B.log||!(v>0))return;const m=B.log[k];m[src]=(m[src]||0)+v;if(k==='inn')B.log.lastIn=src;if(k==='out')B.log.lastOut=src};
+const actName=a=>a.fist?L('Fists'):a.it?itemName(a.it):'?';
+// sudden death: from sudden_death_at seconds both sides lose sudden_death_step x (seconds since) of their max HP each second; armor can't stop it
+const sdAt=()=>S.sudden_death_at;
+function suddenDeath(){
+  if(!(S.sudden_death_at>0)||B.t<sdAt()+(B.sdN||0)+1)return;
+  B.sdN=(B.sdN||0)+1;if(B.sdN===1)blog('☠️ '+L('Sudden death!'),'warn');
+  const p=S.sudden_death_step*B.sdN,dh=B.H.max*p,de=B.E.max*p;
+  B.H.hp-=dh;B.E.hp-=de;lgAdd('inn','☠️ '+L('Sudden death'),dh);lgAdd('out','☠️ '+L('Sudden death'),de);
+  floatTxt('h','☠️-'+fmt(dh),'#c06cff');floatTxt('e','☠️-'+fmt(de),'#c06cff');blog(L('Sudden death: you -{0}, enemy -{1}',fmt(dh),fmt(de)),'warn');
+}
 // enemies enrage after enrage_after seconds (+ Calm Foes boon)
 const enrAt=()=>S.enrage_after+bn('enrage_delay'),enrage=()=>B.t>enrAt()?1+(B.t-enrAt())*S.enrage_per_second:1;
 // Nimble blessing: chance to dodge an enemy hit (no damage, no statuses), 25% at most
@@ -2416,65 +2434,70 @@ function dotTick(U,dt,side){
   const me=side==='h',fade=me?1+bn('debuff_decay'):1,pd=me?fade:Math.max(.1,1-bn('poison_decay')),bd=me?fade:Math.max(.1,1-bn('burn_decay'));
   // on the enemy: Virulence boon + Cinder / Venom charms; on you: Antitoxin boon
   const pm=me?Math.max(0,1-bn('dot_resist')):1+bn('dot_pct')+glob('charm_poison_pct')+rg('vuln_poison'),bm=me?Math.max(0,1-bn('dot_resist')):1+bn('dot_pct')+glob('charm_burn_pct')+rg('vuln_burn');
-  const st=U.st,d=st.poison*ST.poison.damage_per_stack*dt*pm+st.burn*ST.burn.damage_per_stack*dt*bm,hl=st.regen*ST.regen.heal_per_stack*dt;
+  const st=U.st,dPo=st.poison*ST.poison.damage_per_stack*dt*pm,dBu=st.burn*ST.burn.damage_per_stack*dt*bm,d=dPo+dBu,hl=st.regen*ST.regen.heal_per_stack*dt;
+  {const k=me?'inn':'out';lgAdd(k,'🧪 '+SN('poison'),dPo);lgAdd(k,'🔥 '+SN('burn'),dBu);if(me&&B.dp){B.dp.po+=dPo;B.dp.bu+=dBu}}
   st.poison*=Math.max(0,1-ST.poison.decay*pd*dt);st.burn*=Math.max(0,1-ST.burn.decay*bd*dt);st.regen*=Math.max(0,1-ST.regen.decay*dt);
   st.blind=Math.max(0,st.blind-dt*fade);st.hinder=Math.max(0,st.hinder-dt*fade);
   if(U.imm)for(const k in U.imm)U.imm[k]=Math.max(0,U.imm[k]-dt);
   for(const k of ['poison','burn','regen','bleed'])if(st[k]<.1)st[k]=0;
-  U.hp-=d;const real=Math.min(hl,U.max-U.hp);if(real>0)U.hp+=real;
+  U.hp-=d;const real=Math.min(hl,U.max-U.hp);if(real>0){U.hp+=real;if(me)lgAdd('heal','💚 '+SN('regen'),real)}
   B.dot[side]+=d;B.heal[side]+=Math.max(0,real);
 }
 function bleedOnAct(U,side){
   if(U.st.bleed<=0)return;
   const d=U.st.bleed*ST.bleed.damage_per_stack*(side==='h'?Math.max(0,1-bn('dot_resist')):1+bn('bleed_pct')+glob('charm_bleed_pct')+rg('vuln_bleed'));U.hp-=d;U.st.bleed*=1-ST.bleed.decay;
-  floatTxt(side,'🩸-'+fmt(d),'#ff6b6b');
+  floatTxt(side,'🩸-'+fmt(d),'#ff6b6b');lgAdd(side==='h'?'inn':'out','🩸 '+SN('bleed'),d);blog(side==='h'?L('Bleed hurts you: -{0}',fmt(d)):L('Enemy bleeds: -{0}',fmt(d)),side==='h'?'bad':'');
 }
 function heroAct(a){
   const s=a.s,H=B.H,E=B.E,e=B.e;
   if(a.el){a.el.classList.remove('fire');void a.el.offsetWidth;a.el.classList.add('fire')}
   bleedOnAct(H,'h');
   if(s.damage||s.poison||s.burn||s.bleed||s.blind||s.hinder){
-    if(H.st.blind>0&&Math.random()<ST.blind.miss_chance)floatTxt('e',L('miss'),'#aaa');
+    if(H.st.blind>0&&Math.random()<ST.blind.miss_chance){floatTxt('e',L('miss'),'#aaa');blog(L('{0} misses (you are blinded)',actName(a)))}
     else{
       if(s.damage){
         let raw=s.damage*(1+(e.boss?bn('boss_dmg_pct'):0)+(H.hp>=H.max*.8?bn('high_hp_dmg'):0)+(E.st.hinder>0?glob('charm_hinder_vuln'):0)+(E.st.blind>0?glob('charm_blind_vuln'):0));
         if(!B.fs){B.fs=true;raw*=1+bn('first_strike')}
         const crit=!!(B.rip&&a.weapon&&(B.ripo||Math.random()<B.rip.crit));if(crit)B.ripo=false;if(crit)raw*=1+B.rip.critDmg;
-        let d=Math.max(1,raw-e.armor);if(E.armor>0){const ab=Math.min(E.armor,d);E.armor-=ab;d-=ab}E.hp-=d;floatTxt('e',(crit?'💥':'')+'-'+fmt(d),crit?'#ffd23f':'#fff');bump('#eIcon');playAnim('#heroIcon','attack',true);playAnim('#eIcon','hurt',true);
-        const ls=bn('lifesteal');if(ls>0&&d>0){const h=Math.min(H.max-H.hp,d*ls);if(h>0)H.hp+=h}
+        let d=Math.max(1,raw-e.armor),ab=0;if(E.armor>0){ab=Math.min(E.armor,d);E.armor-=ab;d-=ab}E.hp-=d;floatTxt('e',(crit?'💥':'')+'-'+fmt(d),crit?'#ffd23f':'#fff');bump('#eIcon');playAnim('#heroIcon','attack',true);playAnim('#eIcon','hurt',true);
+        lgAdd('out',actName(a),d);blog((crit?'💥 ':'')+L('{0} hits for {1}',actName(a),fmt(d))+(ab>=1?' '+L('({0} blocked)',fmt(ab)):''));
+        const ls=bn('lifesteal');if(ls>0&&d>0){const h=Math.min(H.max-H.hp,d*ls);if(h>0){H.hp+=h;lgAdd('heal',L('Lifesteal'),h)}}
       }
-      for(const k of DEBUFFS)if(s[k]){addSt(E,k,s[k]+bn(k+'_plus')+glob('charm_'+k+'_plus'));if(!s.damage)floatTxt('e',ST[k].icon,'#fff')}
+      for(const k of DEBUFFS)if(s[k]){const v=s[k]+bn(k+'_plus')+glob('charm_'+k+'_plus');addSt(E,k,v);if(!s.damage)floatTxt('e',ST[k].icon,'#fff');blog(L('{0} applies {1} {2}',actName(a),ST[k].icon,fmt(v)))}
     }
   }
   if(s.armor){H.armor+=s.armor;floatTxt('h','+'+fmt(s.armor)+'🛡','#7fb4e6')}
-  if(s.heal){const h=Math.min(s.heal,H.max-H.hp);if(h>0){H.hp+=h;floatTxt('h','+'+fmt(h),'#6ccf8a')}}
+  if(s.heal){const h=Math.min(s.heal,H.max-H.hp);if(h>0){H.hp+=h;floatTxt('h','+'+fmt(h),'#6ccf8a');lgAdd('heal',actName(a),h);blog(L('{0} heals you +{1}',actName(a),fmt(h)),'good')}}
   if(s.regen){addSt(H,'regen',s.regen);floatTxt('h','💚','#6ccf8a')}
   if(s.cleanse){let any=false;for(const k of DEBUFFS)if(H.st[k]>0){any=true;H.st[k]*=1-s.cleanse;if(H.st[k]<.1)H.st[k]=0}if(any)floatTxt('h','✨','#fff')}
 }
 function enemyAct(){
   const e=B.e,H=B.H,E=B.E;
   bleedOnAct(E,'e');if(E.hp<=0)return;
-  if(E.st.blind>0&&Math.random()<ST.blind.miss_chance){floatTxt('h',L('miss'),'#aaa');return}
-  if(dodged())return;
+  if(E.st.blind>0&&Math.random()<ST.blind.miss_chance){floatTxt('h',L('miss'),'#aaa');blog(L('{0} misses (blinded)',e.name));return}
+  if(dodged()){blog(L('You dodge {0}',e.name),'good');return}
   const enr=enrage();
-  let d=e.dmg*enr*Math.max(0,1-bn('dmg_taken')+glob('dmg_taken_pct'));const ab=Math.min(H.armor,d);H.armor-=ab;d-=ab;H.hp-=d;if(d>0&&bn('thorns'))E.hp-=d*bn('thorns');playAnim('#eIcon','attack',true);if(d>0)playAnim('#heroIcon','hurt',true);
+  let d=e.dmg*enr*Math.max(0,1-bn('dmg_taken')+glob('dmg_taken_pct'));const ab=Math.min(H.armor,d);H.armor-=ab;d-=ab;H.hp-=d;if(d>0&&bn('thorns')){E.hp-=d*bn('thorns');lgAdd('out',L('Thorns'),d*bn('thorns'))}playAnim('#eIcon','attack',true);if(d>0)playAnim('#heroIcon','hurt',true);
   floatTxt('h',d>0?'-'+fmt(d):L('blocked'),d>0?'#e05a5a':'#7fb4e6');bump('#heroIcon');
-  for(const k of DEBUFFS)if(e[k])addSt(H,k,e[k]);
+  lgAdd('inn',e.name,d);blog(d>0?L('{0} hits you for {1}',e.name,fmt(d))+(ab>=1?' '+L('({0} blocked)',fmt(ab)):''):L('{0} hits, all blocked ({1})',e.name,fmt(ab)),d>0?'bad':'');
+  for(const k of DEBUFFS)if(e[k]){addSt(H,k,e[k]);blog(L('{0} applies {1} {2} on you',e.name,ST[k].icon,fmt(e[k])),'bad')}
 }
 function crawlerAct(a){
   const s=a.s,H=B.H,E=B.E;
   bleedOnAct(E,"e");if(E.hp<=0)return;
   if(s.damage||s.poison||s.burn||s.bleed||s.blind||s.hinder){
-    if(E.st.blind>0&&Math.random()<ST.blind.miss_chance)floatTxt("h",L("miss"),"#aaa");
-    else if(dodged()){}
+    const src=L('Enemy {0}',itemName(a.it));
+    if(E.st.blind>0&&Math.random()<ST.blind.miss_chance){floatTxt("h",L("miss"),"#aaa");blog(L('{0} misses (blinded)',src))}
+    else if(dodged()){blog(L('You dodge {0}',src),'good')}
     else{
       const enr=enrage();
-      if(s.damage){let d=s.damage*enr*Math.max(0,1-bn('dmg_taken')+glob('dmg_taken_pct'));const ab=Math.min(H.armor,d);H.armor-=ab;d-=ab;H.hp-=d;if(d>0&&bn('thorns'))E.hp-=d*bn('thorns');floatTxt("h",d>0?"-"+fmt(d):L("blocked"),d>0?"#e05a5a":"#7fb4e6");bump("#heroIcon");playAnim("#eIcon","attack",true);if(d>0)playAnim("#heroIcon","hurt",true)}
-      for(const k of DEBUFFS)if(s[k])addSt(H,k,s[k]*(k==="blind"||k==="hinder"?1:enr));
+      if(s.damage){let d=s.damage*enr*Math.max(0,1-bn('dmg_taken')+glob('dmg_taken_pct'));const ab=Math.min(H.armor,d);H.armor-=ab;d-=ab;H.hp-=d;if(d>0&&bn('thorns')){E.hp-=d*bn('thorns');lgAdd('out',L('Thorns'),d*bn('thorns'))}floatTxt("h",d>0?"-"+fmt(d):L("blocked"),d>0?"#e05a5a":"#7fb4e6");bump("#heroIcon");playAnim("#eIcon","attack",true);if(d>0)playAnim("#heroIcon","hurt",true);
+        lgAdd('inn',src,d);blog(d>0?L('{0} hits you for {1}',src,fmt(d))+(ab>=1?' '+L('({0} blocked)',fmt(ab)):''):L('{0} hits, all blocked ({1})',src,fmt(ab)),d>0?'bad':'')}
+      for(const k of DEBUFFS)if(s[k]){const v=s[k]*(k==="blind"||k==="hinder"?1:enr);addSt(H,k,v);blog(L('{0} applies {1} {2} on you',src,ST[k].icon,fmt(v)),'bad')}
     }
   }
   if(s.armor){E.armor+=s.armor}
-  if(s.heal){const h=Math.min(s.heal,E.max-E.hp);if(h>0){E.hp+=h;floatTxt("e","+"+fmt(h),"#6ccf8a")}}
+  if(s.heal){const h=Math.min(s.heal,E.max-E.hp);if(h>0){E.hp+=h;floatTxt("e","+"+fmt(h),"#6ccf8a");blog(L('{0} heals the enemy +{1}',L('Enemy {0}',itemName(a.it)),fmt(h)))}}
   if(s.regen)addSt(E,"regen",s.regen);
   if(s.cleanse)for(const k of DEBUFFS)if(E.st[k]>0){E.st[k]*=1-s.cleanse;if(E.st[k]<.1)E.st[k]=0}
 }
@@ -2482,7 +2505,7 @@ function checkPotion(dt){
   const p=B.potions.find(i=>i.charges>0),H=B.H;B.potT-=dt;
   if(!p||p.charges<=0||B.potT>0||H.hp<=0)return;
   const d=ITEMS[p.t];
-  if(H.hp<H.max*(d.auto_below+bn('potion_threshold'))){const h=Math.min(H.max-H.hp,H.max*(d.heal_pct+bn('potion_heal')));H.hp+=h;p.charges--;B.potT=1;floatTxt('h','⚗️+'+fmt(h),'#6ccf8a');
+  if(H.hp<H.max*(d.auto_below+bn('potion_threshold'))){const h=Math.min(H.max-H.hp,H.max*(d.heal_pct+bn('potion_heal')));H.hp+=h;p.charges--;B.potT=1;floatTxt('h','⚗️+'+fmt(h),'#6ccf8a');lgAdd('heal','⚗️ '+L('Potion'),h);blog(L('Potion: +{0} HP ({1} left)',fmt(h),p.charges),'good');
     const c=$(`[data-uid="${p.uid}"] .chg`);if(c)c.textContent=p.charges}
 }
 function checkCures(){
@@ -2502,7 +2525,11 @@ function step(dt){
   B.dotT+=dt;
   if(B.dotT>.6){B.dotT=0;
     if(B.dot.e>=.5)floatTxt('e','-'+fmt(B.dot.e),'#ff9a4c');if(B.dot.h>=.5)floatTxt('h','-'+fmt(B.dot.h),'#ff9a4c');
-    if(B.heal.h>=.5)floatTxt('h','+'+fmt(B.heal.h),'#6ccf8a');B.dot={h:0,e:0};B.heal={h:0,e:0}}
+    if(B.dot.h>=.5&&B.dp){const p=[];if(B.dp.po>=.1)p.push('🧪'+fmt(B.dp.po));if(B.dp.bu>=.1)p.push('🔥'+fmt(B.dp.bu));blog(L('Damage over time on you: -{0}',p.join(' ')),'bad')}
+    if(B.dot.e>=.5)blog(L('Your damage over time: -{0}',fmt(B.dot.e)));
+    if(B.heal.h>=.5)floatTxt('h','+'+fmt(B.heal.h),'#6ccf8a');B.dot={h:0,e:0};B.heal={h:0,e:0};if(B.dp)B.dp={po:0,bu:0}}
+  if(!B.enrLog&&B.t>enrAt()){B.enrLog=true;blog('😡 '+L('The enemy is enraged: its hits grow stronger every second'),'warn')}
+  suddenDeath();
   checkPotion(dt);checkCures();
   if(E.hp<=0)return endBattle(true);if(heroDown())return endBattle(false);
   const hr=H.st.hinder>0?1-ST.hinder.slow:1;
@@ -2523,7 +2550,7 @@ function updateBars(){
   if(hs!==B.hs){$('#hSt').innerHTML=hs;B.hs=hs}
   if(es!==B.es){$('#eSt').innerHTML=es;B.es=es}
   for(const a of B.acts)if(a.el)a.el.querySelector('.cdf').style.width=Math.min(100,a.timer/a.s.cd*100)+'%';
-  $('#bTime').textContent=fmt(B.t)+'s'+(B.t>enrAt()?' · '+L('😡 Enraged'):'');
+  $('#bTime').textContent=fmt(B.t)+'s'+(B.sdN?' · '+L('☠️ Sudden death'):B.t>enrAt()?' · '+L('😡 Enraged'):'');
 }
 function tick(now){
   if(phase!=='battle'||!B)return;
@@ -2531,7 +2558,43 @@ function tick(now){
   while(dt>0&&phase==='battle'){const s=Math.min(dt,.05);step(s);dt-=s}
   if(phase==='battle'){updateBars();requestAnimationFrame(tick)}
 }
+/* ---- last fight report: kept in memory and on this device (pd_lastfight) ---- */
+let LAST_FIGHT=null;
+const stTxt=U=>ALL_ST.filter(k=>U.st[k]>0).map(k=>ST[k].icon+(k==='blind'||k==='hinder'?fmt(U.st[k])+'s':Math.ceil(U.st[k]))).join(' ');
+function saveFightReport(win){
+  if(!B||!B.log)return;const e=B.e,E=B.E,H=B.H;
+  LAST_FIGHT={won:win,t:+B.t.toFixed(1),floor:run?run.floor:0,
+    enemy:{name:e.name,hp:Math.max(0,Math.round(E.hp)),max:Math.round(E.max),armor:Math.round(E.armor),st:stTxt(E),crawler:!!e.crawler,
+      items:e.crawler?e.items.map(i=>itemName(i)+' T'+i.tier):null,dmg:e.dmg,cd:e.cd},
+    hero:{hp:Math.max(0,Math.round(H.hp)),max:Math.round(H.max),armor:Math.round(H.armor),st:stTxt(H)},
+    items:B.acts.map(a=>{const s=a.s,p=[];if(s.damage)p.push('⚔'+fmt(s.damage));for(const k of ['poison','burn','bleed','blind','hinder'])if(s[k])p.push(ST[k].icon+fmt(s[k]));if(s.armor)p.push('🛡'+fmt(s.armor));if(s.heal)p.push('+'+fmt(s.heal));if(s.regen)p.push('💚'+fmt(s.regen));
+      return {n:actName(a),tier:a.it?a.it.tier:0,txt:p.join(' ')+' / '+fmt(s.cd)+'s'}}),
+    sd:B.sdN||0,enr:B.t>enrAt(),log:B.log,killer:win?B.log.lastOut:B.log.lastIn};
+  try{store.set('pd_lastfight',LAST_FIGHT)}catch(err){}
+}
+function fightReportHTML(F){
+  const tbl=(m,cls)=>{const r=Object.entries(m||{}).filter(([k,v])=>v>=.5).sort((a,b)=>b[1]-a[1]);const tot=r.reduce((a,x)=>a+x[1],0);
+    return r.length?`<div class="frt">${r.map(([k,v])=>`<div><span>${esc(k)}</span><b class="${cls}">${fmt(v)}</b><i style="width:${Math.round(v/tot*100)}%"></i></div>`).join('')}</div>`:`<p class="c" style="font-size:12px;color:var(--dim)">${L('none')}</p>`};
+  const E=F.enemy,H=F.hero;
+  return `<h2>${F.won?L('🏆 Last fight: won'):L('💀 Last fight: lost')}</h2>
+  <p class="c" style="font-size:12px">${L('Floor {0}',F.floor)} · ${fmt(F.t)}s${F.sd?' · '+L('☠️ Sudden death'):F.enr?' · '+L('😡 Enraged'):''}${F.killer?`<br><b class="${F.won?'relic-b':'relic-c'}">${F.won?L('Finishing blow: {0}',esc(F.killer)):L('💀 Killed by: {0}',esc(F.killer))}</b>`:''}</p>
+  <div class="frow"><div class="fbox"><b>${L('You')}</b><small>❤️ ${H.hp}/${H.max} · 🛡${H.armor}${H.st?' · '+H.st:''}</small></div>
+   <div class="fbox"><b>${esc(E.name)}</b><small>❤️ ${E.hp}/${E.max} · 🛡${E.armor}${E.st?' · '+E.st:''}${E.crawler?'':' · ⚔'+fmt(E.dmg)+' / '+E.cd+'s'}</small></div></div>
+  <h3>${L('Damage you dealt')}</h3>${tbl(F.log.out,'relic-b')}
+  <h3>${L('Damage you took')}</h3>${tbl(F.log.inn,'relic-c')}
+  <h3>${L('Healing')}</h3>${tbl(F.log.heal,'relic-b')}
+  <h3>${L('Your items')}</h3><div class="frt small">${F.items.map(i=>`<div><span>${esc(i.n)}${i.tier?' T'+i.tier:''}</span><small>${i.txt}</small></div>`).join('')}</div>
+  ${E.items?`<h3>${L('Enemy bag')}</h3><p class="c" style="font-size:11px">${E.items.map(esc).join(' · ')}</p>`:''}
+  <h3>${L('Fight log')}</h3><div class="flog">${F.log.ev.map(x=>`<div class="${x.cls}"><i>${x.t}s</i> ${esc(x.txt)}</div>`).join('')}</div>`;
+}
+function showFightReport(back){
+  const F=LAST_FIGHT||store.get('pd_lastfight',null);
+  if(!F){toast(L('No fight recorded yet'));if(back)back();return}
+  modal(fightReportHTML(F),[{t:back?L('Back'):L('Close'),cls:'primary',f:back||(()=>{})}]);
+  const lg=$('#modalBox .flog');if(lg)lg.scrollTop=lg.scrollHeight;
+}
 function endBattle(win){
+  saveFightReport(win);
   phase='result';updateBars();playAnim(win?'#eIcon':'#heroIcon','death',true,true);
   const n=node(),e=B.e;
   if(run.dread){run.dread.fights--;if(run.dread.fights<=0)run.dread=null}
@@ -2591,7 +2654,8 @@ function endBattle(win){
     if(run.lives<=0){
       recordShadow();   // this hero becomes a Shadow that may haunt this floor in later runs
       const fl=run.floor,em=run.embers;run=null;store.del(curKey);
-      setTimeout(()=>modal(`<h2>${L('Run over 💀')}</h2><p class="c">${L('You reached floor <b>{0}</b>.',fl)}<br>${L('Embers earned this run: <b>{0}</b> 🔥',em)}</p>`,[{t:L('Upgrades'),cls:'primary',f:openUpgrades},{t:L('Home'),f:goHome}]),400);
+      const over=()=>modal(`<h2>${L('Run over 💀')}</h2><p class="c">${L('You reached floor <b>{0}</b>.',fl)}<br>${L('Embers earned this run: <b>{0}</b> 🔥',em)}</p>`,[{t:L('Upgrades'),cls:'primary',f:openUpgrades},{t:L('👁 Inspect'),f:()=>showFightReport(over)},{t:L('Home'),f:goHome}]);
+      setTimeout(over,400);
     }else{
       const f=run.fork;
       run.floor=f.floor;run.room=f.room;run.lastType=f.lastType;run.recent=[...(f.recent||[])];run.hp=maxHp();for(const i of allItems())if(ITEMS[i.t].charges)i.charges=maxCharges(i);
@@ -2599,7 +2663,8 @@ function endBattle(win){
       run.path=null;run.node=null;
       if(f.blocked.length>=f.options.length)makeFork();
       phase='prep';saveRun();
-      setTimeout(()=>modal(`<h2>${L('Defeated…')} ${e.icon}</h2><p class="c">${L('-{0} ❤️ ({1} left)',loss,run.lives)}<br>${L('You flee back to the fork of floor {0}, heal fully and refill your potions.',run.floor)}<br>${L('That path is now blocked.')}</p>`,[{t:L('Continue'),cls:'primary',f:()=>{renderGame();setTimeout(pathModal,150)}}]),400);
+      const lost=()=>modal(`<h2>${L('Defeated…')} ${e.icon}</h2><p class="c">${L('-{0} ❤️ ({1} left)',loss,run.lives)}<br>${L('You flee back to the fork of floor {0}, heal fully and refill your potions.',run.floor)}<br>${L('That path is now blocked.')}</p>`,[{t:L('Continue'),cls:'primary',f:()=>{renderGame();setTimeout(pathModal,150)}},{t:L('👁 Inspect'),f:()=>showFightReport(lost)}]);
+      setTimeout(lost,400);
     }
   }
 }
@@ -2689,7 +2754,7 @@ $('#bMain').onclick=()=>{
 };
 $('#bSpeed').onclick=()=>{meta.speed=meta.speed>=4?1:meta.speed*2;saveMeta();$('#bSpeed').textContent='⏩ '+meta.speed+'x'};
 $('#bSpeed').textContent='⏩ '+meta.speed+'x';
-$('#bMenu').onclick=()=>modal(`<h2>${L('Menu')}</h2><p class="c">${L('Difficulty: ☠️ Tier {0}',diffLv())}<br>${L('Your run is saved automatically.')}</p>`,[{t:L('Resume'),cls:'primary',f:()=>{}},{t:soundOn()?L('🔊 Sound: on'):L('🔇 Sound: off'),f:()=>{meta.sound=!soundOn();saveMeta();toast(soundOn()?L('🔊 Sound: on'):L('🔇 Sound: off'));if(soundOn())coinSound()}},{t:L('Home'),f:goHome}]);
+$('#bMenu').onclick=()=>modal(`<h2>${L('Menu')}</h2><p class="c">${L('Difficulty: ☠️ Tier {0}',diffLv())}<br>${L('Your run is saved automatically.')}</p>`,[{t:L('Resume'),cls:'primary',f:()=>{}},{t:L('📜 Last fight'),f:()=>showFightReport(()=>$('#bMenu').onclick())},{t:soundOn()?L('🔊 Sound: on'):L('🔇 Sound: off'),f:()=>{meta.sound=!soundOn();saveMeta();toast(soundOn()?L('🔊 Sound: on'):L('🔇 Sound: off'));if(soundOn())coinSound()}},{t:L('Home'),f:goHome}]);
 validateRun();
 goHome();
 loadSprites().then(()=>{if(phase==='home')goHome();else if(phase==='prep')renderGame()});

@@ -30,6 +30,8 @@ start_weapons     = dagger, venom_dagger, serrated_blade, ember_wand, spear   # 
 
 enrage_after      = 25          # seconds before the enemy gets enraged
 enrage_per_second = 0.15        # +15% enemy damage per second after that
+sudden_death_at   = 40          # from this second BOTH sides lose max HP every second (armor cannot stop it)
+sudden_death_step = 0.01        # 1% at the first second, 2% at the next, ... (grows by this each second)
 
 # power multiplier for tier 1..5
 # (damage, statuses, armor, heal, regen, max HP, gold)

@@ -390,3 +390,8 @@ Extra Arm (+1 weapon, 2 steps) · Brutal Crits (+25% crit damage, 2 steps) · Ke
 - **Item sizes follow how big things look** (pictures fill the whole shape): Warhammer 6 cells (43 dmg, cost 24), Scythe 6 (13.5 + 4.5 bleed, cost 20), Long Bow 5 (20 dmg, cost 18), Throwing Knives 2 (2.0 dmg, cost 6); stats scale with cells. Size guide in `ART_PIPELINE.md`.
 - **Mace renamed Flail** (Rip Off, id `mace`), picture RavenTale `weapon04rustyflail` (the old picture was a wand, not a mace).
 - **sprite_flip = yes** (new item field) mirrors an item's picture. The Flail uses it with `sprite_angle = 45` so the handle lies along its 3-cell line and the steel ball sits on the single middle cell.
+
+## Round 24: Sudden death and fight reports
+- **Sudden death:** from `sudden_death_at` (40 s) both sides lose `sudden_death_step` (1%) × seconds since of their own max HP every second (1%, 2%, 3% ...); armor, dodge and blind don't stop it; healing still counts. The timer shows "☠️ Sudden death". When both would fall on the same tick, you win (equal % losses, so the side with more HP % left survives). Enrage at 25 s is unchanged.
+- **Battle log:** every fight records events (hits with blocked amount, misses, dodges, statuses applied, heals, potions, grouped DoT ticks, enrage, sudden death; last 300) and totals of damage dealt / taken and healing by source (`B.log`).
+- **Fight report** (`showFightReport`): result, time, killing blow, both sides' HP / armor / statuses at the end, damage tables, your items' stats, the enemy's bag, and the timeline. Opened with **👁 Inspect** on the "Defeated…" and "Run over" popups (Back returns to the popup) and **Last fight** in the ☰ menu. Saved on the device as `pd_lastfight`.
