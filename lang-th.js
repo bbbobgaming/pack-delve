@@ -464,6 +464,7 @@ window.LANG_TH = {
   /* ---------- static screen text (HTML) ---------- */
   _static: {
     sub: "กระเป๋าของคุณสู้แทนคุณ",
+    lastFight: "📜 การต่อสู้ล่าสุด",
     best: "ชั้นที่ไกลที่สุด:",
     embers: "ถ่านไฟ:",
     "continue": "เล่นต่อ",

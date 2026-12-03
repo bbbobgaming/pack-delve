@@ -118,6 +118,8 @@ img{-webkit-user-drag:none;user-select:none}
 /* stash */
 #stashHead{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);font-weight:700;padding:0 2px}
 #trash{margin-left:auto;padding:3px 12px;border:2px dashed var(--line);border-radius:8px}
+#bLog{margin-left:auto;padding:3px 10px;font-size:12px;border-radius:8px}
+#bLog+#trash{margin-left:6px}
 #trash.over{border-color:var(--hp);color:var(--hp)}
 #trash.sell{border-color:var(--gold);color:var(--gold)}
 #stash{display:flex;gap:6px;overflow-x:auto;touch-action:none;min-height:72px;padding:5px;background:var(--panel);border-radius:10px;border:2px solid transparent;scrollbar-width:thin}
@@ -469,7 +471,7 @@ body.rip.land.heroOpen #heroTab,body.rip.land.enemyOpen #enemyTab{border-color:v
     <div id="heroTab" title="Hero">⭐<b id="tabLv">1</b><span class="tt">HERO</span>▶</div>
     <div id="heroDrawer"><div id="heroStats"></div></div>
     <div id="bagWrap"><div id="bag"><div id="bagIn"></div></div></div>
-    <div id="stashHead"><span id="stashLbl">📦 Inventory</span><span id="bagLbl"></span><div id="trash">🗑 Trash</div></div>
+    <div id="stashHead"><span id="stashLbl">📦 Inventory</span><span id="bagLbl"></span><button class="btn" id="bLog" data-i="lastFight">📜 Last fight</button><div id="trash">🗑 Trash</div></div>
     <div id="stashWrap"><div id="stash"></div><button class="stArr" id="stPrev" aria-label="scroll back">◀</button><button class="stArr" id="stNext" aria-label="scroll on">▶</button></div>
     </div>
     <div id="enemyTab" title="Enemy">◀<span class="tt">ENEMY</span>👁</div>
@@ -2721,6 +2723,7 @@ $('#bNew').onclick=()=>{
   if(run)modal(`<h2>${L('Start over?')}</h2><p class="c">${L('Your current run will be lost.')}</p>`,[{t:L('New run'),cls:'danger',f:go},{t:L('Cancel'),f:()=>{}}]);else go();
 };
 $('#bContinue').onclick=openGame;
+$('#bLog').onclick=()=>{if(phase!=='battle')showFightReport()};
 // Dungeon Bound Rip Off Mode: its own save, Tier 0 only (Endless after floor 10), landscape only
 $('#bRip').onclick=()=>{
   if(!Object.keys(ITEMS).length||!D.PATHS.length){toast(L('Fix game-data.js first'));return}
@@ -2754,7 +2757,7 @@ $('#bMain').onclick=()=>{
 };
 $('#bSpeed').onclick=()=>{meta.speed=meta.speed>=4?1:meta.speed*2;saveMeta();$('#bSpeed').textContent='⏩ '+meta.speed+'x'};
 $('#bSpeed').textContent='⏩ '+meta.speed+'x';
-$('#bMenu').onclick=()=>modal(`<h2>${L('Menu')}</h2><p class="c">${L('Difficulty: ☠️ Tier {0}',diffLv())}<br>${L('Your run is saved automatically.')}</p>`,[{t:L('Resume'),cls:'primary',f:()=>{}},{t:L('📜 Last fight'),f:()=>showFightReport(()=>$('#bMenu').onclick())},{t:soundOn()?L('🔊 Sound: on'):L('🔇 Sound: off'),f:()=>{meta.sound=!soundOn();saveMeta();toast(soundOn()?L('🔊 Sound: on'):L('🔇 Sound: off'));if(soundOn())coinSound()}},{t:L('Home'),f:goHome}]);
+$('#bMenu').onclick=()=>modal(`<h2>${L('Menu')}</h2><p class="c">${L('Difficulty: ☠️ Tier {0}',diffLv())}<br>${L('Your run is saved automatically.')}</p>`,[{t:L('Resume'),cls:'primary',f:()=>{}},{t:soundOn()?L('🔊 Sound: on'):L('🔇 Sound: off'),f:()=>{meta.sound=!soundOn();saveMeta();toast(soundOn()?L('🔊 Sound: on'):L('🔇 Sound: off'));if(soundOn())coinSound()}},{t:L('Home'),f:goHome}]);
 validateRun();
 goHome();
 loadSprites().then(()=>{if(phase==='home')goHome();else if(phase==='prep')renderGame()});
