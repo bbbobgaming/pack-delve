@@ -2,8 +2,7 @@
 
 Goal: every item picture in one consistent dark-fantasy pixel style that matches the
 LootStrike characters, monsters and weapons. Weapons already use LootStrike art.
-Since 2026-12-08 the items below use Shikashi 32×32 icons (see CREDITS.md; cuter than LootStrike) and a few relics still use emoji.
-They can still be redrawn later. Original plan: they used RavenTale 32×32 icons or emoji,
+The items below still use RavenTale 32×32 icons (a different, cuter style) or emoji,
 and will be redrawn with Stable Diffusion + ControlNet on the PC with the better GPU.
 
 ## What ControlNet does (short)
@@ -55,7 +54,7 @@ Keep this order when adding or redrawing items (stats scale with cells, so damag
 | Small | 2–3 | daggers, wands, potions, gauntlets, boots |
 | Medium | 4 | swords, maces, bows, bucklers, kite shields |
 | Large | 5–6 | warhammer, scythe, halberd, long bow, staffs, tower shield |
-| Huge | 8–9 | greatsword, plate mail |
+| Huge | 7–9 | greatsword (7), plate mail |
 
 Avoid shapes whose bounding box is much bigger than the cell count (e.g. a 2-cell diagonal),
 because the picture fills the whole box and looks bigger than it is.
@@ -71,10 +70,10 @@ Shape: `X` = cell, rows separated by `/` (row 1 is the top). Prompt hints in the
 | Clotting Draught (clotting_draught) | RavenTale | X/X | vial, thick yellow liquid |
 | Clear-Eye Drops (eye_drops) | RavenTale | X/X | small dropper bottle, blue liquid |
 | Swift Tonic (swift_tonic) | RavenTale | X/X | vial, purple liquid, swirl |
-| Buckler (buckler) | emoji | XX/XX | small round iron buckler, rivets |
-| Kite Shield (kite_shield) | emoji | XX/XX/.X | kite-shaped shield, steel rim, crest |
-| Tower Shield (tower_shield) | emoji | XX/XX/XX | tall rectangular tower shield, studded |
-| Helmet (helmet) | emoji | XX | iron helmet with nose guard |
+| Buckler (buckler) | Shikashi | XX/XX | small round iron buckler, rivets |
+| Kite Shield (kite_shield) | Shikashi | XX/XX/.X | kite-shaped shield, steel rim, crest |
+| Tower Shield (tower_shield) | Shikashi | XX/XX/XX | tall rectangular tower shield, studded |
+| Helmet (helmet) | Shikashi | XX/XX | iron helmet with nose guard |
 | Boots (boots) | emoji | X./XX | leather boots with iron toe |
 | Leather Vest (leather_vest) | RavenTale | X.X/XXX | brown leather vest |
 | Chainmail (chainmail) | RavenTale | XXX/XXX/.X. | chainmail shirt |
@@ -85,16 +84,16 @@ Shape: `X` = cell, rows separated by `/` (row 1 is the top). Prompt hints in the
 | Short Sword (short_sword) | RavenTale | X/X | short broad sword |
 | Rapier (rapier) | RavenTale | X/X/X | thin duelling rapier, basket guard (must NOT look like a greatsword) |
 | Flail (mace) | RavenTale | .X/XX/.X | iron flail: wooden handle, chain, spiked ball |
-| Herb Bundle (herb_bundle) | emoji | XX | tied bundle of green herbs |
-| Whetstone (whetstone) | emoji | XX | grey sharpening stone, worn |
-| Coin Pouch (coin_pouch) | emoji | X | leather pouch with gold coins |
-| Smoke Bomb (smoke_bomb) | emoji | X | round black bomb, smoke wisps |
+| Herb Bundle (herb_bundle) | Shikashi | X | tied bundle of green herbs |
+| Whetstone (whetstone) | own drawing | XX | grey sharpening stone, worn |
+| Coin Pouch (coin_pouch) | Shikashi | X | leather pouch with gold coins |
+| Smoke Bomb (smoke_bomb) | Shikashi | X | round black bomb, smoke wisps |
 | Scroll of Mending (mending_scroll) | RavenTale | X/X | rolled parchment, green glow |
 | Mana Orb (mana_orb) | RavenTale | X | glowing blue crystal orb |
 | Heart Charm (heart_charm) | RavenTale | X | red heart-shaped gem charm |
 | Ring (ring) | RavenTale | X | gold ring with a gem |
 | Amulet (amulet) | RavenTale | X/X | pendant on a chain |
-| Hourglass (hourglass) | emoji | X/X | brass hourglass, glowing sand |
+| Hourglass (hourglass) | Shikashi | X/X | brass hourglass, glowing sand |
 | Ember Charm (ember_charm) | RavenTale | X | small charm, orange flame gem |
 | Cinder Charm (cinder_charm) | RavenTale | XX | charm, burning coal in a cage |
 | Toxin Charm (toxin_charm) | RavenTale | X | small charm, green poison drop |
@@ -104,9 +103,9 @@ Shape: `X` = cell, rows separated by `/` (row 1 is the top). Prompt hints in the
 | Snare Charm (snare_charm) | RavenTale | XX | charm, small iron chain snare, blue |
 | Dazzle Charm (dazzle_charm) | RavenTale | XX | charm, bright mirror shard, yellow glow |
 | Cursed Crown (crown_of_thorns) | emoji | X | dark crown with thorns, red gems |
-| Demon Heart (demon_heart) | emoji | X | beating demonic heart, purple veins |
+| Demon Heart (demon_heart) | Shikashi | X | beating demonic heart, purple veins |
 | Clockwork Core (clockwork_core) | emoji | X | brass gears core, glowing |
-| GreedIsGood (midas_idol) | emoji | X | small golden idol |
+| GreedIsGood (midas_idol) | Shikashi | X | small golden idol |
 | Warlord's Banner (warlord_banner) | emoji | X | war banner on a pole, red cloth |
 
 Charms in one family (same status) should share a colour so they read as a set:

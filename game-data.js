@@ -242,7 +242,7 @@ decay            = 0.10
 [item.potion]
 name       = Healing Potion
 icon       = ⚗️
-sprite   = assets/sprites/shikashi/potion.png
+sprite   = assets/sprites/raventale/glass05red.png
 cost       = 12
 weight     = 0              # never drops; you start with one, and every merchant sells one (random tier)
 charges    = 3              # tier 1; +1 charge per tier above 1
@@ -255,7 +255,7 @@ shape      =
 [item.antidote]
 name     = Antidote
 icon     = 🟢
-sprite   = assets/sprites/shikashi/antidote.png
+sprite   = assets/sprites/raventale/glass06green.png
 cost     = 10
 weight   = 5
 charges  = 2
@@ -268,7 +268,7 @@ shape    =
 [item.fire_ward]
 name     = Fire Ward Tonic
 icon     = 🟠
-sprite   = assets/sprites/shikashi/fire_ward.png
+sprite   = assets/sprites/raventale/glass01orange.png
 cost     = 10
 weight   = 4
 charges  = 2
@@ -281,7 +281,7 @@ shape    =
 [item.clotting_draught]
 name     = Clotting Draught
 icon     = 🟡
-sprite   = assets/sprites/shikashi/clotting_draught.png
+sprite   = assets/sprites/raventale/glass03yellow.png
 cost     = 10
 weight   = 4
 charges  = 2
@@ -294,7 +294,7 @@ shape    =
 [item.eye_drops]
 name     = Clear-Eye Drops
 icon     = 🔵
-sprite   = assets/sprites/shikashi/eye_drops.png
+sprite   = assets/sprites/raventale/glass02blue.png
 cost     = 10
 weight   = 4
 charges  = 2
@@ -307,7 +307,7 @@ shape    =
 [item.swift_tonic]
 name     = Swift Tonic
 icon     = 🟣
-sprite   = assets/sprites/shikashi/swift_tonic.png
+sprite   = assets/sprites/raventale/glass04purple.png
 cost     = 10
 weight   = 4
 charges  = 2
@@ -397,6 +397,8 @@ shape       =
 name     = Dagger
 icon     = 🗡️
 sprite   = assets/sprites/lootstrike/dagger_2.png
+sprite_t3 = assets/sprites/lootstrike/dagger_9.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_dagger_9.png   # tier 5+ picture
 sprite_angle = -90
 cost     = 6
 weight   = 14
@@ -410,6 +412,8 @@ shape    =
 name     = Venom Dagger
 icon     = 🦂
 sprite   = assets/sprites/lootstrike/dagger_16.png
+sprite_t3 = assets/sprites/lootstrike/dagger_20.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_dagger_1.png   # tier 5+ picture
 sprite_angle = -90
 cost     = 8
 weight   = 9
@@ -424,6 +428,8 @@ shape    =
 name     = Serrated Blade
 icon     = 🔪
 sprite   = assets/sprites/lootstrike/sword_20.png
+sprite_t3 = assets/sprites/lootstrike/greatsword_14.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_sword_2.png   # tier 5+ picture
 sprite_angle = -90
 cost     = 10
 weight   = 9
@@ -440,6 +446,8 @@ shape    =
 name     = Halberd
 icon     = 🪓
 sprite   = assets/sprites/lootstrike/spear_13.png
+sprite_t3 = assets/sprites/lootstrike/spear_15.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_spear_23.png   # tier 5+ picture
 sprite_angle = -90
 cost     = 18
 weight   = 9
@@ -455,22 +463,26 @@ shape    =
 name     = Greatsword
 icon     = ⚔️
 sprite   = assets/sprites/lootstrike/greatsword_2.png
+sprite_t3 = assets/sprites/lootstrike/sword_12.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_greatsword_3.png   # tier 5+ picture
 sprite_angle = -90
 sprite_fit = stretch
-cost     = 24
+cost     = 21      # was 24 (8 cells)
 weight   = 5
 cooldown = 3.6
-damage   = 46
+damage   = 40      # was 46 with 8 cells; one handle cell removed (x7/8)
 shape    =
   XX
   XX
   XX
-  XX
+  X.
 
 [item.ember_wand]
 name     = Ember Wand
 icon     = 🪄
 sprite   = assets/sprites/lootstrike/wand_21.png
+sprite_t3 = assets/sprites/lootstrike/legend_wand_1.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_wand_20.png   # tier 5+ picture
 sprite_angle = -90
 cost     = 10
 weight   = 9
@@ -503,13 +515,14 @@ cost     = 8
 weight   = 10
 cooldown = 4
 regen    = 1.7
+# was 2 cells; keeps the 2-cell numbers (a cheap, compact pick)
 shape    =
-  XX
+  X
 
 [item.heart_charm]
 name     = Heart Charm
 icon     = 💗
-sprite   = assets/sprites/shikashi/heart_charm.png
+sprite   = assets/sprites/raventale/gem06green.png
 cost     = 8
 weight   = 9
 max_hp   = 8.8
@@ -519,7 +532,7 @@ shape    =
 [item.whetstone]
 name     = Whetstone
 icon     = 🪨
-sprite   = assets/sprites/shikashi/whetstone.png
+sprite   = assets/sprites/custom/whetstone.png   # drawn for Pack Delve (no whetstone in the packs)
 cost     = 10
 weight   = 8
 sharpen  = 0.075
@@ -536,13 +549,13 @@ shape    =
 #                     your burn / poison / bleed deals +x damage
 #   charm_hinder_vuln / charm_blind_vuln
 #                     your hits deal +x damage to a hindered / blinded enemy
-#  Art: Shikashi icons, colour = status (powder = "+1 stack" charm, orb = "+damage %" charm).
+#  Art is placeholder (RavenTale gems / berries / ring).
 #--------------------------------------------------------------------
 
 [item.ember_charm]
 name     = Ember Charm
 icon     = 🔥
-sprite   = assets/sprites/shikashi/ember_charm.png
+sprite   = assets/sprites/raventale/berry02yellow.png
 charm    = yes
 cost     = 10
 weight   = 6
@@ -553,7 +566,7 @@ shape    =
 [item.cinder_charm]
 name     = Cinder Charm
 icon     = 🔥
-sprite   = assets/sprites/shikashi/cinder_charm.png
+sprite   = assets/sprites/raventale/gem03yellow.png
 charm    = yes
 cost     = 12
 weight   = 6
@@ -564,7 +577,7 @@ shape    =
 [item.toxin_charm]
 name     = Toxin Charm
 icon     = 🧪
-sprite   = assets/sprites/shikashi/toxin_charm.png
+sprite   = assets/sprites/raventale/berry03purple.png
 charm    = yes
 cost     = 10
 weight   = 6
@@ -575,7 +588,7 @@ shape    =
 [item.venom_charm]
 name     = Venom Charm
 icon     = 🧪
-sprite   = assets/sprites/shikashi/venom_charm.png
+sprite   = assets/sprites/raventale/gem04purple.png
 charm    = yes
 cost     = 12
 weight   = 6
@@ -586,7 +599,7 @@ shape    =
 [item.barbed_charm]
 name     = Barbed Charm
 icon     = 🩸
-sprite   = assets/sprites/shikashi/barbed_charm.png
+sprite   = assets/sprites/raventale/berry04red.png
 charm    = yes
 cost     = 10
 weight   = 6
@@ -597,7 +610,7 @@ shape    =
 [item.razor_charm]
 name     = Razor Charm
 icon     = 🩸
-sprite   = assets/sprites/shikashi/razor_charm.png
+sprite   = assets/sprites/raventale/gem05red.png
 charm    = yes
 cost     = 12
 weight   = 6
@@ -608,7 +621,7 @@ shape    =
 [item.snare_charm]
 name     = Snare Charm
 icon     = 🐌
-sprite   = assets/sprites/shikashi/snare_charm.png
+sprite   = assets/sprites/raventale/gem02blue.png
 charm    = yes
 cost     = 12
 weight   = 5
@@ -619,7 +632,7 @@ shape    =
 [item.dazzle_charm]
 name     = Dazzle Charm
 icon     = 🙈
-sprite   = assets/sprites/shikashi/dazzle_charm.png
+sprite   = assets/sprites/raventale/gem01orange.png
 charm    = yes
 cost     = 12
 weight   = 5
@@ -640,6 +653,8 @@ shape    =
 name     = Throwing Knives
 icon     = 🔪
 sprite   = assets/sprites/lootstrike/dagger_19.png
+sprite_t3 = assets/sprites/lootstrike/dagger_23.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_dagger_2.png   # tier 5+ picture
 sprite_angle = 0
 rip_only = yes
 cost     = 6             # 2 cells
@@ -652,7 +667,7 @@ shape    =
 [item.short_sword]
 name     = Short Sword
 icon     = 🗡️
-sprite   = assets/sprites/shikashi/short_sword.png
+sprite   = assets/sprites/raventale/weapon03longsword.png
 sprite_angle = -45
 rip_only = yes
 cost     = 7
@@ -666,7 +681,7 @@ shape    =
 [item.rapier]
 name     = Rapier
 icon     = 🤺
-sprite   = assets/sprites/shikashi/rapier.png
+sprite   = assets/sprites/raventale/weapon01crystalsword.png
 sprite_angle = -45
 rip_only = yes
 cost     = 10
@@ -682,7 +697,9 @@ shape    =
 [item.mace]
 name     = Flail
 icon     = 🔨
-sprite   = assets/sprites/shikashi/mace.png
+sprite   = assets/sprites/raventale/weapon04rustyflail.png
+sprite_angle = 45
+sprite_flip = yes      # mirrored: handle on the 3-cell column, the ball on the single middle cell
 rip_only = yes
 cost     = 12
 weight   = 9
@@ -697,6 +714,8 @@ shape    =
 name     = Long Bow
 icon     = 🏹
 sprite   = assets/sprites/lootstrike/bow_6.png
+sprite_t3 = assets/sprites/lootstrike/bow_13.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_bow_2.png   # tier 5+ picture
 sprite_angle = -90
 sprite_fit = contain
 rip_only = yes
@@ -716,6 +735,8 @@ shape    =
 name     = Staff
 icon     = 🦯
 sprite   = assets/sprites/lootstrike/wand_19.png
+sprite_t3 = assets/sprites/lootstrike/legend_wand_6.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_wand_18.png   # tier 5+ picture
 sprite_angle = -90
 rip_only = yes
 cost     = 12
@@ -733,7 +754,9 @@ shape    =
 [item.scythe]
 name     = Scythe
 icon     = 🌾
-sprite   = assets/sprites/lootstrike/legend_spear_6.png
+sprite   = assets/sprites/lootstrike/spear_24.png
+sprite_t3 = assets/sprites/lootstrike/legend_spear_6.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_spear_24.png   # tier 5+ picture
 sprite_angle = -90
 sprite_fit = contain
 rip_only = yes
@@ -753,6 +776,8 @@ shape    =
 name     = Warhammer
 icon     = ⚒️
 sprite   = assets/sprites/lootstrike/mace_8.png
+sprite_t3 = assets/sprites/lootstrike/mace_16.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_mace_1.png   # tier 5+ picture
 sprite_angle = -90
 rip_only = yes
 cost     = 24            # 6 cells (was 5 / 20)
@@ -799,7 +824,7 @@ shape    =
 [item.leather_vest]
 name      = Leather Vest
 icon      = 🦺
-sprite   = assets/sprites/shikashi/leather_vest.png
+sprite   = assets/sprites/raventale/armour03velvetoutfit.png
 rip_only  = yes
 cost      = 10
 weight    = 9
@@ -812,7 +837,7 @@ shape     =
 [item.chainmail]
 name     = Chainmail
 icon     = 🥋
-sprite   = assets/sprites/shikashi/chainmail.png
+sprite   = assets/sprites/raventale/armour04chainmail.png
 rip_only = yes
 cost     = 18
 weight   = 6
@@ -828,17 +853,20 @@ name     = Helmet
 icon     = ⛑️
 sprite   = assets/sprites/shikashi/helmet.png
 rip_only = yes
-cost     = 7
+cost     = 14      # was 7 (1x2); doubled with the cells
 weight   = 11
-max_hp   = 8
-armor    = 3
+max_hp   = 16      # was 8
+armor    = 6       # was 3
 shape    =
+  XX
   XX
 
 [item.gauntlets]
 name      = Gauntlets
 icon      = 🧤
-sprite    = assets/sprites/lootstrike/knuckle_7.png
+sprite   = assets/sprites/lootstrike/knuckle_7.png
+sprite_t3 = assets/sprites/lootstrike/knuckle_11.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_knuckle_7.png   # tier 5+ picture
 sprite_fit = contain
 rip_only  = yes
 cost      = 9
@@ -851,7 +879,6 @@ shape     =
 [item.boots]
 name      = Boots
 icon      = 🥾
-sprite   = assets/sprites/shikashi/boots.png
 rip_only  = yes
 cost      = 9
 weight    = 9
@@ -864,7 +891,7 @@ shape     =
 [item.cloak]
 name      = Cloak
 icon      = 🧣
-sprite   = assets/sprites/shikashi/cloak.png
+sprite   = assets/sprites/raventale/armour05monksrobe.png
 rip_only  = yes
 cost      = 12
 weight    = 7
@@ -877,7 +904,7 @@ shape     =
 [item.ring]
 name     = Ring
 icon     = 💍
-sprite   = assets/sprites/shikashi/ring.png
+sprite   = assets/sprites/raventale/magic04ring.png
 rip_only = yes
 cost     = 9
 weight   = 9
@@ -888,7 +915,7 @@ shape    =
 [item.amulet]
 name       = Amulet
 icon       = 📿
-sprite   = assets/sprites/shikashi/amulet.png
+sprite   = assets/sprites/raventale/magic06necklace.png
 sprite_angle = -45
 rip_only   = yes
 rip_random = yes
@@ -932,13 +959,15 @@ shape    =
   X
 
 #--------------------------------------------------------------------
-#  More items (art: Shikashi icons; placeholder numbers, balance later)
+#  New items from the RavenTale pack (placeholder numbers, balance later)
 #--------------------------------------------------------------------
 
 [item.golden_bow]
 name     = Golden Bow
 icon     = 🏹
 sprite   = assets/sprites/lootstrike/bow_19.png
+sprite_t3 = assets/sprites/lootstrike/legend_bow_6.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_bow_7.png   # tier 5+ picture
 sprite_angle = -90
 sprite_fit = contain
 cost     = 14
@@ -954,6 +983,8 @@ shape    =
 name     = Spear
 icon     = 🔱
 sprite   = assets/sprites/lootstrike/spear_1.png
+sprite_t3 = assets/sprites/lootstrike/spear_9.png   # tier 3-4 picture
+sprite_t5 = assets/sprites/lootstrike/legend_spear_20.png   # tier 5+ picture
 sprite_angle = -90
 cost     = 12
 weight   = 8
@@ -969,7 +1000,7 @@ shape    =
 [item.mending_scroll]
 name     = Scroll of Mending
 icon     = 📜
-sprite   = assets/sprites/shikashi/mending_scroll.png
+sprite   = assets/sprites/raventale/magic07scroll.png
 cost     = 10
 weight   = 7
 cooldown = 5
@@ -982,7 +1013,7 @@ shape    =
 [item.mana_orb]
 name     = Mana Orb
 icon     = 🔮
-sprite   = assets/sprites/shikashi/mana_orb.png
+sprite   = assets/sprites/raventale/magic03orb.png
 cost     = 12
 weight   = 6
 haste    = 0.10
@@ -992,7 +1023,7 @@ shape    =
 [item.plate_mail]
 name     = Plate Mail
 icon     = 🛡️
-sprite   = assets/sprites/shikashi/plate_mail.png
+sprite   = assets/sprites/raventale/armour05platemail.png
 cost     = 28
 weight   = 4
 cooldown = 4
@@ -1006,7 +1037,7 @@ shape    =
 [item.magician_robe]
 name     = Magician's Robe
 icon     = 🧥
-sprite   = assets/sprites/shikashi/magician_robe.png
+sprite   = assets/sprites/raventale/armour01magiciansrobe.png
 cost     = 16
 weight   = 5
 dot_reduce = 0.5         # passive: poison / burn / bleed hurt you less; 0.5 = 50% at tier 7, curving down (T1 19% ... T5 42%)
@@ -1019,7 +1050,7 @@ shape    =
 [item.monk_robe]
 name     = Monk's Robe
 icon     = 🥻
-sprite   = assets/sprites/shikashi/monk_robe.png
+sprite   = assets/sprites/raventale/armour02whiteshirt.png
 cost     = 16
 weight   = 5
 cooldown = 4
