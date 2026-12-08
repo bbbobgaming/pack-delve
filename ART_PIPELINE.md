@@ -2,7 +2,8 @@
 
 Goal: every item picture in one consistent dark-fantasy pixel style that matches the
 LootStrike characters, monsters and weapons. Weapons already use LootStrike art.
-The items below still use RavenTale 32×32 icons (a different, cuter style) or emoji,
+Since 2026-12-08 the items below use Shikashi 32×32 icons (see CREDITS.md; cuter than LootStrike) and a few relics still use emoji.
+They can still be redrawn later. Original plan: they used RavenTale 32×32 icons or emoji,
 and will be redrawn with Stable Diffusion + ControlNet on the PC with the better GPU.
 
 ## What ControlNet does (short)

@@ -242,7 +242,7 @@ decay            = 0.10
 [item.potion]
 name       = Healing Potion
 icon       = ⚗️
-sprite   = assets/sprites/raventale/glass05red.png
+sprite   = assets/sprites/shikashi/potion.png
 cost       = 12
 weight     = 0              # never drops; you start with one, and every merchant sells one (random tier)
 charges    = 3              # tier 1; +1 charge per tier above 1
@@ -255,7 +255,7 @@ shape      =
 [item.antidote]
 name     = Antidote
 icon     = 🟢
-sprite   = assets/sprites/raventale/glass06green.png
+sprite   = assets/sprites/shikashi/antidote.png
 cost     = 10
 weight   = 5
 charges  = 2
@@ -268,7 +268,7 @@ shape    =
 [item.fire_ward]
 name     = Fire Ward Tonic
 icon     = 🟠
-sprite   = assets/sprites/raventale/glass01orange.png
+sprite   = assets/sprites/shikashi/fire_ward.png
 cost     = 10
 weight   = 4
 charges  = 2
@@ -281,7 +281,7 @@ shape    =
 [item.clotting_draught]
 name     = Clotting Draught
 icon     = 🟡
-sprite   = assets/sprites/raventale/glass03yellow.png
+sprite   = assets/sprites/shikashi/clotting_draught.png
 cost     = 10
 weight   = 4
 charges  = 2
@@ -294,7 +294,7 @@ shape    =
 [item.eye_drops]
 name     = Clear-Eye Drops
 icon     = 🔵
-sprite   = assets/sprites/raventale/glass02blue.png
+sprite   = assets/sprites/shikashi/eye_drops.png
 cost     = 10
 weight   = 4
 charges  = 2
@@ -307,7 +307,7 @@ shape    =
 [item.swift_tonic]
 name     = Swift Tonic
 icon     = 🟣
-sprite   = assets/sprites/raventale/glass04purple.png
+sprite   = assets/sprites/shikashi/swift_tonic.png
 cost     = 10
 weight   = 4
 charges  = 2
@@ -350,6 +350,7 @@ shape       =
 [item.demon_heart]
 name        = Demon Heart
 icon        = 🫀
+sprite   = assets/sprites/shikashi/demon_heart.png
 relic       = yes
 cost        = 40
 weight      = 0
@@ -372,6 +373,7 @@ shape       =
 [item.midas_idol]
 name        = GreedIsGood
 icon        = 🏺
+sprite   = assets/sprites/shikashi/midas_idol.png
 relic       = yes
 cost        = 40
 weight      = 0
@@ -483,6 +485,7 @@ shape    =
 [item.buckler]
 name     = Buckler
 icon     = 🛡️
+sprite   = assets/sprites/shikashi/buckler.png
 cost     = 8
 weight   = 11
 cooldown = 3.5
@@ -495,6 +498,7 @@ shape    =
 [item.herb_bundle]
 name     = Herb Bundle
 icon     = 🌿
+sprite   = assets/sprites/shikashi/herb_bundle.png
 cost     = 8
 weight   = 10
 cooldown = 4
@@ -505,7 +509,7 @@ shape    =
 [item.heart_charm]
 name     = Heart Charm
 icon     = 💗
-sprite   = assets/sprites/raventale/gem06green.png
+sprite   = assets/sprites/shikashi/heart_charm.png
 cost     = 8
 weight   = 9
 max_hp   = 8.8
@@ -515,6 +519,7 @@ shape    =
 [item.whetstone]
 name     = Whetstone
 icon     = 🪨
+sprite   = assets/sprites/shikashi/whetstone.png
 cost     = 10
 weight   = 8
 sharpen  = 0.075
@@ -531,13 +536,13 @@ shape    =
 #                     your burn / poison / bleed deals +x damage
 #   charm_hinder_vuln / charm_blind_vuln
 #                     your hits deal +x damage to a hindered / blinded enemy
-#  Art is placeholder (RavenTale gems / berries / ring).
+#  Art: Shikashi icons, colour = status (powder = "+1 stack" charm, orb = "+damage %" charm).
 #--------------------------------------------------------------------
 
 [item.ember_charm]
 name     = Ember Charm
 icon     = 🔥
-sprite   = assets/sprites/raventale/berry02yellow.png
+sprite   = assets/sprites/shikashi/ember_charm.png
 charm    = yes
 cost     = 10
 weight   = 6
@@ -548,7 +553,7 @@ shape    =
 [item.cinder_charm]
 name     = Cinder Charm
 icon     = 🔥
-sprite   = assets/sprites/raventale/gem03yellow.png
+sprite   = assets/sprites/shikashi/cinder_charm.png
 charm    = yes
 cost     = 12
 weight   = 6
@@ -559,7 +564,7 @@ shape    =
 [item.toxin_charm]
 name     = Toxin Charm
 icon     = 🧪
-sprite   = assets/sprites/raventale/berry03purple.png
+sprite   = assets/sprites/shikashi/toxin_charm.png
 charm    = yes
 cost     = 10
 weight   = 6
@@ -570,7 +575,7 @@ shape    =
 [item.venom_charm]
 name     = Venom Charm
 icon     = 🧪
-sprite   = assets/sprites/raventale/gem04purple.png
+sprite   = assets/sprites/shikashi/venom_charm.png
 charm    = yes
 cost     = 12
 weight   = 6
@@ -581,7 +586,7 @@ shape    =
 [item.barbed_charm]
 name     = Barbed Charm
 icon     = 🩸
-sprite   = assets/sprites/raventale/berry04red.png
+sprite   = assets/sprites/shikashi/barbed_charm.png
 charm    = yes
 cost     = 10
 weight   = 6
@@ -592,7 +597,7 @@ shape    =
 [item.razor_charm]
 name     = Razor Charm
 icon     = 🩸
-sprite   = assets/sprites/raventale/gem05red.png
+sprite   = assets/sprites/shikashi/razor_charm.png
 charm    = yes
 cost     = 12
 weight   = 6
@@ -603,7 +608,7 @@ shape    =
 [item.snare_charm]
 name     = Snare Charm
 icon     = 🐌
-sprite   = assets/sprites/raventale/gem02blue.png
+sprite   = assets/sprites/shikashi/snare_charm.png
 charm    = yes
 cost     = 12
 weight   = 5
@@ -614,7 +619,7 @@ shape    =
 [item.dazzle_charm]
 name     = Dazzle Charm
 icon     = 🙈
-sprite   = assets/sprites/raventale/gem01orange.png
+sprite   = assets/sprites/shikashi/dazzle_charm.png
 charm    = yes
 cost     = 12
 weight   = 5
@@ -647,7 +652,7 @@ shape    =
 [item.short_sword]
 name     = Short Sword
 icon     = 🗡️
-sprite   = assets/sprites/raventale/weapon03longsword.png
+sprite   = assets/sprites/shikashi/short_sword.png
 sprite_angle = -45
 rip_only = yes
 cost     = 7
@@ -661,7 +666,7 @@ shape    =
 [item.rapier]
 name     = Rapier
 icon     = 🤺
-sprite   = assets/sprites/raventale/weapon01crystalsword.png
+sprite   = assets/sprites/shikashi/rapier.png
 sprite_angle = -45
 rip_only = yes
 cost     = 10
@@ -677,9 +682,7 @@ shape    =
 [item.mace]
 name     = Flail
 icon     = 🔨
-sprite   = assets/sprites/raventale/weapon04rustyflail.png
-sprite_angle = 45
-sprite_flip = yes      # mirrored: handle on the 3-cell column, the ball on the single middle cell
+sprite   = assets/sprites/shikashi/mace.png
 rip_only = yes
 cost     = 12
 weight   = 9
@@ -765,6 +768,7 @@ shape    =
 [item.kite_shield]
 name     = Kite Shield
 icon     = 🛡️
+sprite   = assets/sprites/shikashi/kite_shield.png
 rip_only = yes
 hand     = shield
 cost     = 11
@@ -779,6 +783,7 @@ shape    =
 [item.tower_shield]
 name     = Tower Shield
 icon     = 🧱
+sprite   = assets/sprites/shikashi/tower_shield.png
 rip_only = yes
 hand     = shield
 cost     = 16
@@ -794,7 +799,7 @@ shape    =
 [item.leather_vest]
 name      = Leather Vest
 icon      = 🦺
-sprite   = assets/sprites/raventale/armour03velvetoutfit.png
+sprite   = assets/sprites/shikashi/leather_vest.png
 rip_only  = yes
 cost      = 10
 weight    = 9
@@ -807,7 +812,7 @@ shape     =
 [item.chainmail]
 name     = Chainmail
 icon     = 🥋
-sprite   = assets/sprites/raventale/armour04chainmail.png
+sprite   = assets/sprites/shikashi/chainmail.png
 rip_only = yes
 cost     = 18
 weight   = 6
@@ -821,6 +826,7 @@ shape    =
 [item.helmet]
 name     = Helmet
 icon     = ⛑️
+sprite   = assets/sprites/shikashi/helmet.png
 rip_only = yes
 cost     = 7
 weight   = 11
@@ -845,6 +851,7 @@ shape     =
 [item.boots]
 name      = Boots
 icon      = 🥾
+sprite   = assets/sprites/shikashi/boots.png
 rip_only  = yes
 cost      = 9
 weight    = 9
@@ -857,7 +864,7 @@ shape     =
 [item.cloak]
 name      = Cloak
 icon      = 🧣
-sprite   = assets/sprites/raventale/armour05monksrobe.png
+sprite   = assets/sprites/shikashi/cloak.png
 rip_only  = yes
 cost      = 12
 weight    = 7
@@ -870,7 +877,7 @@ shape     =
 [item.ring]
 name     = Ring
 icon     = 💍
-sprite   = assets/sprites/raventale/magic04ring.png
+sprite   = assets/sprites/shikashi/ring.png
 rip_only = yes
 cost     = 9
 weight   = 9
@@ -881,7 +888,7 @@ shape    =
 [item.amulet]
 name       = Amulet
 icon       = 📿
-sprite   = assets/sprites/raventale/magic06necklace.png
+sprite   = assets/sprites/shikashi/amulet.png
 sprite_angle = -45
 rip_only   = yes
 rip_random = yes
@@ -894,6 +901,7 @@ shape      =
 [item.hourglass]
 name      = Hourglass
 icon      = ⏳
+sprite   = assets/sprites/shikashi/hourglass.png
 rip_only  = yes
 cost      = 10
 weight    = 6
@@ -905,6 +913,7 @@ shape     =
 [item.coin_pouch]
 name     = Coin Pouch
 icon     = 💰
+sprite   = assets/sprites/shikashi/coin_pouch.png
 cost     = 10
 weight   = 6
 gold     = 4
@@ -914,6 +923,7 @@ shape    =
 [item.smoke_bomb]
 name     = Smoke Bomb
 icon     = 💣
+sprite   = assets/sprites/shikashi/smoke_bomb.png
 cost     = 8
 weight   = 7
 cooldown = 5
@@ -922,7 +932,7 @@ shape    =
   X
 
 #--------------------------------------------------------------------
-#  New items from the RavenTale pack (placeholder numbers, balance later)
+#  More items (art: Shikashi icons; placeholder numbers, balance later)
 #--------------------------------------------------------------------
 
 [item.golden_bow]
@@ -959,7 +969,7 @@ shape    =
 [item.mending_scroll]
 name     = Scroll of Mending
 icon     = 📜
-sprite   = assets/sprites/raventale/magic07scroll.png
+sprite   = assets/sprites/shikashi/mending_scroll.png
 cost     = 10
 weight   = 7
 cooldown = 5
@@ -972,7 +982,7 @@ shape    =
 [item.mana_orb]
 name     = Mana Orb
 icon     = 🔮
-sprite   = assets/sprites/raventale/magic03orb.png
+sprite   = assets/sprites/shikashi/mana_orb.png
 cost     = 12
 weight   = 6
 haste    = 0.10
@@ -982,7 +992,7 @@ shape    =
 [item.plate_mail]
 name     = Plate Mail
 icon     = 🛡️
-sprite   = assets/sprites/raventale/armour05platemail.png
+sprite   = assets/sprites/shikashi/plate_mail.png
 cost     = 28
 weight   = 4
 cooldown = 4
@@ -996,7 +1006,7 @@ shape    =
 [item.magician_robe]
 name     = Magician's Robe
 icon     = 🧥
-sprite   = assets/sprites/raventale/armour01magiciansrobe.png
+sprite   = assets/sprites/shikashi/magician_robe.png
 cost     = 16
 weight   = 5
 dot_reduce = 0.5         # passive: poison / burn / bleed hurt you less; 0.5 = 50% at tier 7, curving down (T1 19% ... T5 42%)
@@ -1009,7 +1019,7 @@ shape    =
 [item.monk_robe]
 name     = Monk's Robe
 icon     = 🥻
-sprite   = assets/sprites/raventale/armour02whiteshirt.png
+sprite   = assets/sprites/shikashi/monk_robe.png
 cost     = 16
 weight   = 5
 cooldown = 4
