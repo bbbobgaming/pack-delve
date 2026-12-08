@@ -413,7 +413,7 @@ body.rip.land.heroOpen #heroTab,body.rip.land.enemyOpen #enemyTab{border-color:v
         Weapons, magic items, armour, potions, gems and berries.<br>
         <a href="https://raventale.itch.io/daily-doodles-pixelart-asset-pack" target="_blank" rel="noopener">raventale.itch.io/daily-doodles-pixelart-asset-pack</a></div>
       <div class="credit"><b>Item icons: Shikashi's Fantasy Icons Pack</b>by Matt Firth (shikashipx) · CC BY 4.0<br>
-        Shields, helmet, hourglass, pouch, bomb, herbs and two relics. Many icons are based on designs from game-icons.net (CC BY).<br>
+        Shields, helmet, boots, hourglass, pouch, bomb, herbs and two relics. Many icons are based on designs from game-icons.net (CC BY).<br>
         <a href="https://shikashipx.itch.io/shikashis-fantasy-icons-pack" target="_blank" rel="noopener">shikashipx.itch.io/shikashis-fantasy-icons-pack</a> · <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></div>
       <div class="credit"><b>Weapon art: Dark Fantasy Pixel Pack (LootStrike Assets)</b>by willYEE · CC0 (public domain)<br>
         Weapons, heroes, monsters, bosses and magic circles.<br>
@@ -2820,8 +2820,12 @@ $('#bHow').onclick=()=>show('how');
 $('#bHowBack').onclick=goHome;
 $('#bCredits').onclick=()=>show('credits');
 $('#bCreditsBack').onclick=goHome;
-// tap the dark area around a cancelable popup to close it
-$('#modal').addEventListener('click',e=>{if(e.target===$('#modal')&&MODAL_CANCEL){$('#modal').classList.remove('on');MODAL_CANCEL=false}});
+// tap outside a popup: same as its Cancel / Close / Back button; a popup that needs a choice hides like "Look at bag" instead
+$('#modal').addEventListener('click',e=>{if(e.target!==$('#modal'))return;
+  if(MODAL_CANCEL){$('#modal').classList.remove('on');MODAL_CANCEL=false;return}
+  const esc=[L('Cancel'),L('Close'),L('Back'),L('Resume'),L('Stay'),L('Leave it'),L("No thanks, I'll suffer")];
+  const b=[...$('#modalBox').querySelectorAll('button[data-k]')].find(x=>esc.includes(x.textContent.trim()))||$('#modalBox .peekBtn');
+  if(b&&!b.disabled)b.click()});
 $('#bMain').onclick=()=>{
   if(run.loot.length){openDrop();return}
   if(run.boonsDue>0){boonModal();return}

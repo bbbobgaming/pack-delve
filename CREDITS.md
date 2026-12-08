@@ -7,7 +7,7 @@ Also update the in-game Credits screen (`index.html`, `id="credits"`).
 |---|---|---|---|---|---|
 | Daily Doodles – Pixel Art Asset Pack #1 (37 sprites, 32×32) | RavenTale (Liz Molnar) | CC0 1.0 (public domain); credit optional but appreciated | https://raventale.itch.io/daily-doodles-pixelart-asset-pack | `assets/sprites/raventale/` | Downloaded free (name-your-own-price) on 2026-11-26. **Not paid yet** — consider a donation later. |
 | Dark Fantasy Pixel Pack — 54 Characters, 25 Monsters, 455 Weapons ("LootStrike Assets") | willYEE | CC0 1.0 (public domain); no credit required (license copy in `assets/sprites/lootstrike/LICENSE.txt`) | https://willyee.itch.io/dark-fantasy-pixel-pack-54-characters-25-monsters-455-weapons | `assets/sprites/lootstrike/` (16 weapon icons, all 54 characters, 17 enemies, 8 bosses (idle/attack/hurt/death strips), 5 sigils) | Downloaded free (name-your-own-price) on 2026-11-26. **Not paid yet.** Note: the author states all images were generated with Google Gemini. Characters = random hero and merchant each run. 
-| Shikashi's Fantasy Icons Pack v2 (245 icons, 32×32) | Matt Firth (shikashipx); many icons based on game-icons.net designs | CC BY 4.0: commercial use and edits allowed; **credit required**: "Matt Firth (shikashipx)" and "game-icons.net" | https://shikashipx.itch.io/shikashis-fantasy-icons-pack | `assets/sprites/shikashi/` (10 icons, one file per item id, cut from `#1 - Transparent Icons.png`) | Downloaded free (name-your-own-price) on 2026-12-08. Original zips in `asset/` (not in git). Used only for items that had emoji before (Boots went back to emoji; Whetstone is our own drawing in `assets/sprites/custom/`). |
+| Shikashi's Fantasy Icons Pack v2 (245 icons, 32×32) | Matt Firth (shikashipx); many icons based on game-icons.net designs | CC BY 4.0: commercial use and edits allowed; **credit required**: "Matt Firth (shikashipx)" and "game-icons.net" | https://shikashipx.itch.io/shikashis-fantasy-icons-pack | `assets/sprites/shikashi/` (11 icons, one file per item id, cut from `#1 - Transparent Icons.png`) | Downloaded free (name-your-own-price) on 2026-12-08. Original zips in `asset/` (not in git). Used only for items that had emoji before (Boots uses the single speed boot, sheet 3,13; Whetstone is our own drawing in `assets/sprites/custom/`). |
 
 ## Placeholders still using emoji (need pixel art)
 (Shown as enlarged emoji art for now.) Cursed Crown, Clockwork Core, Warlord's Banner,
@@ -49,7 +49,7 @@ path / status icons, blessing and curse choice icons. Campfire = simple pixel ar
 Unused RavenTale: weapons (replaced by dark fantasy art), berry01/02/03, gem01/02/06, magic02spellbook, magic04ring, armour02/03/04/07 (items removed in round 9).
 
 Shikashi (`assets/sprites/shikashi/<item id>.png`, v2 sheet row, col from 0): Buckler 6,0 · Kite Shield 6,2 · Tower Shield 6,1 ·
-Helmet 7,1 · Hourglass 10,15 · Coin Pouch 12,6 · Smoke Bomb 10,12 · Herb Bundle 11,15 ·
+Helmet 7,1 · Boots 3,13 · Hourglass 10,15 · Coin Pouch 12,6 · Smoke Bomb 10,12 · Herb Bundle 11,15 ·
 Demon Heart 1,0 · GreedIsGood 12,10. (A full swap of the RavenTale items was tried on 2026-12-08 and reverted: it looked off in the bag.)
 
 Weapon pictures by tier (LootStrike, `sprite` / `sprite_t3` / `sprite_t5`): Dagger dagger_2 / dagger_9 / legend_dagger_9 ·

@@ -74,7 +74,7 @@ Shape: `X` = cell, rows separated by `/` (row 1 is the top). Prompt hints in the
 | Kite Shield (kite_shield) | Shikashi | XX/XX/.X | kite-shaped shield, steel rim, crest |
 | Tower Shield (tower_shield) | Shikashi | XX/XX/XX | tall rectangular tower shield, studded |
 | Helmet (helmet) | Shikashi | XX/XX | iron helmet with nose guard |
-| Boots (boots) | emoji | X./XX | leather boots with iron toe |
+| Boots (boots) | Shikashi (speed boot) | X./XX | leather boots with iron toe |
 | Leather Vest (leather_vest) | RavenTale | X.X/XXX | brown leather vest |
 | Chainmail (chainmail) | RavenTale | XXX/XXX/.X. | chainmail shirt |
 | Cloak (cloak) | RavenTale | .X./XXX/X.X | dark hooded cloak |

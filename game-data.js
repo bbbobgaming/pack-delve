@@ -879,6 +879,7 @@ shape     =
 [item.boots]
 name      = Boots
 icon      = 🥾
+sprite    = assets/sprites/shikashi/boots.png
 rip_only  = yes
 cost      = 9
 weight    = 9
